@@ -294,7 +294,7 @@ const SEED_STOCKAGE = { "id": "", "donnees": {} };
   Object.assign(D,{'Mémoire':'Memory','Garder':'Keep','Supprimer cette ligne ?':'Delete this line?','Ex. Physique':'E.g. Physics','ex. espagnol':'e.g. Spanish','Suggestions précédentes':'Previous suggestions','Suggestions suivantes':'Next suggestions','Supprimer cette ligne':'Delete this line'});   /* v228 */
   Object.assign(D,{ /* lot 2 (v135) : accueil, Réviser, Planning, Ajouter/IA, Parcourir, Stats, Synthèse */
     'Renommer la matière':'Rename subject','Nouveau nom':'New name','Renommer':'Rename','Supprimer tout':'Delete all','Une de tes photos :':'One of your photos:','Une autre image…':'Another image…','Fermer':'Close',
-    'Ajouter une date de contrôle':'Add a test date','Cette semaine':'This week','cartes à revoir par jour':'cards to review per day','À risque':'At risk','+ contrôle':'+ Test','Ajouter une date':'Add a date',
+    'Ajouter une date de contrôle':'Add a test date','Ajouter les dates de contrôle':'Add test dates','sans date':'no date','Choisir une date':'Choose a date','Choisis un jour':'Choose a day','Cette semaine':'This week','cartes à revoir par jour':'cards to review per day','À risque':'At risk','+ contrôle':'+ Test','Ajouter une date':'Add a date',
     'Matières et contrôles':'Subjects and tests','Toutes tes matières sont archivées.':'All your subjects are archived.','Afficher la réponse':'Show answer','Afficher le code':'Show code','Masquer le code':'Hide code','Espace':'Space','pour afficher la réponse':'to show the answer',
     'Suppr':'Del','Maj':'Shift','Entrée':'Enter','Aucune carte':'No cards','Ta première carte':'Your first card','Ajouter des cartes':'Add cards',"Rien à réviser aujourd'hui":'Nothing to review today',
     'Compte pour la maîtrise des cartes':'Counts toward card mastery','Compte pour la maîtrise':'Counts toward mastery','Ta régularité':'Your consistency','Ta maîtrise':'Your mastery','Tes matières':'Your subjects','Les difficiles':'Tough ones','Les difficiles — quelle matière ?':'Tough ones — which subject?','Question suivante':'Next question','Indice':'Hint','Je ne sais pas':"I don't know",'Arrêter et faire le bilan':'Stop and sum up','Plus simple':'Simpler','Un exemple':'An example','Aide-moi à la retenir':'Help me remember it','Teste-moi sur cette carte':'Test me on this card','Mes cartes les plus ratées':'My most-missed cards',"Qu'est-ce qui manque ?":"What's missing?",'Fais une synthèse':'Make a summary','Mettre en pause':'Pause card','Reprendre':'Resume','Reprendre la carte':'Resume card','Elle revient dans tes révisions':'It comes back into your reviews','Elle sort des révisions, sans rien perdre':'It leaves your reviews, nothing is lost','Carte en pause':'Card paused','Carte reprise':'Card resumed','En pause':'Paused','Discuter de cette matière':'Talk about this subject','Questions, explications, entraînement':'Questions, explanations, practice','Discuter de la carte':'Talk about this card','Explication, astuce pour la retenir':'Explanation, a tip to remember it','Il en faut au moins 5 ratées 2 fois':'You need at least 5 cards missed twice',"S'entraîner":'Practice','Un score, sans pression':'A score, no pressure','sur':'out of','Rien à réviser':'Nothing to review',
@@ -1685,6 +1685,10 @@ input[type="date"]{ color-scheme:inherit; }
 .pp-home>.pp-ctl.pp-ctl-add{ display:flex; align-items:center; border:2px dashed color-mix(in srgb,var(--yellow) 75%,transparent);
   background:linear-gradient(110deg,rgba(var(--yr),.2),rgba(var(--yr),.07) 70%),var(--c-yse); }   /* v347 : visible aussi sur téléphone (même style que sur Chromebook) */
 .pp-ctl-add .pp-ctt b{ font-size:16px; color:var(--cream); }
+.pp-home>.pp-ctl.pp-ctl-sans-date{ min-height:66px; }
+.pp-ctl-sans-date .pp-ctm>span{ display:block; margin-top:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pp-mtop .pp-mn{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.pp-mtop .pp-fl2{ flex:none; white-space:nowrap; }
 .pp-ctl-add>s{ display:grid; place-items:center; width:30px; height:30px; border-radius:50%; background:rgba(var(--yr),.18); }
 :root:root:root[data-theme="light"] .pp-home>.pp-ctl.pp-ctl-add{ --sc:var(--yellow-d); border:2px dashed var(--yellow-d); background:linear-gradient(110deg,#ffe680,var(--yellow) 65%,#ffcf24); box-shadow:0 4px 0 var(--yellow-d); }
 :root:root:root[data-theme="light"] .pp-ctl-add .pp-ctt b{ color:#1a1405; font-size:17px; }
@@ -2699,7 +2703,7 @@ input:focus-visible,textarea:focus-visible{ outline-offset:1px; }
   .pp-view>.pp-opts .pp-row .pp-ri{ width:44px; height:44px; border-radius:13px; }
   .pp-view>.pp-opts .pp-row b{ font-size:21px; }
   .pp-view>.pp-opts .pp-row>div>span{ font-size:14px; }
-  .pp-home>.pp-cb{ grid-column:2; grid-row:2/4; display:flex; flex-direction:column; gap:16px; min-height:0; }
+  .pp-home>.pp-cb{ grid-column:2; grid-row:2/4; display:flex; flex-direction:column; gap:12px; min-height:0; }
   .cb-wl{ flex:1 1 236px; min-height:226px; min-width:0; display:flex; flex-direction:column; background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:13px 16px 12px; }
   .cb-h2{ display:flex; justify-content:space-between; align-items:baseline; font-weight:800; font-size:15px; margin-bottom:2px; }
   .cb-h2 small{ color:var(--muted); font-weight:600; font-size:13px; }
@@ -2827,13 +2831,13 @@ input:focus-visible,textarea:focus-visible{ outline-offset:1px; }
   .cb-det{ flex:none; margin-top:10px; flex-wrap:wrap; row-gap:8px; }
   .cb-empty{ flex:1; display:grid; place-items:center; text-align:center; color:var(--muted); font-weight:500; font-size:14px; line-height:1.5; padding:10px 18px; }
   /* v93 — accueil : matières et contrôles = liste compacte dans la colonne de droite, sous « Cette semaine ». La liste défile seule si besoin. */
-  .cb-mats{ display:flex; flex-direction:column; flex:1 1 296px; min-height:150px; background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:13px 10px 10px 16px; }
+  .cb-mats{ display:flex; flex-direction:column; flex:1.18 1 330px; min-height:218px; background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:12px 8px 10px 16px; }
   .cb-mh{ display:flex; align-items:center; gap:10px; margin-bottom:8px; padding-right:6px; }
   .cb-mh h3{ font-size:15px; font-weight:800; }
   .cb-mh .pp-sec{ margin-left:auto; width:auto; height:30px; padding:0 12px; font-size:12.5px; border-radius:11px; gap:5px; }
-  .cb-ml{ flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:7px; padding:2px 6px 4px 0; }
-  .cb-ml, .cb-wk{ scrollbar-width:none; -ms-overflow-style:none; overscroll-behavior:contain; }
-  .cb-ml::-webkit-scrollbar, .cb-wk::-webkit-scrollbar{ display:none; width:0; height:0; }
+  .cb-ml{ flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:6px; padding:2px 5px 4px 0; scrollbar-width:thin; scrollbar-color:rgba(var(--ov),.28) transparent; }
+  .cb-wk{ scrollbar-width:none; -ms-overflow-style:none; } .cb-ml{ -ms-overflow-style:auto; overscroll-behavior:contain; }
+  .cb-wk::-webkit-scrollbar{ display:none; width:0; height:0; } .cb-ml::-webkit-scrollbar{ width:4px; } .cb-ml::-webkit-scrollbar-thumb{ background:rgba(var(--ov),.28); border-radius:4px; }
   /* « Cette semaine » : les jours défilent en largeur jusqu'au dernier contrôle, sans barre ; fondu aux bords quand il reste des jours hors champ */
   .cb-wk{ overflow-x:auto; overflow-y:hidden; gap:6px; padding:0 2px 6px; --fl:0px; --fr:0px;
     -webkit-mask-image:linear-gradient(to right,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%);
@@ -2854,7 +2858,7 @@ input:focus-visible,textarea:focus-visible{ outline-offset:1px; }
   .cb-pl.rest .pl-st{ background:rgba(var(--ov),.14); }
   .cb-pl.proj .pl-st{ opacity:.6; }
   .cb-pl.proj .pl-st{ background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.3) 0 3px,transparent 3px 7px); }
-  .cb-wl{ flex:0 1 296px; min-height:272px; padding:11px 16px 9px; }   /* la semaine a besoin de hauteur pour que les colonnes se lisent ; la liste des matières défile déjà seule */
+  .cb-wl{ flex:0 1 clamp(238px,32vh,264px); min-height:236px; padding:11px 16px 9px; }   /* v481 : semaine légèrement resserrée pour laisser 2 à 3 contrôles lisibles dessous */
   .cb-wl .cb-det{ margin-top:6px; }
   .cb-pl .pl-d{ position:relative; display:grid; grid-template-rows:13px 23px; gap:2px; justify-items:center; align-content:start; }
   .cb-pl .pl-k{ font-size:10.5px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); line-height:14px; }
@@ -2864,9 +2868,9 @@ input:focus-visible,textarea:focus-visible{ outline-offset:1px; }
   .cb-pl.ctl .pl-dn{ box-shadow:inset 0 0 0 1.5px var(--yellow); }
   .cb-pl .pl-f{ position:absolute; top:10px; left:calc(50% + 8px); width:18px; height:18px; border-radius:50%; background:var(--yellow); color:#1a1405; display:grid; place-items:center; box-shadow:0 2px 0 var(--yellow-d); }
   .cb-pl .pl-f svg{ width:10px; height:10px; }
-  .cb-ml.can-down{ -webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 30px),transparent); mask-image:linear-gradient(to bottom,#000 calc(100% - 30px),transparent); }
-  .cb-ml .pp-mat{ flex:none; margin:0; padding:9px 12px 10px; border-radius:14px; background:rgba(var(--ov),.025); border-width:1px; }
-  .cb-mr .pp-mtop{ font-size:14.5px; margin-bottom:7px; gap:8px; min-width:0; }
+  .cb-ml.can-down{ -webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 18px),transparent); mask-image:linear-gradient(to bottom,#000 calc(100% - 18px),transparent); }
+  .cb-ml .pp-mat{ flex:none; margin:0; padding:8px 11px 9px; border-radius:14px; background:rgba(var(--ov),.025); border-width:1px; }
+  .cb-mr .pp-mtop{ font-size:14.5px; margin-bottom:6px; gap:8px; min-width:0; }
   .cb-mr .cb-mn{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .cb-mr .pp-mtop .pp-risk{ font-size:9.5px; padding:1px 5px; flex:none; }
   .cb-mr .pp-mtop .pp-fl2{ font-size:12px; flex:none; white-space:nowrap; }
@@ -11008,7 +11012,34 @@ function placePillBubble(groupKey, containerSelector, activeSelector){
 
 
 /* ---- Accueil du prototype : bandeau contrôle, progression 7 jours, compteur ---- */
+/* v481 : proposition dates manquantes seulement aux 2 premières ouvertures de l'app.
+   Compteur local plafonné à 3 (3 = terminé) ; le drapeau de session évite de compter les redessins/rechargements du même onglet. */
+let ppOuverturesSansDate = null;
+function ppCompterOuvertureSansDate(){
+  if(ppOuverturesSansDate !== null) return ppOuverturesSansDate;
+  let n = 0;
+  try{ n = Math.max(0, Math.min(3, parseInt(localStorage.getItem('pp-ouvertures-sans-date-v481') || '0', 10) || 0)); }catch(e){}
+  let deja = false;
+  try{ deja = sessionStorage.getItem('pp-ouverture-sans-date-v481') === '1'; }catch(e){}
+  if(!deja){
+    n = Math.min(3, n + 1);   /* 3 = proposition terminée */
+    try{ localStorage.setItem('pp-ouvertures-sans-date-v481', String(n)); }catch(e){}
+    try{ sessionStorage.setItem('pp-ouverture-sans-date-v481', '1'); }catch(e){}
+  }
+  ppOuverturesSansDate = n || 1;
+  return ppOuverturesSansDate;
+}
+function ppCtlSansDateHtml(){
+  if(ppCompterOuvertureSansDate() > 2) return '';
+  const sansDate = getMatieresActives().filter(m => !(matieresConfig[m] || {}).dateControle);
+  if(!sansDate.length) return '';
+  const m = sansDate[0], autres = sansDate.length - 1;
+  const titre = sansDate.length > 1 ? 'Ajouter les dates de contrôle' : 'Ajouter une date de contrôle';
+  return `<button class="pp-ctl pp-ctl-add pp-ctl-sans-date" onclick="ppCtrlSheet('${escapeJsAttr(m)}')"><i>${PP_IC.flag}</i><div class="pp-ctm"><div class="pp-ctt"><b>${titre}</b></div><span>${escapeHtml(m)}${autres ? ` +${autres}` : ''} · sans date</span></div><s>${PP_IC.chev}</s></button>`;
+}
 function ppCtlHtml(){
+  const proposition = ppCtlSansDateHtml();
+  if(proposition) return proposition;
   const sm = getPlanningSummary();
   if(!sm) return '';
   const all = cartesNonPausees().filter(c => (c.matiere || 'Sans matière') === sm.matiere);
@@ -14918,7 +14949,7 @@ function ppMatHtml(m, arch){
   const risque = getStatForMatiere(m) && estMatiereCritique(m, getStatForMatiere(m));
   /* v353 : une seule ligne calme, seulement quand c'est vraiment chaud (voir ligneChaude). */
   const besoinTxt = arch ? '' : ligneChaude(m);
-  return `<div class="pp-mat${arch ? ' pp-arch' : ''}" role="button" style="--c:${couleurMatiere(m)}" onclick="ppCtrlSheet('${escapeJsAttr(m)}')"><div class="pp-mtop"><span class="pp-dot"></span>${escapeHtml(m)}${risque ? '<span class="pp-risk">À risque</span>' : ''}${date ? `<span class="pp-fl2">${PP_IC.flag}${escapeHtml(formatDateFrShort(date))}</span>` : `<span class="pp-fl2 pp-add">${PP_IC.plus}<span>Ajouter une date</span></span>`}</div>
+  return `<div class="pp-mat${arch ? ' pp-arch' : ''}" role="button" style="--c:${couleurMatiere(m)}" onclick="ppCtrlSheet('${escapeJsAttr(m)}')"><div class="pp-mtop"><span class="pp-dot"></span><span class="pp-mn">${escapeHtml(m)}</span>${risque ? '<span class="pp-risk">À risque</span>' : ''}${date ? `<span class="pp-fl2">${PP_IC.flag}${escapeHtml(formatDateFrShort(date))}</span>` : `<span class="pp-fl2 pp-add">${PP_IC.plus}<span>Ajouter une date</span></span>`}</div>
   ${ppSegHtml(a, b, n)}
   <div class="pp-leg"><span><b>${a}</b> maîtrisée${a > 1 ? 's' : ''}</span><span><b>${b}</b> en cours</span><span><b>${n}</b> nouvelle${n > 1 ? 's' : ''}</span></div>${besoinTxt}</div>`;
 }
@@ -14964,13 +14995,13 @@ function ppCtrlSheet(m){
   ppCtrlAjout = !(m && all.includes(m));
   ppCtrlM = (m && all.includes(m)) ? m : (actives.find(x => !(matieresConfig[x] || {}).dateControle) || actives[0] || all[0]);
   const d = (matieresConfig[ppCtrlM] || {}).dateControle;
-  ppCtrlD = d || addDays(todayStr(), 14);
+  ppCtrlD = d || '';   /* v481 : sans date enregistrée, aucune date présélectionnée */
   ppDrawCtrl();
 }
 function ppCtrlPickM(i){
   const l = ppCtrlList(); if(!l[i]) return;
   ppCtrlM = l[i];
-  const d = (matieresConfig[ppCtrlM] || {}).dateControle; if(d) ppCtrlD = d;
+  const d = (matieresConfig[ppCtrlM] || {}).dateControle; ppCtrlD = d || '';
   ppDrawCtrl();
 }
 function ppCtrlList(){
@@ -14988,7 +15019,7 @@ function ppDrawCtrl(){
     ? `<h2 class="pp-ctt"><span class="pp-dot" style="background:${couleurMatiere(m)}"></span>${escapeHtml(m)}</h2>${banArch}<p class="pp-cts">Date du contrôle</p>`
     : `<h2>Ajouter un contrôle</h2><div class="pp-pills" style="margin-bottom:14px">${l.map((x, i) => `<button class="pp-pill ${x === m ? 'on' : ''}" style="--c:${couleurMatiere(x)}" onclick="ppCtrlPickM(${i})"><span class="pp-dot" style="background:${couleurMatiere(x)}"></span>${escapeHtml(x)}</button>`).join('')}<button class="pp-pill pp-pill-new" onclick="ppSubjSheet()">${PP_IC.plus.replace(/22/g, '16')}Nouvelle matière</button></div><p class="pp-cts">Date du contrôle</p>`;
   ppSheet(`<div class="pp-grab"></div>${entete}
-  <button class="pp-dt pp-dtb" id="pp-cd" style="margin-bottom:10px" onclick="ppPickDate(ppCtrlD,v=>{ppCtrlD=v;document.querySelector('#pp-cd span').textContent=ppFmtL(v);ppCtrlHint()})"><span>${ppFmtL(ppCtrlD)}</span>${PP_IC.cal}</button>
+  <button class="pp-dt pp-dtb" id="pp-cd" style="margin-bottom:10px" onclick="ppPickDate(ppCtrlD,v=>{ppCtrlD=v;document.querySelector('#pp-cd span').textContent=ppFmtL(v);ppCtrlHint()})"><span>${ppCtrlD ? ppFmtL(ppCtrlD) : 'Choisir une date'}</span>${PP_IC.cal}</button>
   <div id="pp-ch">${ppLoadHint(m)}</div>
   <button class="pp-cta" onclick="ppCtrlSave()">Enregistrer</button>
   ${edition ? `${has ? `<button class="pp-lnk" style="color:var(--pink)" onclick="ppCtrlDel()">Retirer la date</button>` : ''}<button class="pp-lnk pp-lnk-del" style="color:var(--pink)" onclick="ppSheetClose();openDeleteMatiereConfirm('${escapeJsAttr(m)}')">Supprimer la matière</button>${has ? '' : '<button class="pp-lnk" onclick="ppSheetClose()">Annuler</button>'}` : `<button class="pp-lnk" onclick="ppSheetClose()">Annuler</button>`}`);
@@ -14996,6 +15027,7 @@ function ppDrawCtrl(){
 /* Le statut dépend de la date ENREGISTRÉE : si on change la date, on le remplace par une invite à enregistrer. */
 function ppCtrlHint(){ const e = document.getElementById('pp-ch'); if(e) e.innerHTML = ppLoadHint(ppCtrlM); }
 function ppLoadHint(m){
+  if(!ppCtrlD) return '';
   const saved = (matieresConfig[m] || {}).dateControle || '';
   if(ppCtrlD !== saved) return '<p class="pp-stt" style="--c:var(--muted)">Enregistre pour répartir tes révisions avant cette date.</p>';
   const ld = getMasteryLoad(m);
@@ -15020,6 +15052,7 @@ function ppLoadHint(m){
   return `<p class="pp-stt" style="--c:${col}">${escapeHtml(t)}</p>`;
 }
 function ppCtrlSave(){
+  if(!ppCtrlD){ ppToast('Choisis un jour'); return; }
   const m = ppCtrlM; ppSheetClose();
   onDateControleChange(m, ppCtrlD);
   ppToast('Contrôle enregistré · ' + m);
@@ -15839,7 +15872,7 @@ function ppSheetClose(){
 let ppToastT;
 /* v146 : Aide → « Signaler un bug » / « Me contacter » : ouvre la messagerie avec un mail prérempli (version, appareil, langue, apparence). */
 const PP_CONTACT_MAIL = 'loiccompas@ikmail.com';
-const PP_APP_VERSION = 'v480';
+const PP_APP_VERSION = 'v481';
 /* v183 : le bouton « Journal de diagnostic » (Réglages > Aide) est masqué. Le journal continue d'être écrit ; pour réafficher le bouton : true. */
 const PP_JOURNAL_VISIBLE = false;
 function ppAideMail(type){
@@ -23015,6 +23048,7 @@ function ppChoisirApparence(c){
 /* v354 : « Mises à jour » (Réglages → Aide). À CHAQUE VERSION : ajouter UNE entrée EN TÊTE de PP_NOUVEAUTES (la 1re est mise en avant,
    les autres sont repliées) et changer PP_APP_VERSION. Textes pour l'utilisateur : courts, doux, sans jargon. Format : [français, anglais]. */
 const PP_NOUVEAUTES = [
+  { v:'v481', t:["Contrôles plus lisibles sur l'accueil","Clearer tests on the home screen"], p:[["La liste des matières et contrôles a plus de place, les dates restent visibles, et l'app propose les dates manquantes seulement aux deux premières ouvertures. Sans date enregistrée, le calendrier s'ouvre sur aujourd'hui sans jour présélectionné.","The subjects and tests list has more room, dates stay visible, and the app suggests missing dates only on the first two openings. With no saved date, the calendar opens on today with no day preselected."]] },
   { v:'v480', t:["Boutons Séance dans le thème","Session buttons in theme"], p:[["Courte, Normale et Longue utilisent maintenant le même contrôle coulissant que l'Apparence.","Short, Normal and Long now use the same sliding control as Appearance."]] },
   { v:'v479', t:["Séance automatique","Automatic sessions"], p:[["Un seul choix : Courte, Normale ou Longue. Le reste s'adapte tout seul.","One choice only: Short, Normal or Long. The rest adapts by itself."]] },
   { v:'v478', t:["Réglages de séance simplifiés","Simpler session settings"], p:[["Durée, cartes max et mode se choisissent maintenant en un coup d'œil, sans paragraphes explicatifs.","Length, max cards and mode are now clear at a glance, with no explanatory paragraphs."]] },
@@ -23692,6 +23726,7 @@ function ppVerifierChangementJour(){
 }
 
 function init(){
+  ppCompterOuvertureSansDate();
   captureSourceHtml();
   applyLocalOverlay();
   const matiereArchiveesControle = archiverMatieresControlePasse(); // avant le planning et l'étalement
