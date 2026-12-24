@@ -19,6 +19,13 @@
    d'un reload forcé en plein milieu de l'usage. Ce SW nettoie aussi tout
    cache résiduel d'une version antérieure au démarrage, par précaution.
 
+   v289 : v480 boutons Séance dans le thème .pp-mode (index.html change).
+   v288 : v479 séance automatique, un seul preset (index.html change).
+   v287 : v478 réglages de séance simplifiés (index.html change).
+   v286 : v477 correction démarrage + rappel code perso raccourci (index.html change).
+   v285 : v476 optimisation + code mort (index.html change).
+   v284 : v475 fiabilité Prof + cartes sans « ? » inutile (index.html change).
+   v283 : v474 pré-test (précache du shell à l'installation : une mise à jour ne vide plus le cache hors ligne ; rappel générique seulement si les rappels sont actifs et des cartes dues ; push ignoré si les rappels ont été désactivés sur l'appareil) : sw.js + index.html changent.
    v273 : v473 (XP : « Tout réviser » 5 XP par carte, passes suivantes 70 / 40 / 15 %) : index.html change, donc nouvelle version du cache.
    v272 : v472 (bilan de fin de séance : compteur d'XP à rouleaux, braises, étincelles, flash) : index.html change, donc nouvelle version du cache.
    v271 : v471 (moment fort : reflet lumineux sur la carte, attente avant la sortie) : index.html change, donc nouvelle version du cache.
@@ -225,7 +232,7 @@
 
    v47 : les notifications existent en français et en anglais. Le client envoie sa langue (data.lang) avec chaque message ;
    sans message (rappel générique en arrière-plan), on suit la langue de l'appareil : français pour toute variante fr, anglais sinon. */
-const SW_VERSION = 'v273';
+const SW_VERSION = 'v289';
 const CACHE_NOM = 'memoria-' + SW_VERSION;
 
 function enAnglais(lang){
@@ -234,14 +241,30 @@ function enAnglais(lang){
   try{ return !/^fr/i.test(String((self.navigator && self.navigator.language) || 'fr')); }catch(e){ return false; }
 }
 
-self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', (event) => {
+/* v283 : précache du shell à l'installation. Avant, install ne mettait rien en cache et activate supprimait
+   l'ancien cache : mise à jour en ligne, fermeture, mode avion = app inaccessible hors ligne. Chaque fichier
+   est tenté séparément (un échec ne bloque pas l'installation) ; activate ne purge les anciens caches que si
+   le nouveau contient bien index.html, sinon l'ancien shell reste utilisable hors ligne. */
+const SHELL_PRECACHE = ['./index.html', './manifest.json', './icon-192x192-any.png', './icon-512x512-any.png', './icon-512x512-maskable.png', './icon-monochrome-512x512.png'];
+self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.keys()
-      .then((noms) => Promise.all(noms.filter((n) => n !== CACHE_NOM && n !== 'memoria-etat').map((n) => caches.delete(n))))
-      .then(() => self.clients.claim())
-      .then(() => (self.registration.navigationPreload ? self.registration.navigationPreload.enable().catch(() => {}) : null))
+    caches.open(CACHE_NOM)
+      .then((c) => Promise.all(SHELL_PRECACHE.map((u) => c.add(u).catch(() => {}))))
+      .catch(() => {})
+      .then(() => self.skipWaiting())
   );
+});
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    let shellPret = false;
+    try{ const c = await caches.open(CACHE_NOM); shellPret = !!(await c.match('./index.html')); }catch(e){}
+    if(shellPret){
+      const noms = await caches.keys();
+      await Promise.all(noms.filter((n) => n !== CACHE_NOM && n !== 'memoria-etat').map((n) => caches.delete(n)));
+    }
+    await self.clients.claim();
+    if(self.registration.navigationPreload){ try{ await self.registration.navigationPreload.enable(); }catch(e){} }
+  })());
 });
 
 /* Réseau d'abord (toujours la dernière version déployée), et on garde une copie
@@ -283,7 +306,7 @@ self.addEventListener('fetch', (event) => {
     try{
       if(!local) return await reseau;
       const rep = await Promise.race([reseau, new Promise((ok) => setTimeout(() => ok(null), req.mode === 'navigate' ? DELAI_OUVERTURE_MS : DELAI_RESEAU_MS))]);
-      return rep || local;
+      return rep && rep.status < 400 ? rep : local;
     }catch(e){
       return local || Response.error();
     }
@@ -347,7 +370,20 @@ async function checkAndNotify(){
     // Pas de fenêtre ouverte : on ne peut pas recalculer le nombre de
     // cartes dues sans accès aux données de l'app (stockées en
     // localStorage, inaccessible depuis le service worker). On affiche
-    // donc un rappel générique dans ce cas.
+    // donc un rappel générique, mais seulement si l'app a dit que les
+    // rappels sont actifs, que l'heure est atteinte et qu'il restait des
+    // cartes au dernier état connu d'aujourd'hui (v283 : après une
+    // désactivation, l'état dit actif:false et ce rappel se tait).
+    const etat = await lireCacheEtat('/etat-rappel');
+    if(etat){
+      if(etat.actif === false) return;
+      if(etat.jour === jourLocalSw() && !(etat.count > 0)) return;
+      if(typeof etat.heure === 'string' && /^\d{2}:\d{2}$/.test(etat.heure)){
+        const d = new Date(), mins = d.getHours() * 60 + d.getMinutes();
+        const seuil = Number(etat.heure.slice(0, 2)) * 60 + Number(etat.heure.slice(3, 5));
+        if(mins < seuil) return;
+      }
+    }
     await self.registration.showNotification('Memoria', {
       body: enAnglais() ? 'Remember to review your cards today!' : 'Pense à réviser tes cartes aujourd\'hui !',
       icon: './icon-192x192-any.png',
@@ -399,6 +435,7 @@ async function afficherPush(){
     await self.registration.showNotification('Memoria', Object.assign({ body: corpsTest, tag: 'revision-test', renotify: true }, base));
     return;
   }
+  if(etat && etat.actif === false) return;   /* v283 : rappels désactivés sur cet appareil (même hors ligne) : le serveur peut encore envoyer une fois, on n'affiche rien */
   const rangBrut = await lireCacheEtat('/push-jour');
   const rang = (rangBrut && rangBrut.jour === jour ? rangBrut.n : 0) + 1;
   await ecrireCacheEtat('/push-jour', { jour, n: rang });
