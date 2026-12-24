@@ -4594,14 +4594,7 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible,textarea:focus
 /* v452b : plus de barre de défilement visible dans Statistiques (le défilement marche toujours) */
 #pp-stats-page .pp-sb{scrollbar-width:none;-ms-overflow-style:none}
 #pp-stats-page .pp-sb::-webkit-scrollbar{display:none;width:0;height:0}
-/* v483 : retournement Maîtrise grand écran (Chromebook) — les blocs voisins glissent/s'estompent au lieu de sauter quand les colonnes se rééquilibrent ; aucun changement de design final. */
-#pp-stats-page .pp-sb{overflow-anchor:none}
-#pp-stats-page .pp-sb.pp-flipbusy{scrollbar-gutter:stable}
-#pp-stats-page .pp-sb.pp-flipbusy>*{will-change:opacity,transform}
-#pp-stats-page .pp-sb.pp-flipbusy .pp-mst{will-change:transform,clip-path,opacity;backface-visibility:hidden}
-::view-transition-group(*){animation-duration:.42s;animation-timing-function:cubic-bezier(.32,.72,0,1)}
-::view-transition-old(*),::view-transition-new(*){animation-duration:.42s;animation-timing-function:cubic-bezier(.32,.72,0,1)}
-@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+/* v484 : retournement Maîtrise grand écran volontairement simple et stable (fondu seulement). */
 </style>
 
 </head>
@@ -15891,7 +15884,7 @@ function ppSheetClose(){
 let ppToastT;
 /* v146 : Aide → « Signaler un bug » / « Me contacter » : ouvre la messagerie avec un mail prérempli (version, appareil, langue, apparence). */
 const PP_CONTACT_MAIL = 'loiccompas@ikmail.com';
-const PP_APP_VERSION = 'v483';
+const PP_APP_VERSION = 'v484';
 /* v183 : le bouton « Journal de diagnostic » (Réglages > Aide) est masqué. Le journal continue d'être écrit ; pour réafficher le bouton : true. */
 const PP_JOURNAL_VISIBLE = false;
 function ppAideMail(type){
@@ -22930,83 +22923,28 @@ function ppRangFlip(el){
      pendant que le nouveau contenu apparaît en fondu une fois la carte presque en place. Au retour, les autres blocs reviennent en fondu par-dessous. */
   if(grand){
     const sortie = [];
-    if(sb) sb.classList.add('pp-flipbusy');
     try{
       el._face0 = true;
-      [...el.children].forEach(x => sortie.push(fondre(x, 110, 'ease-in')));
-      if(versDos) autres().forEach(x => {
-        const o0 = parseFloat(getComputedStyle(x).opacity);
-        sortie.push(x.animate([
-          { opacity:isNaN(o0) ? 1 : o0, transform:'translate3d(0,0,0)' },
-          { opacity:0, transform:'translate3d(0,8px,0)' }
-        ], { duration:150, easing:'ease-in', fill:'forwards' }));
-      });
+      [...el.children].forEach(x => sortie.push(fondre(x, 100, 'ease-in')));
+      if(versDos) autres().forEach(x => sortie.push(fondre(x, 100, 'ease-in')));
     }catch(e){}
     setTimeout(() => {
       try{
-        const r0 = el.getBoundingClientRect();   /* v451 : mesurée ICI (avant, au tap) : si la carte finissait encore de se poser, on part de sa vraie position */
-        const annule = el._pend % 2 === 1, dosFinal = annule ? !versDos : versDos; el._pend = 0;   /* v451 : nombre impair de taps en plus = on revient à la face de départ */
-        if(rep){ try{ rep.end(); }catch(e){} }   /* arrête l'ancienne animation (sa fin de course) et rend les styles */
-        if(pg) pg.style.height = pg.getBoundingClientRect().height + 'px';   /* v483 : fenêtre figée dans les deux sens, sinon elle saute pendant le rééquilibrage des colonnes */
+        const annule = el._pend % 2 === 1, dosFinal = annule ? !versDos : versDos; el._pend = 0;
+        if(rep){ try{ rep.end(); }catch(e){} }
+        if(pg && dosFinal) pg.style.height = pg.getBoundingClientRect().height + 'px';
         sortie.forEach(x => { try{ x.cancel(); }catch(e){} });
-        const calme = r => { try{ r.getAnimations({ subtree:true }).forEach(a => { if(a.animationName && a.effect && a.effect.getComputedTiming().iterations !== Infinity) a.finish(); }); }catch(e){} };
-        /* v483 Chromebook : View Transition = le navigateur anime positions/tailles des blocs voisins (FLIP natif, aucun reflow image par image).
-           Repli WAAPI ci-dessous si l'API est absente. */
-        if(document.startViewTransition){
-          const noms = [];
-          const nommer = (x, n) => { try{ x.style.viewTransitionName = n; noms.push(x); }catch(e){} };
-          nommer(el, 'pp-maitrise');
-          autres().forEach((x, i) => nommer(x, 'pp-stat-' + i));
-          let fini = false;
-          const nettoyer = () => {
-            if(fini) return; fini = true;
-            noms.forEach(x => { try{ x.style.viewTransitionName = ''; }catch(e){} });
-            if(sb) sb.classList.remove('pp-flipbusy');
-            el._flip = false; el._rep = null;
-            if(pg && !dosFinal) pg.style.height = '';
-          };
-          const vt = document.startViewTransition(() => {
-            if(!annule) permuter();
-            calme(el);
-          });
-          el._flip = 'post';
-          el._rep = { end: () => { try{ vt.skipTransition(); }catch(e){} nettoyer(); } };
-          if(vt.finished && vt.finished.then) vt.finished.then(nettoyer, nettoyer); else nettoyer();
-          return;
-        }
         if(!annule) permuter();
-        calme(el);   /* v483 : ne plus finir brutalement les animations des voisins (sauts visibles) */
-        const r1 = el.getBoundingClientRect();
-        const sx = r0.width / (r1.width || 1), sy = r0.height / (r1.height || 1);
-        const dx = r0.left - r1.left, dy = r0.top - r1.top;
-        const posAvant = el.style.position, zAvant = el.style.zIndex;
-        if(getComputedStyle(el).position === 'static') el.style.position = 'relative';
-        el.style.zIndex = '6'; el.style.transformOrigin = '0 0'; el.style.willChange = 'transform,clip-path';
-        /* Vers le dos : clip-path révèle la carte à sa taille finale (texte jamais déformé par un scale non uniforme).
-           Retour : scale classique, la face est déjà à sa petite taille finale. */
-        const images = dosFinal ? [
-          { transform:'translate3d(' + dx + 'px,' + dy + 'px,0)', clipPath:'inset(0px ' + Math.max(0, r1.width - r0.width) + 'px ' + Math.max(0, r1.height - r0.height) + 'px 0px round 20px)' },
-          { transform:'translate3d(0px,0px,0)', clipPath:'inset(0px 0px 0px 0px round 20px)' }
-        ] : [
-          { transform:'translate3d(' + dx + 'px,' + dy + 'px,0) scale(' + sx + ',' + sy + ')' },
-          { transform:'translate3d(0px,0px,0) scale(1,1)' }
-        ];
-        const g = el.animate(images, { duration:420, easing:'cubic-bezier(.32,.72,0,1)' });
-        [...el.children].forEach(x => { try{ x.animate([{ opacity:0 }, { opacity:1 }], { duration:240, delay:150, easing:'ease-out', fill:'backwards' }); }catch(e){} });
-        if(!dosFinal) autres().forEach((x, i) => { try{ x.animate([
-          { opacity:0, transform:'translate3d(0,10px,0)' },
-          { opacity:1, transform:'translate3d(0,0,0)' }
-        ], { duration:300, delay:90 + Math.min(i, 5) * 28, easing:'cubic-bezier(.22,.9,.3,1)', fill:'backwards' }); }catch(e){} });
-        const fin = () => {
-          el.style.willChange = ''; el.style.transformOrigin = ''; el.style.zIndex = zAvant; el.style.position = posAvant; el.style.clipPath = '';
-          if(sb) sb.classList.remove('pp-flipbusy');
-          el._flip = false; el._rep = null; if(pg && !dosFinal) pg.style.height = '';
-        };
+        const calme = r => { try{ r.getAnimations({ subtree:true }).forEach(a => { if(a.animationName && a.effect && a.effect.getComputedTiming().iterations !== Infinity) a.finish(); }); }catch(e){} };
+        calme(el); autres().forEach(calme);
+        const g = el.animate([{ opacity:0 }, { opacity:1 }], { duration:180, easing:'ease-out' });
+        if(!dosFinal) autres().forEach(x => { try{ x.animate([{ opacity:0 }, { opacity:1 }], { duration:180, easing:'ease-out' }); }catch(e){} });
+        const fin = () => { el._flip = false; el._rep = null; if(pg && !dosFinal) pg.style.height = ''; };
         g.onfinish = g.oncancel = fin;
         el._flip = 'post';
         el._rep = { end: () => { g.onfinish = g.oncancel = null; try{ g.cancel(); }catch(e){} fin(); } };
-      }catch(e){ if(sb) sb.classList.remove('pp-flipbusy'); el._flip = false; el._rep = null; }
-    }, 110);
+      }catch(e){ el._flip = false; el._rep = null; if(pg) pg.style.height = ''; }
+    }, 100);
     return;
   }
   const P = 'perspective(900px) ';
@@ -23108,8 +23046,8 @@ function ppChoisirApparence(c){
 /* v354 : « Mises à jour » (Réglages → Aide). À CHAQUE VERSION : ajouter UNE entrée EN TÊTE de PP_NOUVEAUTES (la 1re est mise en avant,
    les autres sont repliées) et changer PP_APP_VERSION. Textes pour l'utilisateur : courts, doux, sans jargon. Format : [français, anglais]. */
 const PP_NOUVEAUTES = [
+  { v:'v484', t:["Statistiques stables sur Chromebook","Stable statistics on Chromebook"], p:[["Ouvrir ou refermer la carte Maîtrise utilise maintenant un simple fondu, sans glitch visuel.","Opening or closing the Mastery card now uses a simple fade, without visual glitches."]] },
   { v:'v483', t:["Statistiques plus fluides et plus justes","Smoother, fairer statistics"], p:[
-    ["Sur Chromebook, ouvrir ou refermer la carte Maîtrise fait glisser les blocs autour en douceur, sans sauts.","On Chromebook, opening or closing the Mastery card now moves the blocks around it smoothly, without jumps."],
     ["Les matières supprimées ne s'affichent plus dans « Tes matières », mais ton temps et tes 7 derniers jours gardent tout ton historique.","Deleted subjects no longer appear under “Your subjects”, but your time and last 7 days keep your full history."],
     ["En révision, la carte glissée passe au-dessus des boutons et menus dans toutes les directions, bas compris.","While studying, the swiped card now goes above buttons and menus in every direction, including down."]] },
   { v:'v482', t:["Accueil rééquilibré","Rebalanced home screen"], p:[["« Cette semaine » retrouve sa hauteur d'origine. La place pour les contrôles vient du bandeau jaune, légèrement resserré, et de lignes de contrôles un peu plus compactes.","“This week” gets its original height back. Room for tests now comes from the slightly tighter yellow banner and more compact test rows."]] },
