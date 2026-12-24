@@ -4594,7 +4594,12 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible,textarea:focus
 /* v452b : plus de barre de défilement visible dans Statistiques (le défilement marche toujours) */
 #pp-stats-page .pp-sb{scrollbar-width:none;-ms-overflow-style:none}
 #pp-stats-page .pp-sb::-webkit-scrollbar{display:none;width:0;height:0}
-/* v484 : retournement Maîtrise grand écran volontairement simple et stable (fondu seulement). */
+/* v485 : FLIP manuel Maîtrise grand écran. Carte hors flux dans son emplacement final, voisins figés en positions finales (retour)
+   ou clones fantômes fixes (aller) : aucun rééquilibrage de colonnes visible, aucun élément manquant/clignotant. */
+.pp-flipghost{position:fixed!important;margin:0!important;pointer-events:none!important;z-index:40!important}
+.pp-flipghost,.pp-flipghost *{animation:none!important}
+.pp-flipinner{height:100%}
+.pp-flipinner>.pp-dk{height:100%}
 </style>
 
 </head>
@@ -15884,7 +15889,7 @@ function ppSheetClose(){
 let ppToastT;
 /* v146 : Aide → « Signaler un bug » / « Me contacter » : ouvre la messagerie avec un mail prérempli (version, appareil, langue, apparence). */
 const PP_CONTACT_MAIL = 'loiccompas@ikmail.com';
-const PP_APP_VERSION = 'v484';
+const PP_APP_VERSION = 'v485';
 /* v183 : le bouton « Journal de diagnostic » (Réglages > Aide) est masqué. Le journal continue d'être écrit ; pour réafficher le bouton : true. */
 const PP_JOURNAL_VISIBLE = false;
 function ppAideMail(type){
@@ -22917,34 +22922,88 @@ function ppRangFlip(el){
   const grand = !!(window.matchMedia && matchMedia('(min-width:900px) and (min-height:480px)').matches);
   const pg = grand && el.closest ? el.closest('.pp-page') : null;
   try{ if(navigator.vibrate) navigator.vibrate(8); }catch(e){}
-  /* v442 : Chromebook / grand écran. Plus de pivot, et la carte n'est plus étirée en largeur/hauteur image par image (ça recalculait toute la mise en page à chaque image :
-     texte du dos qui se réorganise, saccades surtout au retour). Maintenant : (1) le contenu actuel s'efface (110 ms), (2) on change de face : la carte est déjà à sa taille FINALE,
-     (3) on la ramène depuis son ancienne taille / position avec UNE SEULE transformation (translate + scale, gérée par la carte graphique, aucun recalcul de mise en page),
-     pendant que le nouveau contenu apparaît en fondu une fois la carte presque en place. Au retour, les autres blocs reviennent en fondu par-dessous. */
+  /* v485 : Chromebook / grand écran — vraie animation d'agrandissement/rétrécissement, sans View Transition (glitch v483)
+     et sans le fondu seul v484. Principe FLIP manuel, pensé contre le bug historique au rétrécissement (les blocs
+     réapparaissaient, clignotaient, puis se réordonnaient quand les colonnes CSS se rééquilibraient) :
+     1) on mesure la carte et les voisins AVANT de toucher au DOM ;
+     2) vers le dos, les voisins deviennent des clones fantômes fixes à leur place exacte (ils s'effacent en glissant),
+        pendant que le vrai layout passe en dosmode sous eux ;
+     3) au retour, le layout final est appliqué d'un bloc, de façon synchrone, avant la première image peinte :
+        les voisins naissent directement à leur position finale (opacité 0 puis fondu), jamais réordonnés ensuite ;
+     4) la carte est sortie du flux (absolute dans son emplacement, dont la hauteur finale est figée) : sa taille animée
+        ne peut donc pas faire bouger les colonnes. On anime largeur/hauteur + translate, jamais de scale :
+        le contenu, posé à sa largeur finale dans .pp-flipinner, est révélé sans déformation du texte ;
+     5) un clic pendant l'animation repart de la position/taille visuelle actuelle vers l'autre face. */
   if(grand){
-    const sortie = [];
-    try{
-      el._face0 = true;
-      [...el.children].forEach(x => sortie.push(fondre(x, 100, 'ease-in')));
-      if(versDos) autres().forEach(x => sortie.push(fondre(x, 100, 'ease-in')));
-    }catch(e){}
-    setTimeout(() => {
-      try{
-        const annule = el._pend % 2 === 1, dosFinal = annule ? !versDos : versDos; el._pend = 0;
-        if(rep){ try{ rep.end(); }catch(e){} }
-        if(pg && dosFinal) pg.style.height = pg.getBoundingClientRect().height + 'px';
-        sortie.forEach(x => { try{ x.cancel(); }catch(e){} });
-        if(!annule) permuter();
-        const calme = r => { try{ r.getAnimations({ subtree:true }).forEach(a => { if(a.animationName && a.effect && a.effect.getComputedTiming().iterations !== Infinity) a.finish(); }); }catch(e){} };
-        calme(el); autres().forEach(calme);
-        const g = el.animate([{ opacity:0 }, { opacity:1 }], { duration:180, easing:'ease-out' });
-        if(!dosFinal) autres().forEach(x => { try{ x.animate([{ opacity:0 }, { opacity:1 }], { duration:180, easing:'ease-out' }); }catch(e){} });
-        const fin = () => { el._flip = false; el._rep = null; if(pg && !dosFinal) pg.style.height = ''; };
-        g.onfinish = g.oncancel = fin;
-        el._flip = 'post';
-        el._rep = { end: () => { g.onfinish = g.oncancel = null; try{ g.cancel(); }catch(e){} fin(); } };
-      }catch(e){ el._flip = false; el._rep = null; if(pg) pg.style.height = ''; }
-    }, 100);
+    const wrap = el.parentElement;
+    const r0 = rep && rep.rect ? rep.rect() : el.getBoundingClientRect();
+    const voisins = autres();
+    const rectsV = voisins.map(x => x.getBoundingClientRect());
+    if(rep){ try{ rep.end(); }catch(e){} }
+    const fantomes = [];
+    if(versDos){
+      voisins.forEach((x, i) => {
+        const r = rectsV[i]; if(!r.width || !r.height) return;
+        try{
+          const g = x.cloneNode(true);
+          g.removeAttribute('id'); g.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+          g.classList.add('pp-flipghost'); g.setAttribute('aria-hidden', 'true');
+          g.style.left = r.left + 'px'; g.style.top = r.top + 'px';
+          g.style.width = r.width + 'px'; g.style.height = r.height + 'px';
+          g.style.opacity = getComputedStyle(x).opacity; document.body.appendChild(g); fantomes.push({ g, r });
+        }catch(e){}
+      });
+    }
+    if(pg) pg.style.height = pg.getBoundingClientRect().height + 'px';
+    permuter();
+    const r1 = el.getBoundingClientRect();
+    /* contenu à largeur finale, révélé par la taille animée de la carte (aucun scale, texte jamais déformé) */
+    const csEl = getComputedStyle(el), padX = (parseFloat(csEl.paddingLeft) || 0) + (parseFloat(csEl.paddingRight) || 0);
+    el.innerHTML = '<div class="pp-flipinner" style="width:' + Math.max(0, r1.width - padX) + 'px">' + el.innerHTML + '</div>';
+    const inner = el.firstElementChild;
+    wrap.style.position = 'relative'; wrap.style.height = r1.height + 'px';
+    el.style.position = 'absolute'; el.style.left = '0'; el.style.top = '0'; el.style.zIndex = '41';
+    el.style.width = r0.width + 'px'; el.style.height = r0.height + 'px'; el.style.overflow = 'hidden';
+    const dx = r0.left - r1.left, dy = r0.top - r1.top;
+    const duree = 440, ease = 'cubic-bezier(.22,.9,.3,1)';
+    const anims = [];
+    anims.push(el.animate([
+      { width:r0.width + 'px', height:r0.height + 'px', transform:'translate(' + dx + 'px,' + dy + 'px)' },
+      { width:r1.width + 'px', height:r1.height + 'px', transform:'translate(0px,0px)' }
+    ], { duration:duree, easing:ease, fill:'forwards' }));
+    if(inner) anims.push(inner.animate([{ opacity:.25 }, { opacity:1 }], { duration:duree, easing:'ease-out', fill:'forwards' }));
+    fantomes.forEach(({ g, r }, i) => {
+      const vers = (r.left + r.width / 2) < (window.innerWidth / 2) ? -18 : 18;
+      anims.push(g.animate([
+        { opacity:1, transform:'translate(0px,0px)' },
+        { opacity:0, transform:'translate(' + vers + 'px,14px)' }
+      ], { duration:300, delay:i * 25, easing:'ease-in', fill:'forwards' }));
+    });
+    if(!versDos) voisins.forEach((x, i) => {
+      try{ anims.push(x.animate([
+        { opacity:0, transform:'translateY(12px)' },
+        { opacity:1, transform:'translateY(0px)' }
+      ], { duration:340, delay:90 + i * 40, easing:'ease-out', fill:'backwards' })); }catch(e){}
+    });
+    let fini = false;
+    const nettoyer = () => {
+      if(fini) return; fini = true;
+      anims.forEach(a => { try{ a.cancel(); }catch(e){} });
+      fantomes.forEach(({ g }) => { try{ g.remove(); }catch(e){} });
+      if(inner && inner.parentElement === el) el.innerHTML = inner.innerHTML;
+      ['position','left','top','zIndex','width','height','overflow'].forEach(k => el.style[k] = '');
+      wrap.style.position = ''; wrap.style.height = '';
+      if(pg && !versDos) pg.style.height = '';
+      el._flip = false; el._rep = null;
+    };
+    const principale = anims[0];
+    if(window.Promise) Promise.all(anims.map(a => a.finished.catch(() => {}))).then(nettoyer);
+    else principale.onfinish = nettoyer;
+    el._flip = 'post';
+    el._rep = {
+      rect: () => el.getBoundingClientRect(),
+      end: () => { principale.onfinish = null; nettoyer(); }
+    };
     return;
   }
   const P = 'perspective(900px) ';
@@ -23046,6 +23105,7 @@ function ppChoisirApparence(c){
 /* v354 : « Mises à jour » (Réglages → Aide). À CHAQUE VERSION : ajouter UNE entrée EN TÊTE de PP_NOUVEAUTES (la 1re est mise en avant,
    les autres sont repliées) et changer PP_APP_VERSION. Textes pour l'utilisateur : courts, doux, sans jargon. Format : [français, anglais]. */
 const PP_NOUVEAUTES = [
+  { v:'v485', t:["Carte Maîtrise animée en douceur","Smooth Mastery card animation"], p:[["Sur Chromebook, la carte Maîtrise s'agrandit et se rétrécit vraiment, et les autres blocs ne clignotent plus au retour.","On Chromebook, the Mastery card truly grows and shrinks, and the other blocks no longer flicker on the way back."]] },
   { v:'v484', t:["Statistiques stables sur Chromebook","Stable statistics on Chromebook"], p:[["Ouvrir ou refermer la carte Maîtrise utilise maintenant un simple fondu, sans glitch visuel.","Opening or closing the Mastery card now uses a simple fade, without visual glitches."]] },
   { v:'v483', t:["Statistiques plus fluides et plus justes","Smoother, fairer statistics"], p:[
     ["Les matières supprimées ne s'affichent plus dans « Tes matières », mais ton temps et tes 7 derniers jours gardent tout ton historique.","Deleted subjects no longer appear under “Your subjects”, but your time and last 7 days keep your full history."],
