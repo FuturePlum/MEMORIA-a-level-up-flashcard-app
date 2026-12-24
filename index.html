@@ -1829,9 +1829,12 @@ body.pp-ses-on #pp-ses{display:flex;animation:ppup .3s ease-out}
 /* le bouton « Annuler » qui vient d'être utilisé se replie (hauteur + marges → 0) : la carte glisse vers sa place au lieu de sauter */
 .pp-undo.pp-undo-out{overflow:hidden;pointer-events:none;border:0;box-shadow:inset 0 0 0 1.5px var(--line);animation:ppundoOut .4s cubic-bezier(.22,1,.36,1) both}   /* contour en ombre interne : une vraie bordure garde 1-2 px de hauteur jusqu'à la fin et fait un petit saut */
 @keyframes ppundoOut{from{height:32px;margin:-2px 0 10px;opacity:1}to{height:0;margin:0;opacity:0}}
-/* v418 : pendant le glissement (geste ou sortie), la carte passe AU-DESSUS de tout (navbar PC, barre « cartes maîtrisées » / retour sur mobile) et n'est plus rognée par le cadre de la séance */
-.pp-card.armed,.pp-card[class*="pp-out-"]{z-index:60}
-#pp-ses:has(.pp-card.armed),#pp-ses:has(.pp-card[class*="pp-out-"]){overflow:visible}
+/* v418/v483 : dès le début du glissement (avant le seuil « armed ») et pendant la sortie, la carte passe AU-DESSUS de tout, toutes directions.
+   Le z-index de la carte seule ne suffit pas : #pp-ses crée le contexte d'empilement, donc on relève aussi tout le cadre de séance
+   (au-dessus navbar/boutons/menus), et la scène passe au-dessus des boutons de réponse posés après elle dans le DOM. */
+.pp-card.pp-dragging,.pp-card.armed,.pp-card[class*="pp-out-"]{z-index:200;opacity:1!important;isolation:isolate}
+#pp-ses:has(.pp-card.pp-dragging),#pp-ses:has(.pp-card.armed),#pp-ses:has(.pp-card[class*="pp-out-"]){overflow:visible;z-index:1200}
+#pp-ses:has(.pp-card.pp-dragging) .pp-stage,#pp-ses:has(.pp-card.armed) .pp-stage,#pp-ses:has(.pp-card[class*="pp-out-"]) .pp-stage{overflow:visible;position:relative;z-index:200}
 .pp-ch{display:flex;justify-content:space-between;align-items:flex-start;padding:14px 16px 0}
 .pp-dot{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
 .pp-tag{display:flex;align-items:center;gap:7px;padding:6px 13px;border-radius:99px;border:2px solid var(--c);background:color-mix(in srgb,var(--c) 20%,var(--panel));color:color-mix(in srgb,var(--c) var(--tm),var(--ink));font-weight:800;font-size:13.5px}
@@ -4591,6 +4594,14 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible,textarea:focus
 /* v452b : plus de barre de défilement visible dans Statistiques (le défilement marche toujours) */
 #pp-stats-page .pp-sb{scrollbar-width:none;-ms-overflow-style:none}
 #pp-stats-page .pp-sb::-webkit-scrollbar{display:none;width:0;height:0}
+/* v483 : retournement Maîtrise grand écran (Chromebook) — les blocs voisins glissent/s'estompent au lieu de sauter quand les colonnes se rééquilibrent ; aucun changement de design final. */
+#pp-stats-page .pp-sb{overflow-anchor:none}
+#pp-stats-page .pp-sb.pp-flipbusy{scrollbar-gutter:stable}
+#pp-stats-page .pp-sb.pp-flipbusy>*{will-change:opacity,transform}
+#pp-stats-page .pp-sb.pp-flipbusy .pp-mst{will-change:transform,clip-path,opacity;backface-visibility:hidden}
+::view-transition-group(*){animation-duration:.42s;animation-timing-function:cubic-bezier(.32,.72,0,1)}
+::view-transition-old(*),::view-transition-new(*){animation-duration:.42s;animation-timing-function:cubic-bezier(.32,.72,0,1)}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 </style>
 
 </head>
@@ -12318,6 +12329,7 @@ function sortirCarte(niveau, opts, apres){
   if(rc){ rc.style.animation = ''; rc.style.transition = ''; }
   /* v471 : sur un moment fort, le reflet se joue d'abord sur la carte (elle attend PP_CUE_ATTENTE ms), puis la carte part avec son reflet. Sinon : sortie immédiate comme avant. */
   const attente = (XP_ACTIF && ppCue) ? PP_CUE_ATTENTE : 0;
+  scene.classList.add('pp-dragging'); if(rc) rc.classList.add('pp-dragging');   /* v483 : au-dessus de tout pendant toute la sortie, bas compris */
   const part = () => { scene.classList.add(sortie); if(rc) rc.classList.add(sortie); };
   ppCueSortie(scene, niveau);   // v456 : reflet sur la carte
   if(attente) setTimeout(part, attente); else part();
@@ -12337,6 +12349,7 @@ function sortirCarte(niveau, opts, apres){
     if(s.pa) s.pa.classList.remove('on');
     s.scene.classList.remove('armed');
     if(s.partner){ s.partner.style.transition = 'transform .4s var(--pps)'; s.partner.style.transform = ''; s.partner.classList.remove('armed'); }
+    setTimeout(() => { s.scene.classList.remove('pp-dragging'); if(s.partner) s.partner.classList.remove('pp-dragging'); }, 430);   /* v483 : reste au-dessus pendant le retour */
   }
 
   document.addEventListener('pointerdown', e => {
@@ -12368,8 +12381,8 @@ function sortirCarte(niveau, opts, apres){
     if(!st.moved){
       if(d < 8) return;
       st.moved = true;
-      st.scene.style.transition = 'none'; st.scene.classList.remove('pp-sink'); // c'est un glissement, pas un tap : la carte suit le doigt
-      if(st.partner){ st.partner.style.transition = 'none'; st.partner.classList.remove('pp-sink'); }
+      st.scene.style.transition = 'none'; st.scene.classList.remove('pp-sink'); st.scene.classList.add('pp-dragging'); // v483 : au-dessus dès le premier déplacement, avant le seuil
+      if(st.partner){ st.partner.style.transition = 'none'; st.partner.classList.remove('pp-sink'); st.partner.classList.add('pp-dragging'); }
       try{ st.scene.setPointerCapture(e.pointerId); }catch(err){}
     }
     st.dx = dx; st.dy = dy;
@@ -15878,7 +15891,7 @@ function ppSheetClose(){
 let ppToastT;
 /* v146 : Aide → « Signaler un bug » / « Me contacter » : ouvre la messagerie avec un mail prérempli (version, appareil, langue, apparence). */
 const PP_CONTACT_MAIL = 'loiccompas@ikmail.com';
-const PP_APP_VERSION = 'v482';
+const PP_APP_VERSION = 'v483';
 /* v183 : le bouton « Journal de diagnostic » (Réglages > Aide) est masqué. Le journal continue d'être écrit ; pour réafficher le bouton : true. */
 const PP_JOURNAL_VISIBLE = false;
 function ppAideMail(type){
@@ -22077,7 +22090,8 @@ function ppBilanHtml(){
   const mas = cartesPourStats().filter(c => (c.palier || 0) >= MASTERED_PALIER).length;   /* v336 */
   return `${xpBilanHtml(b)}<div class="pp-bil"><div><b>${ppDuree(e.ms)}</b><span>temps</span></div><div><b>${taux} %</b><span>réussite</span>${evo}</div><div><b>${mas}</b><span>maîtrisée${mas > 1 ? 's' : ''}</span>${e.m > 0 ? `<em>+${e.m}</em>` : ''}</div></div>`;
 }
-/* Statistiques : temps et nombre de cartes des 7 derniers jours (v423 : « cartes » remplace « aujourd'hui », déjà dans la carte Aujourd'hui). */
+/* Statistiques : temps et nombre de cartes des 7 derniers jours (v423 : « cartes » remplace « aujourd'hui », déjà dans la carte Aujourd'hui).
+   v483 : aucun filtre par matière vivante ici — l'historique des matières supprimées reste compté, sinon les stats bougeraient à la suppression. */
 /* v424 : temps actif des 7 derniers jours (même calcul pour la tuile « cette semaine » et le titre « Temps par séance »). */
 function ppSemaineMs(){
   const today = todayStr(), debut = addDays(today, -6);
@@ -22348,10 +22362,10 @@ function ppStatsHtml(){
     if(d === streakData.lastDate) n = Math.max(n, 1);
     heat.push(n === 0 ? 0 : n <= 4 ? 1 : n <= 9 ? 2 : 3);
   }
-  const mats = getMatieres().map(m => {   /* v395 : matières archivées comprises (petite mention « archivée ») */
+  const mats = getMatieresActives().map(m => {   /* v483 : « Tes matières » = actives seulement ; archivées plus bas, supprimées jamais affichées */
     const l = cs.filter(c => (c.matiere || 'Sans matière') === m);
     return { m, tot: l.length, mas: l.filter(c => (c.palier || 0) >= MASTERED_PALIER).length, arch: !!(matieresConfig[m] && matieresConfig[m].archive) };
-  }).filter(x => x.tot > 0);
+  }).filter(x => x.tot > 0 && !x.arch);
   const pal = [0, 1, 2, 3, 4].map(l => cs.filter(c => Math.min(c.palier || 0, MASTERED_PALIER) === l).length);
   const cl = ['var(--c-dash)', 'var(--pink)', 'var(--amber)', 'var(--yellow)', 'var(--green)'];
   const nm = ['Nouvelles (jamais révisées)', 'Palier 1', 'Palier 2', 'Palier 3', 'Maîtrisées (palier 4)'];
@@ -22389,7 +22403,7 @@ function ppStatsHtml(){
     <div class="pp-tbig"><b>${totJour ? pctJour + ' %' : '–'}</b></div>
     <div class="pp-mbar"><u style="width:${pctJour}%"></u></div>
     ${totJour ? `<span>${faites} faite${faites > 1 ? 's' : ''} · ${restantes} restante${restantes > 1 ? 's' : ''}</span>` : `<span>Rien à réviser aujourd'hui</span>`}</div></div>`;
-  /* v419 : temps de chaque séance (les 8 dernières, sur cet appareil) */
+  /* v419/v483 : temps de chaque séance (les 8 dernières). L'historique est global, sans matière attachée : supprimer une matière ne retire ni séance ni temps. */
   const ses = ppSeancesLire().filter(x => x.ms >= PP_SEANCE_MIN_MS).slice(-8).reverse();
   const maxMs = Math.max(1, ...ses.map(x => x.ms));
   const loc = (typeof langueChoisie === 'function' && langueChoisie() === 'en') ? 'en-GB' : 'fr-FR';
@@ -22403,8 +22417,8 @@ function ppStatsHtml(){
     return { m, tot: l.length, mas: l.filter(c => (c.palier || 0) >= MASTERED_PALIER).length, tag: 'archivée' };
   }).filter(x => x.tot > 0);
   const suppr = ex.passees.filter(x => !nomsVivants.has(x.m)).map(x => ({ m: x.m, tot: x.t, mas: x.a, tag: 'supprimée' })).reverse();
-  const termines = archiv.concat(suppr);
-  const masTermines = termines.reduce((a, x) => a + x.mas, 0);
+  const termines = archiv;   /* v483 : seules les archivées restent visibles ; les supprimées vivent uniquement dans l'agrégat global ci-dessous */
+  const masTermines = archiv.concat(suppr).reduce((a, x) => a + x.mas, 0);
   const masVivantes = CARDS.filter(c => (c.palier || 0) >= MASTERED_PALIER).length - archiv.reduce((a, x) => a + x.mas, 0);   /* actives + en pause */
   const masTotal = masVivantes + masTermines;
   const glob = `<div class="pp-sgG"><div class="pp-glob"><div class="pp-g2"><div><b>${masTotal}</b><span>carte${masTotal > 1 ? 's' : ''} maîtrisée${masTotal > 1 ? 's' : ''}</span></div><div><b>${ex.total}</b><span>révision${ex.total > 1 ? 's' : ''} au total</span></div><div><b>${ex.temps >= 3600000 ? Math.round(ex.temps / 3600000) + ' h' : (ex.temps ? ppDuree(ex.temps) : '–')}</b><span>passées à réviser</span></div></div></div></div>`;
@@ -22916,42 +22930,82 @@ function ppRangFlip(el){
      pendant que le nouveau contenu apparaît en fondu une fois la carte presque en place. Au retour, les autres blocs reviennent en fondu par-dessous. */
   if(grand){
     const sortie = [];
+    if(sb) sb.classList.add('pp-flipbusy');
     try{
       el._face0 = true;
       [...el.children].forEach(x => sortie.push(fondre(x, 110, 'ease-in')));
-      if(versDos) autres().forEach(x => sortie.push(fondre(x, 110, 'ease-in')));
+      if(versDos) autres().forEach(x => {
+        const o0 = parseFloat(getComputedStyle(x).opacity);
+        sortie.push(x.animate([
+          { opacity:isNaN(o0) ? 1 : o0, transform:'translate3d(0,0,0)' },
+          { opacity:0, transform:'translate3d(0,8px,0)' }
+        ], { duration:150, easing:'ease-in', fill:'forwards' }));
+      });
     }catch(e){}
     setTimeout(() => {
       try{
         const r0 = el.getBoundingClientRect();   /* v451 : mesurée ICI (avant, au tap) : si la carte finissait encore de se poser, on part de sa vraie position */
         const annule = el._pend % 2 === 1, dosFinal = annule ? !versDos : versDos; el._pend = 0;   /* v451 : nombre impair de taps en plus = on revient à la face de départ */
         if(rep){ try{ rep.end(); }catch(e){} }   /* arrête l'ancienne animation (sa fin de course) et rend les styles */
-        if(pg && dosFinal) pg.style.height = pg.getBoundingClientRect().height + 'px';
+        if(pg) pg.style.height = pg.getBoundingClientRect().height + 'px';   /* v483 : fenêtre figée dans les deux sens, sinon elle saute pendant le rééquilibrage des colonnes */
         sortie.forEach(x => { try{ x.cancel(); }catch(e){} });
-        if(!annule) permuter();
-        /* les blocs qui se ré-affichent rejouaient leurs animations d'entrée (barres, pastilles : une quarantaine) pendant que la carte bougeait : on les mène à leur état final tout de suite */
         const calme = r => { try{ r.getAnimations({ subtree:true }).forEach(a => { if(a.animationName && a.effect && a.effect.getComputedTiming().iterations !== Infinity) a.finish(); }); }catch(e){} };
-        calme(el); autres().forEach(calme);
+        /* v483 Chromebook : View Transition = le navigateur anime positions/tailles des blocs voisins (FLIP natif, aucun reflow image par image).
+           Repli WAAPI ci-dessous si l'API est absente. */
+        if(document.startViewTransition){
+          const noms = [];
+          const nommer = (x, n) => { try{ x.style.viewTransitionName = n; noms.push(x); }catch(e){} };
+          nommer(el, 'pp-maitrise');
+          autres().forEach((x, i) => nommer(x, 'pp-stat-' + i));
+          let fini = false;
+          const nettoyer = () => {
+            if(fini) return; fini = true;
+            noms.forEach(x => { try{ x.style.viewTransitionName = ''; }catch(e){} });
+            if(sb) sb.classList.remove('pp-flipbusy');
+            el._flip = false; el._rep = null;
+            if(pg && !dosFinal) pg.style.height = '';
+          };
+          const vt = document.startViewTransition(() => {
+            if(!annule) permuter();
+            calme(el);
+          });
+          el._flip = 'post';
+          el._rep = { end: () => { try{ vt.skipTransition(); }catch(e){} nettoyer(); } };
+          if(vt.finished && vt.finished.then) vt.finished.then(nettoyer, nettoyer); else nettoyer();
+          return;
+        }
+        if(!annule) permuter();
+        calme(el);   /* v483 : ne plus finir brutalement les animations des voisins (sauts visibles) */
         const r1 = el.getBoundingClientRect();
         const sx = r0.width / (r1.width || 1), sy = r0.height / (r1.height || 1);
         const dx = r0.left - r1.left, dy = r0.top - r1.top;
         const posAvant = el.style.position, zAvant = el.style.zIndex;
         if(getComputedStyle(el).position === 'static') el.style.position = 'relative';
-        el.style.zIndex = '6'; el.style.transformOrigin = '0 0'; el.style.willChange = 'transform';
-        const g = el.animate([
-          { transform:'translate(' + dx + 'px,' + dy + 'px) scale(' + sx + ',' + sy + ')' },
-          { transform:'translate(0px,0px) scale(1,1)' }
-        ], { duration:400, easing:'cubic-bezier(.32,.72,0,1)' });
+        el.style.zIndex = '6'; el.style.transformOrigin = '0 0'; el.style.willChange = 'transform,clip-path';
+        /* Vers le dos : clip-path révèle la carte à sa taille finale (texte jamais déformé par un scale non uniforme).
+           Retour : scale classique, la face est déjà à sa petite taille finale. */
+        const images = dosFinal ? [
+          { transform:'translate3d(' + dx + 'px,' + dy + 'px,0)', clipPath:'inset(0px ' + Math.max(0, r1.width - r0.width) + 'px ' + Math.max(0, r1.height - r0.height) + 'px 0px round 20px)' },
+          { transform:'translate3d(0px,0px,0)', clipPath:'inset(0px 0px 0px 0px round 20px)' }
+        ] : [
+          { transform:'translate3d(' + dx + 'px,' + dy + 'px,0) scale(' + sx + ',' + sy + ')' },
+          { transform:'translate3d(0px,0px,0) scale(1,1)' }
+        ];
+        const g = el.animate(images, { duration:420, easing:'cubic-bezier(.32,.72,0,1)' });
         [...el.children].forEach(x => { try{ x.animate([{ opacity:0 }, { opacity:1 }], { duration:240, delay:150, easing:'ease-out', fill:'backwards' }); }catch(e){} });
-        if(!dosFinal) autres().forEach(x => { try{ x.animate([{ opacity:0 }, { opacity:1 }], { duration:260, delay:120, easing:'ease-out', fill:'backwards' }); }catch(e){} });
+        if(!dosFinal) autres().forEach((x, i) => { try{ x.animate([
+          { opacity:0, transform:'translate3d(0,10px,0)' },
+          { opacity:1, transform:'translate3d(0,0,0)' }
+        ], { duration:300, delay:90 + Math.min(i, 5) * 28, easing:'cubic-bezier(.22,.9,.3,1)', fill:'backwards' }); }catch(e){} });
         const fin = () => {
-          el.style.willChange = ''; el.style.transformOrigin = ''; el.style.zIndex = zAvant; el.style.position = posAvant;
+          el.style.willChange = ''; el.style.transformOrigin = ''; el.style.zIndex = zAvant; el.style.position = posAvant; el.style.clipPath = '';
+          if(sb) sb.classList.remove('pp-flipbusy');
           el._flip = false; el._rep = null; if(pg && !dosFinal) pg.style.height = '';
         };
         g.onfinish = g.oncancel = fin;
         el._flip = 'post';
         el._rep = { end: () => { g.onfinish = g.oncancel = null; try{ g.cancel(); }catch(e){} fin(); } };
-      }catch(e){ el._flip = false; el._rep = null; }
+      }catch(e){ if(sb) sb.classList.remove('pp-flipbusy'); el._flip = false; el._rep = null; }
     }, 110);
     return;
   }
@@ -23054,6 +23108,10 @@ function ppChoisirApparence(c){
 /* v354 : « Mises à jour » (Réglages → Aide). À CHAQUE VERSION : ajouter UNE entrée EN TÊTE de PP_NOUVEAUTES (la 1re est mise en avant,
    les autres sont repliées) et changer PP_APP_VERSION. Textes pour l'utilisateur : courts, doux, sans jargon. Format : [français, anglais]. */
 const PP_NOUVEAUTES = [
+  { v:'v483', t:["Statistiques plus fluides et plus justes","Smoother, fairer statistics"], p:[
+    ["Sur Chromebook, ouvrir ou refermer la carte Maîtrise fait glisser les blocs autour en douceur, sans sauts.","On Chromebook, opening or closing the Mastery card now moves the blocks around it smoothly, without jumps."],
+    ["Les matières supprimées ne s'affichent plus dans « Tes matières », mais ton temps et tes 7 derniers jours gardent tout ton historique.","Deleted subjects no longer appear under “Your subjects”, but your time and last 7 days keep your full history."],
+    ["En révision, la carte glissée passe au-dessus des boutons et menus dans toutes les directions, bas compris.","While studying, the swiped card now goes above buttons and menus in every direction, including down."]] },
   { v:'v482', t:["Accueil rééquilibré","Rebalanced home screen"], p:[["« Cette semaine » retrouve sa hauteur d'origine. La place pour les contrôles vient du bandeau jaune, légèrement resserré, et de lignes de contrôles un peu plus compactes.","“This week” gets its original height back. Room for tests now comes from the slightly tighter yellow banner and more compact test rows."]] },
   { v:'v481', t:["Contrôles plus lisibles sur l'accueil","Clearer tests on the home screen"], p:[["La liste des matières et contrôles a plus de place, les dates restent visibles, et l'app propose les dates manquantes seulement aux deux premières ouvertures. Sans date enregistrée, le calendrier s'ouvre sur aujourd'hui sans jour présélectionné.","The subjects and tests list has more room, dates stay visible, and the app suggests missing dates only on the first two openings. With no saved date, the calendar opens on today with no day preselected."]] },
   { v:'v480', t:["Boutons Séance dans le thème","Session buttons in theme"], p:[["Courte, Normale et Longue utilisent maintenant le même contrôle coulissant que l'Apparence.","Short, Normal and Long now use the same sliding control as Appearance."]] },
