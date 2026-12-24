@@ -1715,11 +1715,17 @@ input[type="date"]{ color-scheme:inherit; }
 .pp-c2s b{font-size:16px;font-weight:800;color:var(--cream)}
 .pp-c2s span{margin-left:1px}
 @media (min-width:900px) and (min-height:480px){
-  .pp-ctl2{height:auto}
+  /* v482 : l'espace pour les contrôles vient du bandeau jaune (barre + maîtrisées sur une ligne, comme téléphone v461), pas de « Cette semaine ». */
+  .pp-ctl2{height:auto;padding:9px 12px 9px 10px;gap:10px}
+  .pp-ctl2>i{width:34px;height:34px;border-radius:11px}
+  .pp-ctl2 .pp-ctm{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:5px;align-items:center}
+  .pp-ctl2 .pp-c2t{grid-column:1/-1;height:18px}
   .pp-c2t{height:18px}
   .pp-c2t b{font-size:15px;line-height:18px}
   .pp-c2t em{font-size:11px;padding:2px 7px}
+  .pp-ctl2 .pp-c2b{grid-column:1;grid-row:2;height:7px;margin:0}
   .pp-c2b{height:7px;margin:8px 0 6px}
+  .pp-ctl2 .pp-c2s{grid-column:2;grid-row:2;height:15px;line-height:15px;font-size:12.5px}
   .pp-c2s{height:15px;line-height:15px;font-size:12.5px}
   .pp-c2s b{font-size:12.5px}
 }
@@ -2686,7 +2692,7 @@ input:focus-visible,textarea:focus-visible{ outline-offset:1px; }
     background:radial-gradient(420px 300px at 92% 0,rgba(255,107,61,.2),transparent 70%),linear-gradient(120deg,var(--panel) 50%,var(--c-pgrad1)); }
   .pp-home .pp-hero .pp-big{ font-size:clamp(110px,28vh,220px); text-shadow:6px 6px 0 var(--orange); margin:0 0 12px 2px; }
   .pp-home .pp-hero .pp-sub{ font-size:16px; }
-  .pp-home>.pp-ctl{ grid-column:2; grid-row:1; margin-bottom:18px; }
+  .pp-home>.pp-ctl{ grid-column:2; grid-row:1; margin-bottom:12px; }   /* v482 : respiration reprise ici, pas sur « Cette semaine » */
   /* v119 : « Ajouter une date de contrôle » : même famille que le bandeau contrôle (jaune), mais plus plein et en pointillés = on peut le remplir */
   .pp-home>.pp-ctl.pp-ctl-add{ display:flex; align-items:center; border:2px dashed color-mix(in srgb,var(--yellow) 75%,transparent);
     background:linear-gradient(110deg,rgba(var(--yr),.2),rgba(var(--yr),.07) 70%),var(--c-yse); }
@@ -2831,11 +2837,11 @@ input:focus-visible,textarea:focus-visible{ outline-offset:1px; }
   .cb-det{ flex:none; margin-top:10px; flex-wrap:wrap; row-gap:8px; }
   .cb-empty{ flex:1; display:grid; place-items:center; text-align:center; color:var(--muted); font-weight:500; font-size:14px; line-height:1.5; padding:10px 18px; }
   /* v93 — accueil : matières et contrôles = liste compacte dans la colonne de droite, sous « Cette semaine ». La liste défile seule si besoin. */
-  .cb-mats{ display:flex; flex-direction:column; flex:1.18 1 330px; min-height:218px; background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:12px 8px 10px 16px; }
-  .cb-mh{ display:flex; align-items:center; gap:10px; margin-bottom:8px; padding-right:6px; }
+  .cb-mats{ display:flex; flex-direction:column; flex:1 1 300px; min-height:218px; background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:10px 8px 8px 16px; }
+  .cb-mh{ display:flex; align-items:center; gap:10px; margin-bottom:6px; padding-right:6px; }
   .cb-mh h3{ font-size:15px; font-weight:800; }
   .cb-mh .pp-sec{ margin-left:auto; width:auto; height:30px; padding:0 12px; font-size:12.5px; border-radius:11px; gap:5px; }
-  .cb-ml{ flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:6px; padding:2px 5px 4px 0; scrollbar-width:thin; scrollbar-color:rgba(var(--ov),.28) transparent; }
+  .cb-ml{ flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:5px; padding:1px 5px 3px 0; scrollbar-width:thin; scrollbar-color:rgba(var(--ov),.28) transparent; }
   .cb-wk{ scrollbar-width:none; -ms-overflow-style:none; } .cb-ml{ -ms-overflow-style:auto; overscroll-behavior:contain; }
   .cb-wk::-webkit-scrollbar{ display:none; width:0; height:0; } .cb-ml::-webkit-scrollbar{ width:4px; } .cb-ml::-webkit-scrollbar-thumb{ background:rgba(var(--ov),.28); border-radius:4px; }
   /* « Cette semaine » : les jours défilent en largeur jusqu'au dernier contrôle, sans barre ; fondu aux bords quand il reste des jours hors champ */
@@ -2858,7 +2864,7 @@ input:focus-visible,textarea:focus-visible{ outline-offset:1px; }
   .cb-pl.rest .pl-st{ background:rgba(var(--ov),.14); }
   .cb-pl.proj .pl-st{ opacity:.6; }
   .cb-pl.proj .pl-st{ background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.3) 0 3px,transparent 3px 7px); }
-  .cb-wl{ flex:0 1 clamp(238px,32vh,264px); min-height:236px; padding:11px 16px 9px; }   /* v481 : semaine légèrement resserrée pour laisser 2 à 3 contrôles lisibles dessous */
+  .cb-wl{ flex:0 1 296px; min-height:272px; padding:11px 16px 9px; }   /* v482 : hauteur/respirations v480 restaurées, la semaine ne finance plus les contrôles */
   .cb-wl .cb-det{ margin-top:6px; }
   .cb-pl .pl-d{ position:relative; display:grid; grid-template-rows:13px 23px; gap:2px; justify-items:center; align-content:start; }
   .cb-pl .pl-k{ font-size:10.5px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); line-height:14px; }
@@ -2869,8 +2875,8 @@ input:focus-visible,textarea:focus-visible{ outline-offset:1px; }
   .cb-pl .pl-f{ position:absolute; top:10px; left:calc(50% + 8px); width:18px; height:18px; border-radius:50%; background:var(--yellow); color:#1a1405; display:grid; place-items:center; box-shadow:0 2px 0 var(--yellow-d); }
   .cb-pl .pl-f svg{ width:10px; height:10px; }
   .cb-ml.can-down{ -webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 18px),transparent); mask-image:linear-gradient(to bottom,#000 calc(100% - 18px),transparent); }
-  .cb-ml .pp-mat{ flex:none; margin:0; padding:8px 11px 9px; border-radius:14px; background:rgba(var(--ov),.025); border-width:1px; }
-  .cb-mr .pp-mtop{ font-size:14.5px; margin-bottom:6px; gap:8px; min-width:0; }
+  .cb-ml .pp-mat{ flex:none; margin:0; padding:7px 11px 8px; border-radius:14px; background:rgba(var(--ov),.025); border-width:1px; }
+  .cb-mr .pp-mtop{ font-size:14.5px; margin-bottom:5px; gap:8px; min-width:0; }
   .cb-mr .cb-mn{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .cb-mr .pp-mtop .pp-risk{ font-size:9.5px; padding:1px 5px; flex:none; }
   .cb-mr .pp-mtop .pp-fl2{ font-size:12px; flex:none; white-space:nowrap; }
@@ -15872,7 +15878,7 @@ function ppSheetClose(){
 let ppToastT;
 /* v146 : Aide → « Signaler un bug » / « Me contacter » : ouvre la messagerie avec un mail prérempli (version, appareil, langue, apparence). */
 const PP_CONTACT_MAIL = 'loiccompas@ikmail.com';
-const PP_APP_VERSION = 'v481';
+const PP_APP_VERSION = 'v482';
 /* v183 : le bouton « Journal de diagnostic » (Réglages > Aide) est masqué. Le journal continue d'être écrit ; pour réafficher le bouton : true. */
 const PP_JOURNAL_VISIBLE = false;
 function ppAideMail(type){
@@ -23048,6 +23054,7 @@ function ppChoisirApparence(c){
 /* v354 : « Mises à jour » (Réglages → Aide). À CHAQUE VERSION : ajouter UNE entrée EN TÊTE de PP_NOUVEAUTES (la 1re est mise en avant,
    les autres sont repliées) et changer PP_APP_VERSION. Textes pour l'utilisateur : courts, doux, sans jargon. Format : [français, anglais]. */
 const PP_NOUVEAUTES = [
+  { v:'v482', t:["Accueil rééquilibré","Rebalanced home screen"], p:[["« Cette semaine » retrouve sa hauteur d'origine. La place pour les contrôles vient du bandeau jaune, légèrement resserré, et de lignes de contrôles un peu plus compactes.","“This week” gets its original height back. Room for tests now comes from the slightly tighter yellow banner and more compact test rows."]] },
   { v:'v481', t:["Contrôles plus lisibles sur l'accueil","Clearer tests on the home screen"], p:[["La liste des matières et contrôles a plus de place, les dates restent visibles, et l'app propose les dates manquantes seulement aux deux premières ouvertures. Sans date enregistrée, le calendrier s'ouvre sur aujourd'hui sans jour présélectionné.","The subjects and tests list has more room, dates stay visible, and the app suggests missing dates only on the first two openings. With no saved date, the calendar opens on today with no day preselected."]] },
   { v:'v480', t:["Boutons Séance dans le thème","Session buttons in theme"], p:[["Courte, Normale et Longue utilisent maintenant le même contrôle coulissant que l'Apparence.","Short, Normal and Long now use the same sliding control as Appearance."]] },
   { v:'v479', t:["Séance automatique","Automatic sessions"], p:[["Un seul choix : Courte, Normale ou Longue. Le reste s'adapte tout seul.","One choice only: Short, Normal or Long. The rest adapts by itself."]] },
