@@ -350,7 +350,7 @@ const SEED_STOCKAGE = { "id": "", "donnees": {} };
   function f(re,fn){ return [re,function(){ var a=[].slice.call(arguments,1,-2); return fn.apply(null,a); }]; }
   var RULES=[
     f(/^(Réviser|Revoir) (\d+) cartes?$/,function(v,n){ return (v==='Réviser'?'Study ':'Review ')+c(n,'card'); }),
-    f(/^Séance prévue : (\d+) cartes max · le reste est étalé, pas entassé$/,function(n){ return 'Planned session: '+c(n,'card')+' max · the rest is spread out, not piled up'; }),
+    f(/^Séance : (\d+) cartes au départ · jusqu’à (\d+) réponses$/,function(n,r){ return 'Session: '+c(n,'card')+' to start · up to '+r+' answers, not piled up'; }),
     f(/^Continuer avec (.+) \((\d+) cartes?\)$/,function(m,n){ return 'Continue with '+m+' ('+c(n,'card')+')'; }),
     f(/^Revoir (\d+) cartes? en erreur$/,function(n){ return 'Review '+c(n,'card')+' you got wrong'; }),
     f(/^(\d+) cartes?$/,function(n){ return c(n,'card'); }),
@@ -4594,12 +4594,12 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible,textarea:focus
 /* v452b : plus de barre de défilement visible dans Statistiques (le défilement marche toujours) */
 #pp-stats-page .pp-sb{scrollbar-width:none;-ms-overflow-style:none}
 #pp-stats-page .pp-sb::-webkit-scrollbar{display:none;width:0;height:0}
-/* v485 : FLIP manuel Maîtrise grand écran. Carte hors flux dans son emplacement final, voisins figés en positions finales (retour)
-   ou clones fantômes fixes (aller) : aucun rééquilibrage de colonnes visible, aucun élément manquant/clignotant. */
-.pp-flipghost{position:fixed!important;margin:0!important;pointer-events:none!important;z-index:40!important}
-.pp-flipghost,.pp-flipghost *{animation:none!important}
-.pp-flipinner{height:100%}
-.pp-flipinner>.pp-dk{height:100%}
+/* v486 : calque Maîtrise grand écran */
+#pp-stats-page .pp-sb.pp-maov{position:absolute;margin:0;z-index:5;overflow-x:hidden;animation:none!important}
+.pp-maov>.pp-sgM,.pp-maov .pp-mst{animation:none!important;transition:none!important}
+#pp-stats-page .pp-maov .pp-mst{position:absolute;flex:none;margin:0;min-height:0!important;overflow:hidden}
+.pp-maov .pp-flipinner{display:flex;flex-direction:column;justify-content:center;flex:none}
+#pp-stats-page .pp-maov .pp-mst.pp-maface{position:absolute;left:0;top:0;border-color:transparent;background:none;pointer-events:none}
 </style>
 
 </head>
@@ -11540,7 +11540,7 @@ function renderStudyInner(){
     el.innerHTML = `<div class="pp-view pp-home${ppStill ? ' pp-still' : ''}">${ppCtlHtml() || ppCtlAddHtml()}
   <div class="pp-hero"><div><span class="pp-sticker">${dueTotal > 0 ? "À réviser aujourd'hui" : 'Tout est à jour'}</span></div><div class="pp-hmid"><div class="pp-big" id="bigN" data-n="${dueTotal}">${dueTotal}</div>
   <p class="pp-sub">sur <b>${totalFiltered}</b> carte${totalFiltered>1?'s':''} au total${nbRappels > 0 ? ` · <span class="pp-rappel">+ ${nbRappels} rappel${nbRappels>1?'s':''}</span>` : ''}</p></div>
-  ${actionHtml}${dueTotal > seanceMax && seanceMax > 0 ? `<p class="pp-sub">Séance prévue : ${seanceMax} cartes max · le reste est étalé, pas entassé</p>` : ''}</div>
+  ${actionHtml}${dueTotal > seanceMax && seanceMax > 0 ? `<p class="pp-sub">Séance : ${seanceMax} cartes au départ · jusqu’à ${ppPlafondReponses(duesFiltre)} réponses</p>` : ''}</div>
 
   <div class="pp-opts">
    ${rowAll}
@@ -13164,7 +13164,14 @@ function ppSessionChoisir(cartes, opts){
   opts = opts || {}; const today = opts.today || todayStr(), mode = opts.mode || 'equilibre';
   const maxReponses = Math.max(1, Math.floor(opts.maxReponses || 60));
   const reserve = Math.max(0, Math.min(maxReponses - 1, Math.round(maxReponses * (mode === 'couverture' ? 0.15 : 0.25))));
-  const plafondUniques = Math.max(1, maxReponses - reserve);
+  const plafondUniques = opts.place != null ? opts.place : Math.max(1, maxReponses - reserve);
+  /* v488 : contrôle aujourd'hui ET autres matières : seul le contrôle du jour est allégé, les autres gardent la place restante. */
+  const jour0 = cartes.filter(c => ppJoursControleCarte(c, today) === 0);
+  if(jour0.length && jour0.length < cartes.length){
+    const a = ppSessionChoisir(jour0, opts);
+    const b = ppSessionChoisir(cartes.filter(c => !jour0.includes(c)), Object.assign({}, opts, { place: Math.max(0, plafondUniques - a.choisies.length) }));
+    return { choisies: a.choisies.concat(b.choisies), reportees: b.reportees.concat(a.reportees), plafondUniques, reserve, examenAujourdhui: false };
+  }
   const examenAujourdhui = cartes.some(c => ppJoursControleCarte(c, today) === 0);
   const plafond = examenAujourdhui ? Math.min(plafondUniques, Math.max(5, Math.floor(plafondUniques * 0.45))) : plafondUniques;
   const triees = cartes.map((c,i) => ({ c, i, score: ppSessionScore(c, today, mode) })).sort((a,b) => b.score - a.score || a.i - b.i).map(x => x.c);
@@ -13173,7 +13180,13 @@ function ppSessionChoisir(cartes, opts){
   let maxNeuves = mode === 'couverture' ? plafond : Math.min(ppDistCapacite({minutes:opts.minutes || 20,reponses:maxReponses,mode,nbMatieresActives:opts.nbMatieresActives}).nouvelles, Math.max(1, Math.floor(plafond * (triees.some(c => { const j = ppJoursControleCarte(c,today); return j !== null && j <= 3; }) ? 0.2 : 0.4))));
   if(examenAujourdhui) maxNeuves = connues.length ? 0 : Math.min(Math.max(2, Math.ceil(plafond * 0.25)), plafond);
   const choisies = [], reportees = []; let neuves = 0;
-  for(const c of triees){ const neuve = !c.derniereRevision && !(c.palier || 0);
+  /* v487 : contrôle à 7 jours ou moins : part de neuves garantie selon le temps restant (max 60 %, le reste aux révisions). */
+  const estNeuve = c => !c.derniereRevision && !(c.palier || 0);
+  const proches = examenAujourdhui ? [] : triees.filter(c => { const j = ppJoursControleCarte(c, today); return estNeuve(c) && j !== null && j > 0 && j <= 7; });
+  const garanti = proches.length ? Math.min(Math.ceil(proches.length / Math.min(...proches.map(c => ppJoursControleCarte(c, today)))), Math.ceil(plafond * 0.6)) : 0;
+  const prio = new Set(proches.slice(0, garanti));
+  maxNeuves = Math.max(maxNeuves, garanti);
+  for(const c of [...prio, ...triees.filter(c => !prio.has(c))]){ const neuve = estNeuve(c);
     if(choisies.length < plafond && (!neuve || neuves < maxNeuves)){ choisies.push(c); if(neuve) neuves++; } else reportees.push(c); }
   /* Remplissage : si le quota de neuves sous-remplit (que des neuves), on complète jusqu'au plafond, sauf jour d'examen avec connues. */
   if(mode === 'couverture' && choisies.length < plafond && !(examenAujourdhui && connues.length)){
@@ -13227,6 +13240,10 @@ function ppSessionLimiterQueue(){
   ppSessionEtat = { maxReponses: choix.examenAujourdhui ? Math.max(10, Math.ceil(b.reponses * 0.4)) : b.reponses, maxMs: (choix.examenAujourdhui ? Math.max(5, Math.ceil(b.minutes * 0.5)) : b.minutes) * 60000, mode: b.mode, reportees: choix.reportees.length, reserveCartes: choix.reportees.slice(), debut: Date.now(), examenAujourdhui: choix.examenAujourdhui };
 }
 /* Nombre de cartes que la prochaine séance servira vraiment (même sélection que ppSessionLimiterQueue). */
+function ppPlafondReponses(cartes){
+  const r = ppBudgetLire().reponses, t = todayStr();
+  return cartes.length && cartes.every(c => ppJoursControleCarte(c, t) === 0) ? Math.max(10, Math.ceil(r * 0.4)) : r;
+}
 function ppNbSeancePrevue(cartes){
   try{
     const b = ppBudgetLire();
@@ -15889,7 +15906,7 @@ function ppSheetClose(){
 let ppToastT;
 /* v146 : Aide → « Signaler un bug » / « Me contacter » : ouvre la messagerie avec un mail prérempli (version, appareil, langue, apparence). */
 const PP_CONTACT_MAIL = 'loiccompas@ikmail.com';
-const PP_APP_VERSION = 'v485';
+const PP_APP_VERSION = 'v488';
 /* v183 : le bouton « Journal de diagnostic » (Réglages > Aide) est masqué. Le journal continue d'être écrit ; pour réafficher le bouton : true. */
 const PP_JOURNAL_VISIBLE = false;
 function ppAideMail(type){
@@ -19890,7 +19907,7 @@ function finaliserImport(items, renommages){
         const chargeConnues = cartesPourPlafonds().filter(c => (c.prochaineRevision || today) <= today && (c.derniereRevision || (c.palier || 0))).length;
         const jc = dateControle ? Math.round((Date.parse(dateControle)-Date.parse(today))/864e5) : null;
         const quotaNeuves = ppDistQuotaNeuves({ totalNeuves:nbCartesNeuvesParMatiere[matiere] || 0, joursFenetre:jc === null ? 14 : Math.max(1,jc-2), joursControle:jc, chargeConnues, budget:Object.assign({}, ppBudgetLire(), { nbMatieresActives:getMatieresActives().length }) });
-        plafondProportionnel = plafondProportionnel ? Math.min(plafondProportionnel, Math.max(1,quotaNeuves)) : Math.max(1,quotaNeuves);
+        if(jc === null || jc > 7) plafondProportionnel = plafondProportionnel ? Math.min(plafondProportionnel, Math.max(1,quotaNeuves)) : Math.max(1,quotaNeuves);
       }catch(e){}
       const { jour, repli } = meilleurJourPourCarteNeuve(matiere, today, dateControle, compteurJourParMatiere, compteurGlobalParJour, plafondProportionnel, nbCartesNeuvesParMatiere[matiere] || 0);
       if(repli) auMoinsUnRepli = true;
@@ -22892,7 +22909,46 @@ function ppRangDos(o){
     <i class="pp-flipic" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.9-3M4 5v4h4"/><path d="M4 13a8 8 0 0 0 14.9 3M20 19v-4h-4"/></svg></i></div>`;
 }
 /* retournement : la carte pivote jusqu'à la tranche (140 ms), le contenu change, elle finit de pivoter (190 ms) */
+/* v486 : grand écran. Le bloc Maîtrise s'agrandit dans un calque ; la grille en colonnes n'est JAMAIS modifiée
+   (ni display:none ni rééquilibrage), les voisins ne font qu'un fondu. Re-cliquer inverse les mêmes animations. */
+let ppMaOv = null;
+function ppMaGrand(el){
+  if(ppMaOv && ppMaOv.ov.isConnected){ ppMaOv.inverser(); return; }
+  if(ppMaOv) ppMaOv.finir();
+  const sb = el.closest('.pp-sb'); if(!sb || !ppDosHtml || !el.animate) return;
+  const hote = sb.parentElement, posHote = hote.style.position;
+  if(getComputedStyle(hote).position === 'static') hote.style.position = 'relative';
+  const r0 = el.getBoundingClientRect();
+  const ov = document.createElement('div'); ov.className = 'pp-sb pp-dosmode pp-maov';
+  ov.style.cssText = 'left:' + sb.offsetLeft + 'px;top:' + sb.offsetTop + 'px;width:' + sb.offsetWidth + 'px;height:' + sb.offsetHeight + 'px';
+  ov.innerHTML = '<div class="pp-sgM"><div class="pp-mst pp-dos" role="button" tabindex="0">' + ppDosHtml + '</div></div>';
+  if(sb.offsetParent !== hote){ ov.style.left = (sb.offsetLeft - hote.offsetLeft) + 'px'; ov.style.top = (sb.offsetTop - hote.offsetTop) + 'px'; }
+  hote.appendChild(ov);
+  const c = ov.querySelector('.pp-mst'), o = ov.getBoundingClientRect(), r1 = { left:o.left, top:o.top, width:o.width, height:Math.max(o.height, c.getBoundingClientRect().height) };
+  const cs = getComputedStyle(c), w = r1.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 3, h = r1.height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 3;
+  c.innerHTML = '<div class="pp-flipinner" style="width:' + w + 'px;height:' + h + 'px">' + c.innerHTML + '</div>';
+  const face = el.cloneNode(true); face.removeAttribute('id'); face.classList.add('pp-maface');
+  face.style.cssText = 'width:' + r0.width + 'px;height:' + r0.height + 'px;padding:' + getComputedStyle(el).padding;
+  c.appendChild(face);
+  const pos = r => ({ left:(r.left - o.left) + 'px', top:(r.top - o.top) + 'px', width:r.width + 'px', height:r.height + 'px' });
+  c.style.cssText = el.style.cssText; // v487 : couleurs du rang
+  Object.assign(c.style, pos(r1));
+  const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const t = { duration:reduit ? 1 : 420, easing:'cubic-bezier(.4,0,.2,1)', fill:'both' };
+  const voisins = [...sb.children].filter(x => x !== el.parentElement);
+  const anims = [c.animate([pos(r0), pos(r1)], t),
+    c.firstElementChild.animate([{ opacity:0 }, { opacity:0, offset:.25 }, { opacity:1 }], t),
+    face.animate([{ opacity:1 }, { opacity:0, offset:.4 }, { opacity:0 }], t),
+    ...voisins.map(x => x.animate([{ opacity:1 }, { opacity:0, offset:.55 }, { opacity:0 }], t))];
+  el.style.visibility = 'hidden';
+  let ferme = false;
+  const finir = () => { anims.forEach(a => a.cancel()); ov.remove(); el.style.visibility = ''; hote.style.position = posHote; removeEventListener('resize', finir); ppMaOv = null; };
+  anims[0].onfinish = () => { if(ferme) finir(); };
+  addEventListener('resize', finir);
+  ppMaOv = { ov, finir, inverser:() => { ferme = !ferme; anims.forEach(a => a.reverse()); } };
+}
 function ppRangFlip(el){
+  if(el && matchMedia('(min-width:900px) and (min-height:480px)').matches){ ppMaGrand(el); return; }
   if(!el || el.classList.contains('pp-ranim') || !ppDosHtml) return;
   /* v451 : plus de verrou pendant tout le retournement. 'pre' = les ~180 premières ms (le contenu n'a pas encore changé : les taps sont comptés) ;
      'post' = la carte finit de se poser : un nouveau tap la reprend EXACTEMENT là où elle en est (position, taille, angle) et la retourne tout de suite. */
@@ -22922,90 +22978,6 @@ function ppRangFlip(el){
   const grand = !!(window.matchMedia && matchMedia('(min-width:900px) and (min-height:480px)').matches);
   const pg = grand && el.closest ? el.closest('.pp-page') : null;
   try{ if(navigator.vibrate) navigator.vibrate(8); }catch(e){}
-  /* v485 : Chromebook / grand écran — vraie animation d'agrandissement/rétrécissement, sans View Transition (glitch v483)
-     et sans le fondu seul v484. Principe FLIP manuel, pensé contre le bug historique au rétrécissement (les blocs
-     réapparaissaient, clignotaient, puis se réordonnaient quand les colonnes CSS se rééquilibraient) :
-     1) on mesure la carte et les voisins AVANT de toucher au DOM ;
-     2) vers le dos, les voisins deviennent des clones fantômes fixes à leur place exacte (ils s'effacent en glissant),
-        pendant que le vrai layout passe en dosmode sous eux ;
-     3) au retour, le layout final est appliqué d'un bloc, de façon synchrone, avant la première image peinte :
-        les voisins naissent directement à leur position finale (opacité 0 puis fondu), jamais réordonnés ensuite ;
-     4) la carte est sortie du flux (absolute dans son emplacement, dont la hauteur finale est figée) : sa taille animée
-        ne peut donc pas faire bouger les colonnes. On anime largeur/hauteur + translate, jamais de scale :
-        le contenu, posé à sa largeur finale dans .pp-flipinner, est révélé sans déformation du texte ;
-     5) un clic pendant l'animation repart de la position/taille visuelle actuelle vers l'autre face. */
-  if(grand){
-    const wrap = el.parentElement;
-    const r0 = rep && rep.rect ? rep.rect() : el.getBoundingClientRect();
-    const voisins = autres();
-    const rectsV = voisins.map(x => x.getBoundingClientRect());
-    if(rep){ try{ rep.end(); }catch(e){} }
-    const fantomes = [];
-    if(versDos){
-      voisins.forEach((x, i) => {
-        const r = rectsV[i]; if(!r.width || !r.height) return;
-        try{
-          const g = x.cloneNode(true);
-          g.removeAttribute('id'); g.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
-          g.classList.add('pp-flipghost'); g.setAttribute('aria-hidden', 'true');
-          g.style.left = r.left + 'px'; g.style.top = r.top + 'px';
-          g.style.width = r.width + 'px'; g.style.height = r.height + 'px';
-          g.style.opacity = getComputedStyle(x).opacity; document.body.appendChild(g); fantomes.push({ g, r });
-        }catch(e){}
-      });
-    }
-    if(pg) pg.style.height = pg.getBoundingClientRect().height + 'px';
-    permuter();
-    const r1 = el.getBoundingClientRect();
-    /* contenu à largeur finale, révélé par la taille animée de la carte (aucun scale, texte jamais déformé) */
-    const csEl = getComputedStyle(el), padX = (parseFloat(csEl.paddingLeft) || 0) + (parseFloat(csEl.paddingRight) || 0);
-    el.innerHTML = '<div class="pp-flipinner" style="width:' + Math.max(0, r1.width - padX) + 'px">' + el.innerHTML + '</div>';
-    const inner = el.firstElementChild;
-    wrap.style.position = 'relative'; wrap.style.height = r1.height + 'px';
-    el.style.position = 'absolute'; el.style.left = '0'; el.style.top = '0'; el.style.zIndex = '41';
-    el.style.width = r0.width + 'px'; el.style.height = r0.height + 'px'; el.style.overflow = 'hidden';
-    const dx = r0.left - r1.left, dy = r0.top - r1.top;
-    const duree = 440, ease = 'cubic-bezier(.22,.9,.3,1)';
-    const anims = [];
-    anims.push(el.animate([
-      { width:r0.width + 'px', height:r0.height + 'px', transform:'translate(' + dx + 'px,' + dy + 'px)' },
-      { width:r1.width + 'px', height:r1.height + 'px', transform:'translate(0px,0px)' }
-    ], { duration:duree, easing:ease, fill:'forwards' }));
-    if(inner) anims.push(inner.animate([{ opacity:.25 }, { opacity:1 }], { duration:duree, easing:'ease-out', fill:'forwards' }));
-    fantomes.forEach(({ g, r }, i) => {
-      const vers = (r.left + r.width / 2) < (window.innerWidth / 2) ? -18 : 18;
-      anims.push(g.animate([
-        { opacity:1, transform:'translate(0px,0px)' },
-        { opacity:0, transform:'translate(' + vers + 'px,14px)' }
-      ], { duration:300, delay:i * 25, easing:'ease-in', fill:'forwards' }));
-    });
-    if(!versDos) voisins.forEach((x, i) => {
-      try{ anims.push(x.animate([
-        { opacity:0, transform:'translateY(12px)' },
-        { opacity:1, transform:'translateY(0px)' }
-      ], { duration:340, delay:90 + i * 40, easing:'ease-out', fill:'backwards' })); }catch(e){}
-    });
-    let fini = false;
-    const nettoyer = () => {
-      if(fini) return; fini = true;
-      anims.forEach(a => { try{ a.cancel(); }catch(e){} });
-      fantomes.forEach(({ g }) => { try{ g.remove(); }catch(e){} });
-      if(inner && inner.parentElement === el) el.innerHTML = inner.innerHTML;
-      ['position','left','top','zIndex','width','height','overflow'].forEach(k => el.style[k] = '');
-      wrap.style.position = ''; wrap.style.height = '';
-      if(pg && !versDos) pg.style.height = '';
-      el._flip = false; el._rep = null;
-    };
-    const principale = anims[0];
-    if(window.Promise) Promise.all(anims.map(a => a.finished.catch(() => {}))).then(nettoyer);
-    else principale.onfinish = nettoyer;
-    el._flip = 'post';
-    el._rep = {
-      rect: () => el.getBoundingClientRect(),
-      end: () => { principale.onfinish = null; nettoyer(); }
-    };
-    return;
-  }
   const P = 'perspective(900px) ';
   /* v436 : la carte se VOIT s'agrandir (vers le dos) et rétrécir (retour) : on garde sa place et sa taille d'avant, puis on glisse/étire jusqu'à la nouvelle (technique « FLIP »). Les autres blocs s'effacent / reviennent en fondu. */
   let fondu = [];
@@ -23105,6 +23077,8 @@ function ppChoisirApparence(c){
 /* v354 : « Mises à jour » (Réglages → Aide). À CHAQUE VERSION : ajouter UNE entrée EN TÊTE de PP_NOUVEAUTES (la 1re est mise en avant,
    les autres sont repliées) et changer PP_APP_VERSION. Textes pour l'utilisateur : courts, doux, sans jargon. Format : [français, anglais]. */
 const PP_NOUVEAUTES = [
+  { v:'v488', t:["Contrôle aujourd’hui et contrôle proche","Test today and another soon"], p:[["Un contrôle aujourd’hui ne bloque plus les nouvelles cartes des autres matières.","A test today no longer blocks new cards from other subjects."]] },
+  { v:'v487', t:["Mieux prêt avant un contrôle","Better prepared before a test"], p:[["Contrôle proche : plus de nouvelles cartes, sans oublier les révisions.","Test coming up: more new cards, reviews still included."],["L’accueil annonce la vraie longueur de séance.","The home screen shows the real session length."],["Maîtrise sur grand écran : les couleurs du rang restent.","Mastery on large screens: rank colours stay."]] },
   { v:'v485', t:["Carte Maîtrise animée en douceur","Smooth Mastery card animation"], p:[["Sur Chromebook, la carte Maîtrise s'agrandit et se rétrécit vraiment, et les autres blocs ne clignotent plus au retour.","On Chromebook, the Mastery card truly grows and shrinks, and the other blocks no longer flicker on the way back."]] },
   { v:'v484', t:["Statistiques stables sur Chromebook","Stable statistics on Chromebook"], p:[["Ouvrir ou refermer la carte Maîtrise utilise maintenant un simple fondu, sans glitch visuel.","Opening or closing the Mastery card now uses a simple fade, without visual glitches."]] },
   { v:'v483', t:["Statistiques plus fluides et plus justes","Smoother, fairer statistics"], p:[
