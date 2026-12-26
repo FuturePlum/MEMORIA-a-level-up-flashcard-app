@@ -15994,7 +15994,7 @@ function ppSheetClose(){
 let ppToastT;
 /* v146 : Aide → « Signaler un bug » / « Me contacter » : ouvre la messagerie avec un mail prérempli (version, appareil, langue, apparence). */
 const PP_CONTACT_MAIL = 'loiccompas@ikmail.com';
-const PP_APP_VERSION = 'v498';
+const PP_APP_VERSION = 'v500';
 /* v183 : le bouton « Journal de diagnostic » (Réglages > Aide) est masqué. Le journal continue d'être écrit ; pour réafficher le bouton : true. */
 const PP_JOURNAL_VISIBLE = false;
 function ppAideMail(type){
@@ -23362,6 +23362,8 @@ function ppChoisirApparence(c){
 /* v354 : « Mises à jour » (Réglages → Aide). À CHAQUE VERSION : ajouter UNE entrée EN TÊTE de PP_NOUVEAUTES (la 1re est mise en avant,
    les autres sont repliées) et changer PP_APP_VERSION. Textes pour l'utilisateur : courts, doux, sans jargon. Format : [français, anglais]. */
 const PP_NOUVEAUTES = [
+  { v:'v500', t:["Récompenses qui bougent","Livelier rewards"], p:[["Carte de rang en 3D, XP qui vole dans la barre et explosion de cartes à chaque niveau.","A 3D rank card, XP flying into the bar and a burst of cards at each level."],["Carte Maîtrise et collection plus lisibles.","Clearer mastery card and collection."]] },
+  { v:'v499', t:["Nouvelles animations","New animations"], p:[["Fin de séance et cartes gagnées animées.","Animated session finish and earned cards."]] },
   { v:'v498', t:["Nouveaux logos de rang","New rank logos"], p:[["Neuf logos en cartes, et une carte Maîtrise plus lisible.","Nine card-shaped logos and a clearer mastery card."]] },
   { v:'v497', t:["Nouvelle mise en page","New layout"], p:[["Fin de séance, rang et collection entièrement recomposés.","Session finish, rank and collection fully redesigned."]] },
   { v:'v496', t:["Un seul style","One style"], p:[["Rang, XP et cartes gagnées bougent maintenant de la même façon.","Rank, XP and earned cards now move the same way."]] },
@@ -25714,5 +25716,159 @@ try{ init(); }catch(e){ ppErreurDemarrage(e); }
 })();
 </script>
 
+<style id="fx-css">
+.pp-sobre .pp-done .pp-rec.fx{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;max-width:360px;margin:0 auto 24px;position:relative;isolation:isolate}
+.fx-scene{position:relative;height:210px;width:100%;display:grid;place-items:center;perspective:900px}
+.fx-rays{position:absolute;width:330px;height:330px;border-radius:50%;z-index:-1;background:repeating-conic-gradient(var(--c) 0 9deg,transparent 9deg 24deg);-webkit-mask:radial-gradient(circle,#000 20%,transparent 68%);mask:radial-gradient(circle,#000 20%,transparent 68%);opacity:.3;animation:fxTour 18s linear infinite}
+.fx-flot{animation:fxFlot 3s ease-in-out infinite}
+.fx-carte{width:190px;transform-style:preserve-3d;filter:drop-shadow(7px 8px 0 rgba(0,0,0,.35))}
+.fx svg,.pp-medaille svg,.pp-echelle svg{overflow:visible}.fx-carte svg{width:100%;height:200px}
+.fx-nom{font-size:30px;font-weight:900;line-height:1}
+.fx-xp{font-size:44px;font-weight:900;line-height:1;background:var(--panel);border:3px solid #1b1b24;border-radius:18px;padding:10px 22px;box-shadow:6px 6px 0 var(--c);rotate:-2deg}
+.fx-bar{display:flex;gap:8px;width:100%}
+.fx-bar span{flex:1;height:26px;border:3px solid #1b1b24;border-radius:10px;background:color-mix(in srgb,var(--c) 18%,var(--panel));overflow:hidden;box-shadow:3px 4px 0 rgba(0,0,0,.3)}
+.fx-bar u{display:block;height:100%;transform-origin:left;background:repeating-linear-gradient(115deg,var(--c) 0 12px,var(--c3) 12px 20px);background-size:200% 100%;animation:fxFil 3s linear infinite}
+.fx-up{position:absolute;top:165px;z-index:3;font-size:19px;font-weight:900;color:#1b1b24;background:#ffd23f;border:3px solid #1b1b24;border-radius:10px;padding:6px 14px;box-shadow:4px 4px 0 #ff6b3d;rotate:-5deg;opacity:0;white-space:nowrap}
+.fx-gains{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;perspective:700px}
+.fx-gains span{width:92px;height:118px;display:flex;flex-direction:column;justify-content:space-between;padding:8px;border-radius:12px;border:3px solid #1b1b24;box-shadow:4px 5px 0 rgba(0,0,0,.35);color:#1b1b24;font-size:11px;font-weight:700;overflow:hidden;background:linear-gradient(115deg,#c9d6e8 35%,#fff 50%,#c9d6e8 65%) 0 0/250% 100%;animation:fxFil 2.5s linear infinite}
+.fx-gains span.doree{background-image:linear-gradient(115deg,#ffc531 35%,#fff3bd 50%,#ffc531 65%)}
+.fx-gains b{font-size:22px}
+.fx-p{position:fixed;z-index:9999;width:12px;height:17px;border:2px solid #1b1b24;border-radius:4px;pointer-events:none}
+.pp-eclat.fx-eclat{all:unset;position:fixed;left:50%;top:42%;translate:-50% -50%;z-index:9998;pointer-events:none;perspective:700px}
+.pp-eclat.fx-eclat::before,.pp-eclat.fx-eclat::after{content:none}
+.fx-eclat div{width:120px;height:160px;display:grid;place-content:center;text-align:center;gap:6px;border-radius:18px;border:4px solid #1b1b24;box-shadow:7px 8px 0 rgba(0,0,0,.35);background:linear-gradient(135deg,#eef3fa,#a9bbd3);color:#1b1b24;font-weight:900}
+.fx-eclat.doree div{background:linear-gradient(135deg,#fff0a8,#ffb319)}
+.fx-eclat b{font-size:56px;line-height:1}
+.pp-sobre .pp-mst{position:relative;overflow:hidden}
+.pp-sobre .pp-mst::after{content:"";position:absolute;top:-20%;bottom:-20%;width:45px;left:-90px;rotate:18deg;background:rgba(255,255,255,.18);pointer-events:none;animation:fxLuit 4s ease-in-out infinite}
+.pp-sobre .pp-mst .pp-medaille{display:inline-block;animation:fxFlot 3s ease-in-out infinite}
+.pp-sobre .pp-mst .pp-medaille svg{width:150px;height:150px}
+.pp-sobre .pp-echelle span{animation:fxPose .55s cubic-bezier(.34,1.56,.64,1) backwards!important}
+.pp-sobre .pp-echelle span.ici{animation:fxFlot 1.8s ease-in-out infinite!important;scale:1.2}
+.pp-sobre .pp-recstats .pp-album{animation:fxPose .6s cubic-bezier(.34,1.56,.64,1) backwards!important}
+.pp-sobre .pp-recstats .pp-album p i{animation:fxPose .5s cubic-bezier(.34,1.56,.64,1) backwards!important}
+.pp-sobre .pp-recstats .pp-album p i.or{animation:fxPose .5s backwards,fxBrille 2.4s 1s ease-in-out infinite!important}
+.pp-sobre .pp-recstats .pp-album p i:nth-child(3n+2){animation-delay:.1s!important}
+.pp-sobre .pp-recstats .pp-album p i:nth-child(3n){animation-delay:.2s!important}
+@keyframes fxTour{to{transform:rotate(1turn)}}
+@keyframes fxFlot{50%{translate:0 -7px;rotate:2deg}}
+@keyframes fxFil{to{background-position:-200% 0}}
+@keyframes fxLuit{55%,100%{left:120%}}
+@keyframes fxPose{from{opacity:0;scale:.2;translate:0 24px}}
+@keyframes fxBrille{50%{filter:brightness(1.5)}}
+@media (prefers-reduced-motion:reduce){.fx *,.pp-mst *,.pp-mst::after,.pp-recstats *{animation:none!important}}
+.sans-vie .fx *,.sans-vie .pp-mst *,.sans-vie .pp-mst::after{animation:none!important}
+.fx-scene{height:230px}.fx-carte{width:270px}.fx-carte svg{height:218px}
+.fx-up{top:2px;right:-4px;rotate:8deg;font-size:15px}
+.pp-sobre .pp-mst .pp-blocs span{height:26px;border:3px solid #1b1b24;border-radius:10px;overflow:hidden;background:color-mix(in srgb,var(--c) 18%,var(--panel));box-shadow:3px 4px 0 rgba(0,0,0,.3)}
+.pp-sobre .pp-mst .pp-blocs{margin-bottom:8px}.pp-sobre .pp-mst .pp-blocs i{display:none}
+.pp-sobre .pp-mst .pp-blocs u{border-radius:0;background:repeating-linear-gradient(115deg,var(--c) 0 12px,var(--c3) 12px 20px);background-size:200% 100%;animation:ppMonte .8s .25s backwards,fxFil 3s linear infinite}
+.fx-mreste{text-align:center;font-size:13px;opacity:.75;margin:4px 0 12px}
+.pp-sobre .pp-echelle{display:grid!important;grid-template-columns:repeat(5,1fr);gap:8px 4px;justify-items:center}
+.pp-sobre .pp-echelle span{width:56px;height:56px}.pp-sobre .pp-echelle svg{width:100%;height:100%}
+.pp-sobre .pp-recstats .pp-album{border:3px solid #1b1b24;border-radius:16px;padding:12px;margin-bottom:12px;background:var(--panel);box-shadow:4px 5px 0 rgba(0,0,0,.35)}
+.pp-sobre .pp-recstats .pp-album p{display:flex;flex-wrap:wrap;gap:6px}
+.pp-sobre .pp-recstats .pp-album p i{width:18px;height:25px;flex:none;border:2px solid #1b1b24;border-radius:5px}
+.pp-sobre i[style^="--r:"]{border:2px solid #1b1b24;border-radius:6px;box-shadow:3px 3px 0 rgba(0,0,0,.3);transform-origin:bottom;animation:fxMonte .7s cubic-bezier(.34,1.56,.64,1) backwards!important}
+@keyframes fxMonte{from{scale:1 0}}
+</style>
+<script>
+(function(){
+if(typeof RECOMPENSE_ACTIF === 'undefined' || !RECOMPENSE_ACTIF) return;
+const R = 'cubic-bezier(.34,1.56,.64,1)';
+const calme = () => document.body.classList.contains('sans-vie') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+const vibre = v => { try{ navigator.vibrate && navigator.vibrate(v); }catch(e){} };
+const milieu = n => { const r = n.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+function gerbe(x, y, n){
+  if(calme()) return;
+  const C = ['#ffd23f','#ff6b3d','#58ccff','#b86cff','#2ee9cc','#fff'];
+  for(let k = 0; k < n; k++){
+    const p = document.createElement('i'); p.className = 'fx-p';
+    p.style.cssText = `left:${x}px;top:${y}px;background:${C[k % C.length]}`; document.body.appendChild(p);
+    const a = Math.random() * 6.283, v = 70 + Math.random() * 130, dx = Math.cos(a) * v, dy = Math.sin(a) * v - 60, s = Math.random() * 720 - 360;
+    p.animate([{ transform:'translate(0,0) scale(.3)' }, { transform:`translate(${dx}px,${dy}px) rotate(${s / 2}deg) scale(1.2)`, offset:.45 }, { transform:`translate(${dx * 1.3}px,${dy + 240}px) rotate(${s}deg) rotateY(540deg)`, opacity:0 }],
+      { duration:1000 + Math.random() * 600, easing:'cubic-bezier(.2,.7,.5,1)', fill:'forwards' }).onfinish = () => p.remove();
+  }
+}
+let uid = 0;
+const chevrons = n => Array.from({ length:n }, (_, k) => `<path d="M22 ${39 - (n - 1) * 5 + k * 10}l10-8 10 8"/>`).join('');
+const SIGNES = [chevrons(1), chevrons(2), chevrons(3), '<path d="M32 20l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2z"/>',
+  '<path d="M24 23h16l7 9-15 18-15-18zM17 32h30"/>', '<path d="M23 21h18v8a9 9 0 0 1-18 0zM32 38v8M25 48h14M23 24h-6a6 6 0 0 0 7 8M41 24h6a6 6 0 0 1-7 8"/>',
+  '<path d="M18 46V25l8 8 6-13 6 13 8-8v21z"/>', '<path d="M18 48V30l8 7 6-12 6 12 8-7v18zM32 14v5M22 17l3 5M42 17l-3 5"/>', '<path d="M19 35l9 10 18-21"/>'];
+ppBadgeRang = function(i){
+  const r = PP_RANGS[i], g = 'fxg' + (++uid);
+  const carte = (a, f) => `<rect x="14" y="8" width="36" height="52" rx="8" fill="${f}" stroke="#1b1b24" stroke-width="3" transform="rotate(${a} 32 58)"/>`;
+  return `<svg viewBox="-8 -2 80 72" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${r.c3}"/><stop offset=".5" stop-color="${r.c}"/><stop offset="1" stop-color="${r.c2}"/></linearGradient></defs>`
+    + (i >= 6 ? carte(-32, r.c2) + carte(32, r.c2) : '') + (i >= 3 ? carte(-19, r.c) + carte(19, r.c) : carte(12, r.c2)) + carte(0, `url(#${g})`)
+    + `<rect x="18.5" y="12.5" width="27" height="43" rx="5" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.5"/><g fill="none" stroke="#1b1b24" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">${SIGNES[i]}</g><g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${SIGNES[i]}</g></svg>`;
+};
+const pct = (e, k) => !e.echelon || k < e.echelon - 1 ? 1 : (k === e.echelon - 1 ? Math.max(.06, e.pct / 100) : 0);
+const barre = e => PP_RECOMPENSE_SEUILS[e.i].map((s, k) => `<span><u style="transform:scaleX(${pct(e, k)})"></u></span>`).join('');
+ppRecHtml = function(b){
+  if(!XP_ACTIF || !b || !b.xp || !(b.xp.x > 0)) return '';
+  const fin = xpSaisonTotal(), x = Math.round(b.xp.x), a = ppRecompenseEchelon(Math.max(0, fin - x)), z = ppRecompenseEchelon(fin), en = ppLangueEn();
+  ppRecDernier = { a, z, x };
+  const gains = CARDS.filter(c => ppRecAvant.has(c.id) && PP_REC_N[ppRecompenseCarteEtat(c)] > PP_REC_N[ppRecAvant.get(c.id)]);
+  const cartes = gains.slice(0, 3).map(c => { const e = ppRecompenseCarteEtat(c); return `<span class="${e}"><b>${e === 'doree' ? '★' : '✓'}</b>${escapeHtml(String(c.question || c.matiere || '').slice(0, 36))}<i>${ppRecMot(e)}</i></span>`; }).join('');
+  return `<div class="pp-rec fx" style="${ppRangVars(z.i)}"><div class="fx-scene"><div class="fx-rays"></div><div class="fx-flot"><div class="fx-carte">${ppBadgeRang(z.i)}</div></div></div><div class="fx-up">${en ? 'LEVEL UP!' : 'NIVEAU SUPÉRIEUR !'}</div>`
+    + `<div class="fx-nom">${ppRecNom(z)}</div><div class="fx-xp">+<b>${xpFmt(x)}</b> XP</div><div class="fx-bar">${barre(z)}</div><div class="fx-reste">${ppRecReste(z)}</div><div class="fx-gains">${cartes}</div>${gains.length > 3 ? `<b>+${gains.length - 3}</b>` : ''}</div>`;
+};
+ppRecAnime = function(){
+  const el = document.querySelector('.pp-rec.fx'), d = ppRecDernier;
+  if(!el || !d || el.dataset.go) return; el.dataset.go = '1';
+  if(calme() || !el.animate) return;
+  const q = s => el.querySelector(s), { a, z, x } = d, monte = a.i !== z.i || a.echelon !== z.echelon;
+  const anims = [], timers = []; let raf = 0, fini = false;
+  const A = (n, k, dur, delai, e) => { if(n) anims.push(n.animate(k, { duration:dur, delay:delai || 0, easing:e || R, fill:'backwards' })); };
+  const plus = (f, t) => timers.push(setTimeout(f, t));
+  const poser = e => { el.style.cssText = ppRangVars(e.i); q('.fx-carte').innerHTML = ppBadgeRang(e.i); q('.fx-nom').textContent = ppRecNom(e); q('.fx-bar').innerHTML = barre(e); };
+  const remplir = (k, de, a2, dur) => { const u = el.querySelectorAll('.fx-bar u')[k]; if(!u) return; u.style.transform = `scaleX(${a2})`; A(u, [{ transform:`scaleX(${de})` }, { transform:`scaleX(${a2})` }], dur); };
+  const ka = a.echelon ? a.echelon - 1 : 0, kz = z.echelon ? z.echelon - 1 : 0, nb = q('.fx-xp b');
+  poser(a);
+  A(q('.fx-carte'), [{ transform:'translateY(260px) rotateY(-720deg) scale(.3)', opacity:0 }, { transform:'none', opacity:1 }], 1100, 0, 'cubic-bezier(.2,1.25,.4,1)');
+  plus(() => { gerbe(...milieu(q('.fx-scene')), 14); vibre(20); }, 800);
+  A(q('.fx-nom'), [{ scale:2.2, opacity:0 }, { scale:1, opacity:1 }], 500, 650);
+  A(q('.fx-xp'), [{ scale:0, rotate:'25deg' }, { scale:1, rotate:'-2deg' }], 600, 800);
+  A(q('.fx-bar'), [{ translate:'0 30px', opacity:0 }, { translate:'0 0', opacity:1 }], 500, 950);
+  nb.textContent = '0';
+  const t0 = performance.now() + 900, compte = t => { const k = Math.max(0, Math.min(1, (t - t0) / 1000)); nb.textContent = xpFmt(Math.round(x * (1 - Math.pow(1 - k, 3)))); if(k < 1) raf = requestAnimationFrame(compte); };
+  raf = requestAnimationFrame(compte);
+  plus(() => {
+    const [x1, ym] = milieu(q('.fx-xp')), y1 = ym + 38, [x2, y2] = milieu(el.querySelectorAll('.fx-bar span')[ka]);
+    for(let k = 0; k < 10; k++){
+      const p = document.createElement('i'); p.className = 'fx-p'; p.style.cssText = `left:${x1}px;top:${y1}px;background:#ffd23f`; document.body.appendChild(p);
+      p.animate([{ transform:'none' }, { transform:`translate(${(k - 4.5) * 22}px,4px) rotate(${k * 40}deg) scale(1.4)`, offset:.4 }, { transform:`translate(${x2 - x1}px,${y2 - y1}px) rotate(360deg) scale(.5)` }], { duration:650, delay:k * 45, easing:'ease-in', fill:'both' }).onfinish = () => p.remove();
+    }
+  }, 1500);
+  plus(() => { remplir(ka, pct(a, ka), monte ? 1 : pct(z, kz), 700); A(q('.fx-bar'), [{ scale:1 }, { scale:1.08 }, { scale:1 }], 450, 350); vibre(15); }, 2150);
+  if(monte) plus(() => {
+    poser(z); remplir(kz, 0, pct(z, kz), 800);
+    const up = q('.fx-up'); up.style.opacity = 1; A(up, [{ scale:4, opacity:0, rotate:'20deg' }, { scale:1, opacity:1, rotate:'-5deg' }], 450);
+    A(q('.fx-carte'), [{ transform:'rotateY(0) scale(1)' }, { transform:'rotateY(360deg) scale(1.35)', offset:.55 }, { transform:'rotateY(720deg) scale(1)' }], 1200);
+    A(el, [{ translate:'0 0' }, { translate:'-8px 4px' }, { translate:'7px -3px' }, { translate:'-4px 0' }, { translate:'0 0' }], 350, 250, 'linear');
+    gerbe(...milieu(q('.fx-scene')), 44); vibre([30, 50, 60]);
+  }, 3000);
+  const g = monte ? 3600 : 2600;
+  A(q('.fx-reste'), [{ opacity:0, translate:'0 12px' }, { opacity:1, translate:'0 0' }], 400, g - 300);
+  el.querySelectorAll('.fx-gains span').forEach((c, k) => { A(c, [{ transform:'translateY(90px) rotateY(180deg) scale(.4)', opacity:0 }, { transform:'none', opacity:1 }], 750, g + k * 220); plus(() => gerbe(...milieu(c), 7), g + 450 + k * 220); });
+  const passer = () => { if(fini) return; fini = true; document.removeEventListener('pointerdown', passer, true); if(!el.isConnected) return;
+    timers.forEach(clearTimeout); cancelAnimationFrame(raf); anims.forEach(n => n.cancel()); nb.textContent = xpFmt(x); poser(z); if(monte) q('.fx-up').style.opacity = 1; };
+  document.addEventListener('pointerdown', passer, true);
+  setTimeout(() => { fini = true; document.removeEventListener('pointerdown', passer, true); }, g + 1500);
+};
+ppRecEclatCarte = function(etat){
+  document.querySelectorAll('.pp-eclat').forEach(n => n.remove());
+  if(calme()) return;
+  const d = document.createElement('div'); d.className = 'pp-eclat fx-eclat ' + etat;
+  d.innerHTML = `<div><b>${etat === 'doree' ? '★' : '✓'}</b>${ppRecMot(etat)}</div>`; document.body.appendChild(d);
+  d.firstChild.animate([{ transform:'translateY(55vh) rotateY(-360deg) scale(.3)' }, { transform:'rotateY(0) scale(1.15)', offset:.4 }, { transform:'scale(1) rotate(-4deg)', offset:.72 }, { transform:'translate(40vw,-45vh) rotate(30deg) scale(.1)', opacity:0 }], { duration:1300, easing:'ease-out', fill:'forwards' });
+  setTimeout(() => { if(d.isConnected){ gerbe(innerWidth / 2, innerHeight * .42, etat === 'doree' ? 26 : 14); vibre(25); } }, 500);
+  setTimeout(() => d.remove(), 1320);
+};
+if(typeof ppRangCarte === 'function'){ const prec = ppRangCarte; ppRangCarte = function(){ const e = ppRecompenseEchelon(xpSaisonTotal());
+  return prec.apply(this, arguments).replace(/(<b class="pp-rn">)[^<]*/, '$1' + ppRecNom(e)).replace(/(<div class="pp-mnum">[\s\S]*?<\/div>)/, '$1<p class="fx-mreste">' + ppRecReste(e) + '</p>'); }; }
+if(typeof ppRangAnim === 'function'){ const avant = ppRangAnim; ppRangAnim = function(el){ avant.apply(this, arguments); gerbe(...milieu(el), 36); }; }
+})();
+</script>
 </body>
 </html>
