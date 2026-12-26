@@ -316,7 +316,7 @@ const SEED_STOCKAGE = { "id": "", "donnees": {} };
     "L'IA n'a proposé aucun changement.":'The AI proposed no changes.','Matière déjà existante ?':'Subject already exists?','», déjà dans ta liste.':'”, already in your list.',
     'Synchronisation…':'Syncing…','Synchronisé':'Synced','Échec, réessayer':'Failed, retry','Enregistrer ce code':'Save this code','Ta progression':'Your progress','Statistiques':'Statistics','temps':'time','réussite':'success','cette semaine':'this week','objectif du jour':'daily goal',"aujourd'hui":'today','Objectif du jour':'Daily goal','Objectif atteint':'Goal reached','Cartes par jour':'Cards per day','Facultatif':'Optional','Aucun':'None','Diminuer':'Decrease','Augmenter':'Increase','Écrire des formules':'Writing formulas','Gras, listes, maths, chimie':'Bold, lists, maths, chemistry',"Dans une question ou une réponse. L'IA les écrit aussi toute seule.":'In a question or an answer. The AI writes them too.','Un vrai dollar : ':'A real dollar sign: ',
     'révisions au total':'reviews in total','record de série':'streak record','30 derniers jours':'Last 30 days','Plus la case est claire, plus tu as révisé ce jour-là.':'The lighter the square, the more you reviewed that day.',
-    'Par matière':'By subject','Répartition des paliers':'Level breakdown','Source :':'Source:','. Ton style habituel est déjà intégré.':'. Your usual style is already included.','— Choisir un modèle —':'— Choose a template —',
+    'Par matière':'By subject','En route':'On the way','Presque maîtrisée':'Almost mastered','Répartition des paliers':'Level breakdown','Source :':'Source:','. Ton style habituel est déjà intégré.':'. Your usual style is already included.','— Choisir un modèle —':'— Choose a template —',
     'Fichiers en plus':'Extra files',"Précisions pour l'IA":'Details for the AI','Enregistrer comme modèle':'Save as template','Aperçu':'Preview','Modifier les précisions':'Edit details',
     'Fermer la synthèse ?':'Close the summary?',"Elle n'est pas enregistrée : pense à l'exporter d'abord.":"It isn't saved: remember to export it first.",'Supprimer ce modèle ?':'Delete this template?',
     "Rien de prévu pour l'instant. Fixe une date de contrôle ci-dessous : le planning se calcule tout seul.":'Nothing planned for now. Set a test date below: the planning calculates itself.',
@@ -454,6 +454,7 @@ const SEED_STOCKAGE = { "id": "", "donnees": {} };
   });
   /* v419 : statistiques ludiques (rang de maîtrise, % du jour, temps par séance) */
   var RANGS_EN={'Bronze':'Bronze','Argent':'Silver','Or':'Gold','Platine':'Platinum','Diamant':'Diamond','Champion':'Champion','Maître':'Master','Grand maître':'Grandmaster','Légende':'Legend'};
+  Object.assign(D,{'Depuis le début':'Since the start','d’étude':'studying','de révision':'reviewing','Elles te résistent':'Still resisting','Ta maîtrise':'Your mastery','en cours':'in progress','à apprendre':'to learn','maîtrisées':'mastered','Matières archivées':'Archived subjects','séances':'sessions','séance':'session','Auj.':'Today'});
   Object.assign(D,{'Où en sont tes cartes':'Where your cards stand','Maîtrisées':'Mastered','Presque maîtrisées':'Almost mastered','En route':'On the way','À apprendre':'To learn','Aucune carte pour l\u2019instant':'No cards yet','XP aujourd\u2019hui':'XP today','Niveau':'Level','XP au total':'Total XP','XP cette semaine':'XP this week','Maîtrise':'Mastery','Bronze':'Bronze','Argent':'Silver','Or':'Gold','Platine':'Platinum','Diamant':'Diamond','Champion':'Champion','Maître':'Master','Grand maître':'Grandmaster','Légende':'Legend','Vitrine':'Showcase','estimé en fin de saison':'estimated at season end','Sommet':'Peak','/sem':'/wk','Rangs':'Ranks','Maîtrisées par jour':'Mastered per day','À voir pour progresser':'To review to progress','Cartes qui résistent':'Stubborn cards','Aucune carte ne résiste':'No stubborn cards',"aujourd'hui":'today','Aujourd\'hui':'Today','de ce que tu devais voir':'of what you had to review',"Rien à réviser aujourd'hui":'Nothing to review today','Temps par séance':'Time per session','passées à réviser':'spent studying','Nouveau rang !':'New rank!','Récemment':'Recently','par séance en moyenne':'average per session','cette semaine':'this week',"Temps actif seulement : l'app laissée ouverte ne compte pas.":"Active time only: leaving the app open doesn't count.","Aucune séance enregistrée pour l'instant.":'No session recorded yet.','erreurs':'errors','cartes actives':'active cards'});
   /* v468 : libellés de la page Statistiques (cadre sur 7 jours) */
   Object.assign(D,{'7 derniers jours':'Last 7 days','sur 7 jours':'over 7 days','cartes révisées':'cards reviewed','carte révisée':'card reviewed'});
@@ -3628,6 +3629,9 @@ body.sans-vie .pp-recstats *{animation:none!important}
 .pp-main span{width:104px;height:140px;margin:0 -8px;box-sizing:border-box;padding:12px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:13px;overflow:hidden;overflow-wrap:anywhere;border-radius:16px;border:2px solid currentColor;background:#c5d2e0;color:#1b1b24;border-color:#fff;box-shadow:5px 5px 0 #6f8099}
 .pp-main span.doree{background:#ffd93d;box-shadow:5px 5px 0 #ff6b3d}.pp-main em{margin-left:18px;font-style:normal;font-weight:900;font-size:22px}
 .pp-tag{display:inline-block;background:#ffd93d;color:#1b1400;font-weight:900;font-size:12px;letter-spacing:.08em;padding:5px 10px;border-radius:6px;box-shadow:0 4px 0 #b8940f;rotate:-2deg}
+/* v513 : étiquette de matière des cartes, sans contour ni point coloré */
+.pp-card .pp-tag,.pp-fc .pp-tag{border:0}
+.pp-card .pp-tag .pp-dot,.pp-fc .pp-tag .pp-dot{display:none}
 .pp-gros{font-weight:900;font-size:56px;line-height:1.1;letter-spacing:-.02em;margin:12px 0 22px;text-shadow:3px 3px 0 #ff6b3d;font-variant-numeric:tabular-nums}
 .pp-rang{display:flex;align-items:center;gap:14px}.pp-rang>div{flex:1}.pp-nom{font-size:18px}
 .pp-blocs{display:flex;gap:8px;width:100%;margin-top:8px}.pp-blocs span{position:relative;flex:1;height:22px;border-radius:7px;border:2px solid var(--c);overflow:hidden;box-shadow:3px 3px 0 rgba(0,0,0,.28)}
@@ -4314,6 +4318,35 @@ body.sans-vie .pp-mst *{animation:none!important}@media (prefers-reduced-motion:
 <style id="v419-style">
 /* v419 : statistiques ludiques — carte « Maîtrise » (rang), pourcentage du jour, paliers compacts, temps par séance */
 .pp-sgM,.pp-sgT{margin-bottom:10px}
+/* v514 : écran Statistiques */
+.pp-s2{margin-top:6px;margin-bottom:12px}
+.pp-s2h{display:flex;justify-content:space-between;align-items:baseline;margin:0 2px 8px}
+.pp-s2h p{margin:0;font-size:18px;font-weight:800}
+.pp-s2h span,.pp-s2n span,.pp-s2g span,.pp-s2m small,.pp-s2d small{font-size:12.5px;color:var(--muted)}
+.pp-s2c{padding:16px;border-radius:20px;background:var(--panel);border:1.5px solid var(--line)}
+.pp-s2g{display:flex;gap:8px;align-items:flex-end}
+.pp-s2g>div{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px}
+.pp-s2g b{font-size:12px}
+.pp-s2g u{display:block;width:100%;border-radius:7px;background:var(--c-dash)}
+.pp-s2g .auj u{background:var(--orange)}
+.pp-s2n{display:flex;gap:8px;margin-top:14px}
+.pp-s2n>div{flex:1}
+.pp-s2n b{display:block;font-size:22px;font-weight:800}
+.pp-s2t{display:flex;gap:8px}
+.pp-s2t>div{flex:1;min-width:0;padding:14px 6px;border-radius:18px;text-align:center}
+.pp-s2t b{display:block;font-size:25px;font-weight:800}
+.pp-s2t span{font-size:13px;font-weight:700}
+.pp-s2b{display:flex;height:11px;border-radius:9px;overflow:hidden;background:var(--c-s1)}
+.pp-s2p{margin:12px 0 0;padding:11px 12px;border-radius:12px;background:var(--c-gsoft);font-size:14px}
+.pp-s2m+.pp-s2m{margin-top:16px}
+.pp-s2m>div:first-child{display:flex;justify-content:space-between;gap:10px;margin-bottom:7px;font-weight:800}
+.pp-s2a{margin-top:16px}
+.pp-s2a summary{cursor:pointer;color:var(--muted);font-weight:800;font-size:13px;margin-bottom:10px}
+.pp-s2d{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0}
+.pp-s2d+.pp-s2d{border-top:1.5px solid var(--line)}
+.pp-s2d>div{min-width:0}
+.pp-s2d b,.pp-s2d small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pp-s2d em{font-style:normal;font-weight:800;color:var(--pink);white-space:nowrap}
 .pp-mst,.pp-sgT .pp-today{padding:14px;border-radius:20px;background:var(--panel);border:1.5px solid var(--line);height:100%}
 .pp-mst{border-color:var(--c);box-shadow:0 3px 0 var(--c)}
 .pp-mtop{display:flex;align-items:center;gap:12px}
@@ -4699,6 +4732,7 @@ body.sans-vie .pp-mst *{animation:none!important}@media (prefers-reduced-motion:
 :root:root:root:root:root:root .pp-synh .pp-mini{display:table;margin-top:8px}
 </style>
 
+<style>@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}.pp-home .pp-hero .pp-rep{margin:2px 0 0;font-size:14px}.pp-rep span{white-space:nowrap}</style>
 </head>
 <body>
 <div id="boot-splash" aria-hidden="true">
@@ -11216,12 +11250,10 @@ function ppCbHtml(dueTotal){
 /* v365 : barre « maîtrisées / en cours / nouvelles » d'une matière. Seuls les morceaux qui ont des cartes sont dessinés : avant, un morceau vide (« en cours » ou
    « nouvelles » à 0) restait dans la barre et, avec l'espace entre les morceaux, laissait un vide à droite même quand toutes les cartes étaient maîtrisées.
    Matière sans aucune carte : une barre vide pleine largeur. */
-function ppSegHtml(a, b, n){
-  let h = '';
-  if(a > 0) h += `<i class="pp-a" style="flex:${a}"></i>`;
-  if(b > 0) h += `<i class="pp-b" style="flex:${b * 2.6}"></i>`;
-  if(n > 0) h += `<i style="flex:${n * 1.2}"></i>`;
-  if(!h) h = '<i style="flex:1"></i>';
+function ppSegHtml(a, b, n, p){
+  p = Math.min(p || 0, b);
+  const seg = (v, cl, st) => v > 0 ? `<i${cl ? ' class="' + cl + '"' : ''} style="flex:${v} 1 0;min-width:6px${st || ''}"></i>` : '';
+  const h = seg(a, 'pp-a') + seg(p, 'pp-b', ';background:var(--yellow)') + seg(b - p, 'pp-b', ';background:var(--amber)') + seg(n) || '<i style="flex:1"></i>';
   return `<div class="pp-seg">${h}</div>`;
 }
 /* Grand écran : matières + dates de contrôle, en liste compacte sous « Cette semaine » (remplace l'onglet Planning).
@@ -11637,6 +11669,7 @@ function renderStudyInner(){
     const rowQuiz = `<button class="pp-row" ${totalFiltered<2?'disabled':''} onclick="openChooseMatiereForQuiz()"><i class="pp-ri">${PP_IC.quiz.replace(/16/g,'18')}</i><div><b>S'entraîner</b><span>Un score, sans pression</span></div><span style="color:var(--muted)">${PP_IC.chev}</span></button>`;
     el.innerHTML = `<div class="pp-view pp-home${ppStill ? ' pp-still' : ''}">${ppCtlHtml() || ppCtlAddHtml()}
   <div class="pp-hero"><div><span class="pp-sticker">${dueTotal > 0 ? "À réviser aujourd'hui" : 'Tout est à jour'}</span></div><div class="pp-hmid"><div class="pp-big" id="bigN" data-n="${dueTotal}">${dueTotal}</div>
+  ${matiereFilter === 'toutes' && dueParMatiere.length > 1 ? `<p class="pp-sub pp-rep">${dueParMatiere.slice(0, 4).map(x => `<span>${escapeHtml(x.matiere)} <b>${x.count}</b></span>`).join(' · ')}${dueParMatiere.length > 4 ? ' · …' : ''}</p>` : ''}
   <p class="pp-sub">sur <b>${totalFiltered}</b> carte${totalFiltered>1?'s':''} au total${nbRappels > 0 ? ` · <span class="pp-rappel">+ ${nbRappels} rappel${nbRappels>1?'s':''}</span>` : ''}</p></div>
   ${actionHtml}${dueTotal > seanceMax && seanceMax > 0 ? `<p class="pp-sub">Séance : ${seanceMax} cartes au départ · jusqu’à ${ppPlafondReponses(duesFiltre)} réponses</p>` : ''}</div>
 
@@ -12550,6 +12583,8 @@ const MAITRISE_CFG = {
   BARRE_EXPOSANT: 3,             // (étape 7a)
   COMPTEE_RECENTE_H: 3,          // AJOUT étape 1 (hors brief) : passage de minuit, voir test S15 et SUIVI « Constats »
   TROU_UNIQUE: true,             // AJOUT étape 2 (hors brief) : un 2ᵉ « Pas su » alors qu'un trou est déjà ouvert (niveauPerdu) = vrai oubli → palier 0
+  VOIE_RAPIDE_ACTIF: true,       // v515 : carte jamais ratée ni « Difficile » + délai du palier réellement tenu → +2 paliers (max : maîtrisée). false = v514
+  DROIT_ERREUR_ACTIF: true,      // v515 : une seule faute n'impose plus le 2ᵉ « Facile » avant la maîtrise (carte instable exclue). false = v514
   CREDIT_ANCRE_REPONSE: false,   // AJOUT étape 3 : true = le crédit expire CREDIT_EXPIRE_JOURS après la dernière RÉPONSE (et non après derniereComptee)
   GARDE_SEUIL: 0.9               // AJOUT étape 5 : part de l'intervalle prévu qui doit être écoulée pour qu'un « Facile » sur une carte pas encore due la fasse monter (0,5 = v451 ; 0,9 retenu après simulation, voir simulation-garde.js ; sinon petit crédit « révision anticipée »)
 };
@@ -12559,6 +12594,7 @@ const JOUR_VIDE = { aEchec:false, aRouge:false, aVert:false, ancienne:false, ple
 const _REF = (typeof module !== 'undefined' && typeof require === 'function') ? require('./ref-v451.js') : null;
 function _nextPalier(){ return typeof nextPalier !== 'undefined' ? nextPalier : _REF.nextPalier; }
 function _jugementDuJour(){ return typeof jugementDuJour !== 'undefined' ? jugementDuJour : _REF.jugementDuJour; }
+function _intervalles(){ return typeof INTERVALS !== 'undefined' ? INTERVALS : _REF.INTERVALS; }
 function _mast(){ return typeof MASTERED_PALIER !== 'undefined' ? MASTERED_PALIER : _REF.MASTERED_PALIER; }
 function _ecart(){ return typeof ecartJours !== 'undefined' ? ecartJours : _REF.ecartJours; }
 function _r1(){ return typeof R1_ACTIF !== 'undefined' ? R1_ACTIF : (_REF ? _REF.R1_ACTIF : true); }
@@ -12706,10 +12742,14 @@ function jugementMaitrise(c, niveau, ctx){
     // Cas normal ou remontée (≥ 12 h) : palier complet, avec probation étendue (carte instable) et récupération du niveau perdu
     const cp = Object.assign({}, c);
     let pal = _nextPalier()(cp, 'vert', { echecDejaCompte: _r1() && j.aEchec }), fc = cp.facileConsecutif, hold = false;
+    if(CFG.DROIT_ERREUR_ACTIF && !instable && c.difficultes === 1 && p0 === _mast() - 1 && pal === p0){ pal = p0 + 1; fc = 0; }   // v515
     if(instable && p0 >= 1 && p0 !== _mast() - 1){                                                   // S8 / S24 : 2 faciles d'affilée à tous les paliers
       const f = (c.facileConsecutif || 0) + 1;
       if(f < 2){ pal = p0; fc = f; hold = true; }
     }
+    // v515 : voie rapide. L'écart exigé est l'intervalle NORMAL du palier : une remontée le même jour ou un contrôle qui raccourcit les intervalles n'y donnent pas droit.
+    if(CFG.VOIE_RAPIDE_ACTIF && !instable && !(cp.difficultes > 0) && out.niveauPerdu === null && p0 >= 1 && p0 <= _mast() - 2 && pal === p0 + 1
+       && _dateOk(c.derniereRevision) && _ecart()(c.derniereRevision, today) >= _intervalles()[p0] * CFG.GARDE_SEUIL) pal = p0 + 2;
     let np = out.niveauPerdu;
     if(!hold && np !== null){
       const valide = Number.isInteger(np) && np >= 0 && np <= PALIER_MAX && hC !== null && hC <= CFG.CREDIT_EXPIRE_JOURS * 24;
@@ -14247,7 +14287,7 @@ function ppBrwLabel(c){
   const p = c.palier || 0;
   if(p >= MASTERED_PALIER) return 'Maîtrisée';
   if(p === 0) return c.derniereRevision ? 'À revoir' : 'Nouvelle';
-  return 'Palier ' + p;
+  return p === MASTERED_PALIER - 1 ? 'Presque maîtrisée' : 'En route';
 }
 
 function ppBrowseGroupsHtml(){
@@ -15092,13 +15132,14 @@ function ligneChaude(m){
 function ppMatHtml(m, arch){
   const st = getStatForMatiere(m) || { maitrisees:0, enCours:0, nouvelles:0 };
   const a = st.maitrisees, n = st.nouvelles, b = st.enCours;
+  const presque = cartesNonPausees().filter(c => (c.matiere || 'Sans matière') === m && (c.palier || 0) === MASTERED_PALIER - 1).length;
   const date = (matieresConfig[m] || {}).dateControle;
   const risque = getStatForMatiere(m) && estMatiereCritique(m, getStatForMatiere(m));
   /* v353 : une seule ligne calme, seulement quand c'est vraiment chaud (voir ligneChaude). */
   const besoinTxt = arch ? '' : ligneChaude(m);
   return `<div class="pp-mat${arch ? ' pp-arch' : ''}" role="button" style="--c:${couleurMatiere(m)}" onclick="ppCtrlSheet('${escapeJsAttr(m)}')"><div class="pp-mtop"><span class="pp-dot"></span><span class="pp-mn">${escapeHtml(m)}</span>${risque ? '<span class="pp-risk">À risque</span>' : ''}${date ? `<span class="pp-fl2">${PP_IC.flag}${escapeHtml(formatDateFrShort(date))}</span>` : `<span class="pp-fl2 pp-add">${PP_IC.plus}<span>Ajouter une date</span></span>`}</div>
-  ${ppSegHtml(a, b, n)}
-  <div class="pp-leg"><span><b>${a}</b> maîtrisée${a > 1 ? 's' : ''}</span><span><b>${b}</b> en cours</span><span><b>${n}</b> nouvelle${n > 1 ? 's' : ''}</span></div>${besoinTxt}</div>`;
+  ${ppSegHtml(a, b, n, presque)}
+  <div class="pp-leg"><span><b>${a}</b> maîtrisée${a > 1 ? 's' : ''}</span>${presque ? `<span><b>${presque}</b> presque</span>` : ''}<span><b>${b - Math.min(presque, b)}</b> en route</span><span><b>${n}</b> nouvelle${n > 1 ? 's' : ''}</span></div>${besoinTxt}</div>`;
 }
 
 function renderPlanning(){
@@ -16019,7 +16060,7 @@ function ppSheetClose(){
 let ppToastT;
 /* v146 : Aide → « Signaler un bug » / « Me contacter » : ouvre la messagerie avec un mail prérempli (version, appareil, langue, apparence). */
 const PP_CONTACT_MAIL = 'loiccompas@ikmail.com';
-const PP_APP_VERSION = 'v507';
+const PP_APP_VERSION = 'v515';
 /* v183 : le bouton « Journal de diagnostic » (Réglages > Aide) est masqué. Le journal continue d'être écrit ; pour réafficher le bouton : true. */
 const PP_JOURNAL_VISIBLE = false;
 function ppAideMail(type){
@@ -22077,10 +22118,10 @@ function ppStatExtra(){
     if(o && typeof o === 'object'){
       /* v428 : temps actif cumulé (ms). Absent des anciennes sauvegardes : on part de la somme des séances déjà enregistrées. */
       const temps = Number.isFinite(+o.temps) && o.temps !== null ? Math.max(0, Math.floor(+o.temps)) : ppSeancesLire().reduce((a, x) => a + x.ms, 0);
-      return { record: Math.max(0, Math.floor(+o.record) || 0), total: Math.max(0, Math.floor(+o.total) || 0), temps, passees: ppStatPasseesNettoyer(o.passees), saison: ppSaisonNettoyer(o.saison), xp: Math.max(0, Math.floor(+o.xp) || 0), xpRecord: Math.max(0, Math.floor(+o.xpRecord) || 0), xpFrac: Math.max(0, Math.min(0.999, +o.xpFrac || 0)) };
+      return { record: Math.max(0, Math.floor(+o.record) || 0), total: Math.max(0, Math.floor(+o.total) || 0), temps, seances: Number.isFinite(o.seances) ? Math.max(0, Math.floor(o.seances)) : ppSeancesLire().length, passees: ppStatPasseesNettoyer(o.passees), saison: ppSaisonNettoyer(o.saison), xp: Math.max(0, Math.floor(+o.xp) || 0), xpRecord: Math.max(0, Math.floor(+o.xpRecord) || 0), xpFrac: Math.max(0, Math.min(0.999, +o.xpFrac || 0)) };
     }
   }catch(err){}
-  return { record: 0, total: 0, temps: 0, passees: [], saison: null, xp: 0, xpRecord: 0, xpFrac: 0 };
+  return { record: 0, total: 0, temps: 0, seances: ppSeancesLire().length, passees: [], saison: null, xp: 0, xpRecord: 0, xpFrac: 0 };
 }
 /* v431 : SAISON (trimestre) du rang de maîtrise. cartes-stats-extra.saison = { id: '2026-T4', n: cartes maîtrisées ce trimestre, v: [{ id, i }] = meilleur rang des trimestres passés (vitrine) }.
    Compteur : +1 quand une carte devient maîtrisée (annulable : « Annuler » remet tout le bloc stats-extra comme avant). 1re fois : on reprend les maîtrisées des séances du trimestre. */
@@ -22197,7 +22238,7 @@ function ppSeanceFin(){
   if(XP_ACTIF){ try{ const bonus = xpBonusFinSeance(s); if(bonus > 0){ sessionXp += bonus; xpAjoute(bonus); } const tot = Math.round(sessionXp); if(tot > 0){ e.x = tot; xpInfo = { x: tot, due: sessionXpInfo.due, diff: sessionXpInfo.diff, ob: sessionXpInfo.ob, ev: { ...sessionEvt } }; } }catch(err){} }   /* v453/v454 : l'XP des cartes est déjà dans le registre ; ici seulement le bonus de fin de séance */
   liste.push(e);
   ppEcrire(PP_SEANCES_KEY, JSON.stringify(liste.slice(-60)));
-  { const ex = ppStatExtra(); ex.temps += Math.round(s.ms); ppStatSave(ex); }   // v428 : temps cumulé depuis le début
+  { const ex = ppStatExtra(); ex.temps += Math.round(s.ms); ex.seances = liste.length > ex.seances ? liste.length : ex.seances + 1; ppStatSave(ex); }   // v428 : temps cumulé depuis le début
   s.bilan = { e, xp: xpInfo, prev, aujourdhui: liste.filter(x => x.d === e.d).reduce((a, x) => a + x.n, 0) };
   return s.bilan;
 }
@@ -22486,24 +22527,6 @@ function ppStatsHtml(){
   const mas = cs.filter(c => (c.palier || 0) >= MASTERED_PALIER).length;
   const ex = ppStatExtra();
   const record = Math.max(ex.record, streak);
-  const heat = [], cnt30 = ppRevisionsParJour(30);
-  for(let i = 29; i >= 0; i--){
-    const d = addDays(today, -i);
-    let n = cnt30[29 - i];
-    if(d === streakData.lastDate) n = Math.max(n, 1);
-    heat.push(n === 0 ? 0 : n <= 4 ? 1 : n <= 9 ? 2 : 3);
-  }
-  const mats = getMatieresActives().map(m => {   /* v483 : « Tes matières » = actives seulement ; archivées plus bas, supprimées jamais affichées */
-    const l = cs.filter(c => (c.matiere || 'Sans matière') === m);
-    return { m, tot: l.length, mas: l.filter(c => (c.palier || 0) >= MASTERED_PALIER).length, arch: !!(matieresConfig[m] && matieresConfig[m].archive) };
-  }).filter(x => x.tot > 0 && !x.arch);
-  const pal = [0, 1, 2, 3, 4].map(l => cs.filter(c => Math.min(c.palier || 0, MASTERED_PALIER) === l).length);
-  const cl = ['var(--c-dash)', 'var(--pink)', 'var(--amber)', 'var(--yellow)', 'var(--green)'];
-  const nm = ['Nouvelles (jamais révisées)', 'Palier 1', 'Palier 2', 'Palier 3', 'Maîtrisées (palier 4)'];
-  const totPal = pal.reduce((a, v) => a + v, 0);
-  /* v419 : « Répartition des paliers » compacte : une barre fine + 5 petites tuiles (nombre et %) sur UNE ligne (avant : barre épaisse + 5 lignes de légende). Un palier à 0 n'a pas de morceau dans la barre (v395). */
-  const barre = totPal ? pal.map((v, i) => v ? `<i style="flex:${v};background:${cl[i]}"></i>` : '').join('') : '<i style="flex:1;background:var(--c-s1)"></i>';
-  const tuiles = pal.map((v, i) => `<div class="pp-tr${v ? '' : ' z'}" style="--c:${cl[i]}"><i></i><span>${nm[i]}</span><b>${v}</b><em>${totPal ? Math.round(v / totPal * 100) : 0} %</em></div>`).join('');
   /* v431 : maîtrise = rang de la SAISON (trimestre) : cartes maîtrisées pendant le trimestre ; vitrine = meilleur rang des trimestres passés */
   const sais = ppSaisonLire(ex, true);
   const rg = ppRangMaitrise(sais.n);
@@ -22534,47 +22557,34 @@ function ppStatsHtml(){
     <div class="pp-tbig"><b>${totJour ? pctJour + ' %' : '–'}</b></div>
     <div class="pp-mbar"><u style="width:${pctJour}%"></u></div>
     ${totJour ? `<span>${faites} faite${faites > 1 ? 's' : ''} · ${restantes} restante${restantes > 1 ? 's' : ''}</span>` : `<span>Rien à réviser aujourd'hui</span>`}</div></div>`;
-  /* v419/v483 : temps de chaque séance (les 8 dernières). L'historique est global, sans matière attachée : supprimer une matière ne retire ni séance ni temps. */
-  const ses = ppSeancesLire().filter(x => x.ms >= PP_SEANCE_MIN_MS).slice(-8).reverse();
-  const maxMs = Math.max(1, ...ses.map(x => x.ms));
+  /* v514 : écran refait (7 jours, depuis le début, maîtrise en 3 groupes, matières, cartes qui résistent) */
   const loc = (typeof langueChoisie === 'function' && langueChoisie() === 'en') ? 'en-GB' : 'fr-FR';
-  const sesHtml = ses.length ? ses.map(x => `<div class="pp-sr"><div class="d">${ppEsc(new Date(x.d + 'T12:00:00').toLocaleDateString(loc, { weekday:'short', day:'numeric', month:'short' }))}${x.e ? '<em class="pp-archtag">erreurs</em>' : ''}</div><b>${ppDuree(x.ms)}</b><div class="bb"><u style="width:${Math.max(6, Math.round(x.ms / maxMs * 100))}%"></u></div><small>${x.n} carte${x.n > 1 ? 's' : ''}${x.e ? '' : ' · ' + Math.round(x.v / x.n * 100) + ' %'}</small></div>`).join('') : `<p class="pp-hint">Aucune séance enregistrée pour l'instant.</p>`;
-  const semMs = ppSemaineMs();
-  const seances = `<div class="pp-sgS"><div class="pp-sgSh"><p class="pp-sub2">Temps par séance</p>${semMs ? `<span class="pp-sgSw"><b>${ppDuree(semMs)}</b> sur 7 jours</span>` : ''}</div>${sesHtml}</div>`;
-  /* v423 : « Depuis le début » = TOUT (matières archivées, en pause, supprimées comprises). « Où j'en suis » = matières actives seulement. */
-  const nomsVivants = new Set(getMatieres());
-  const archiv = getMatieres().filter(m => matieresConfig[m] && matieresConfig[m].archive).map(m => {
-    const l = CARDS.filter(c => (c.matiere || 'Sans matière') === m);
-    return { m, tot: l.length, mas: l.filter(c => (c.palier || 0) >= MASTERED_PALIER).length, tag: 'archivée' };
-  }).filter(x => x.tot > 0);
-  const suppr = ex.passees.filter(x => !nomsVivants.has(x.m)).map(x => ({ m: x.m, tot: x.t, mas: x.a, tag: 'supprimée' })).reverse();
-  const termines = archiv;   /* v483 : seules les archivées restent visibles ; les supprimées vivent uniquement dans l'agrégat global ci-dessous */
-  const masTermines = archiv.concat(suppr).reduce((a, x) => a + x.mas, 0);
-  const masVivantes = CARDS.filter(c => (c.palier || 0) >= MASTERED_PALIER).length - archiv.reduce((a, x) => a + x.mas, 0);   /* actives + en pause */
-  const masTotal = masVivantes + masTermines;
-  const glob = `<div class="pp-sgG"><div class="pp-glob"><div class="pp-g2"><div><b>${masTotal}</b><span>carte${masTotal > 1 ? 's' : ''} maîtrisée${masTotal > 1 ? 's' : ''}</span></div><div><b>${ex.total}</b><span>révision${ex.total > 1 ? 's' : ''} au total</span></div><div><b>${ex.temps >= 3600000 ? Math.round(ex.temps / 3600000) + ' h' : (ex.temps ? ppDuree(ex.temps) : '–')}</b><span>passées à réviser</span></div></div></div></div>`;
-  const termine = termines.length ? `<div class="pp-sgE"><p class="pp-sub2" style="margin-top:16px">Matières terminées</p>${termines.map(x => `<div class="pp-hb" style="--c:${couleurMatiere(x.m)}"><div class="t1"><span class="dot"></span>${ppEsc(x.m)}<small>${x.mas}/${x.tot} maîtrisée${x.mas > 1 ? 's' : ''} · ${x.tag}</small></div><div class="bb"><u style="width:${Math.round(x.mas / x.tot * 100)}%"></u></div></div>`).join('')}</div>` : '';
-  /* v468 : taux de réussite = part de « Facile » sur les 7 derniers jours (hors « Revoir les erreurs »), comme les autres tuiles du cadre « 7 derniers jours » (avant, v423 : 10 dernières séances). */
-  const auj7 = todayStr(), deb7 = addDays(auj7, -6);
-  const sesTaux = ppSeancesLire().filter(x => !x.e && x.d >= deb7 && x.d <= auj7);
+  const jours = [6, 5, 4, 3, 2, 1, 0].map(i => { const d = addDays(today, -i); return { i, d, n: seancesSem.filter(x => x.d === d).reduce((a, x) => a + x.n, 0) }; });
+  const maxN = Math.max(1, ...jours.map(j => j.n)), nSem = jours.reduce((a, j) => a + j.n, 0), semMs = ppSemaineMs();
+  const sesTaux = seancesSem.filter(x => !x.e && x.d <= today);
   const nTaux = sesTaux.reduce((a, x) => a + x.n, 0), vTaux = sesTaux.reduce((a, x) => a + x.v, 0);
-  const taux = nTaux ? Math.round(vTaux / nTaux * 100) : null;
-  const tuileTaux = `<div class="pp-stat"><i style="background:var(--c-gsoft);color:var(--green)">${ppIc16(PP_IC.ok)}</i><div><b>${taux === null ? '–' : taux + ' %'}</b><span>réussite</span></div></div>`;
-  const tuileSerie = `<div class="pp-stat"><i style="background:var(--c-yicon);color:var(--yellow-t)">${ppIc16(PP_IC.fire)}</i><div><b>${streak}</b><span>jour${streak > 1 ? 's' : ''} de suite</span></div></div>`;
-  /* v467 : la page est rangée en cadres, un par thème (le rang et « Aujourd'hui » sont déjà deux cartes, on ne les double pas). Aucune information retirée. */
-  const matsHtml = mats.length ? `<div class="pp-sgB">${mats.map(x => `<div class="pp-hb" style="--c:${couleurMatiere(x.m)}"><div class="t1"><span class="dot"></span>${ppEsc(x.m)}<small>${x.mas}/${x.tot} maîtrisée${x.mas > 1 ? 's' : ''}</small></div><div class="bb"><u style="width:${Math.round(x.mas / x.tot * 100)}%"></u></div></div>`).join('')}</div>` : '';
-  const cadreMat = (mats.length || termine) ? `<div class="pp-cadre pp-cMat"><p class="pp-sec2">Tes matières</p>${matsHtml}${termine}</div>` : '';
+  const num = (v, l, c) => `<div><b${c ? ` style="color:${c}"` : ''}>${v}</b><span>${l}</span></div>`;
+  const bloc = (titre, corps, droite) => `<div class="pp-s2"><div class="pp-s2h"><p>${titre}</p>${droite ? `<span>${droite}</span>` : ''}</div>${corps}</div>`;
+  const semaine = bloc('7 derniers jours', `<div class="pp-s2c"><div class="pp-s2g">${jours.map(j => `<div class="${j.i ? '' : 'auj'}"><b>${j.n}</b><u style="height:${j.n ? Math.max(6, Math.round(j.n / maxN * 60)) : 4}px"></u><span>${j.i ? ppEsc(new Date(j.d + 'T12:00:00').toLocaleDateString(loc, { weekday: 'short' }).replace('.', '')) : 'Auj.'}</span></div>`).join('')}</div>
+    <div class="pp-s2n">${num(nTaux ? Math.round(vTaux / nTaux * 100) + ' %' : '–', 'réussite', 'var(--green)')}${num(semMs ? ppDuree(semMs) : '–', 'de révision', 'var(--blue)')}${num(streak, streak > 1 ? 'jours de suite' : 'jour de suite', 'var(--yellow-t)')}</div></div>`, nSem ? `${nSem} carte${nSem > 1 ? 's' : ''}` : '');
+  const tuile = (v, l, fond, c) => `<div style="background:${fond}"><b>${v}</b><span style="color:${c}">${l}</span></div>`;
+  const debut = bloc('Depuis le début', `<div class="pp-s2t">${tuile(ex.total.toLocaleString(loc), ex.total > 1 ? 'cartes' : 'carte', 'var(--c-osoft)', 'var(--orange-t)')}${tuile(ex.seances.toLocaleString(loc), ex.seances > 1 ? 'séances' : 'séance', 'var(--c-s1)', 'var(--blue)')}${tuile(ex.temps >= 3600000 ? Math.floor(ex.temps / 3600000) + ' h' : (ex.temps ? ppDuree(ex.temps) : '–'), 'd’étude', 'var(--c-yicon)', 'var(--yellow-t)')}</div>`);
+  const palier = c => c.palier || 0;
+  const groupes = l => { const m = l.filter(c => palier(c) >= MASTERED_PALIER).length, e = l.filter(c => palier(c) > 0 && palier(c) < MASTERED_PALIER).length; return { m, e, a: l.length - m - e, t: l.length }; };
+  const barre = g => `<div class="pp-s2b"><i style="width:${g.t ? g.m / g.t * 100 : 0}%;background:var(--green)"></i><i style="width:${g.t ? g.e / g.t * 100 : 0}%;background:var(--yellow)"></i></div>`;
+  const tout = groupes(cs);
+  /* à une réussite : palier 3 sans « probation » à 2 faciles en attente */
+  const proches = cs.filter(c => palier(c) === MASTERED_PALIER - 1 && (!(c.difficultes > 0) || (c.facileConsecutif || 0) >= 1)).length;
+  const maitrise = bloc('Ta maîtrise', `<div class="pp-s2c">${barre(tout)}<div class="pp-s2n">${num(tout.m, 'maîtrisées', 'var(--green)')}${num(tout.e, 'en cours', 'var(--yellow-t)')}${num(tout.a, 'à apprendre', 'var(--muted)')}</div>${proches ? `<p class="pp-s2p"><b>${proches} carte${proches > 1 ? 's' : ''}</b> à une réussite d’être maîtrisée${proches > 1 ? 's' : ''}</p>` : ''}</div>`, `${tout.t} carte${tout.t > 1 ? 's' : ''}`);
+  const ligneMat = m => { const g = groupes(CARDS.filter(c => (c.matiere || 'Sans matière') === m)); return g.t ? `<div class="pp-s2m"><div><span data-notr>${ppEsc(m)}</span><small>${g.m} / ${g.t}</small></div>${barre(g)}</div>` : ''; };
+  const archivee = m => !!(matieresConfig[m] && matieresConfig[m].archive);
+  const actives = getMatieresActives().filter(m => !archivee(m)).map(ligneMat).join('');
+  const archives = getMatieres().filter(archivee).map(ligneMat).join('');
+  const matieres = (actives || archives) ? bloc('Tes matières', `<div class="pp-s2c">${actives}${archives ? `<details class="pp-s2a"><summary>Matières archivées</summary>${archives}</details>` : ''}</div>`) : '';
+  const dures = cs.filter(c => c.difficultes > 0 && palier(c) < MASTERED_PALIER).sort((a, b) => b.difficultes - a.difficultes).slice(0, 3);
+  const resistent = dures.length ? bloc('Elles te résistent', `<div class="pp-s2c">${dures.map(c => `<div class="pp-s2d"><div><b data-notr>${ppEsc(pcNet(c.question) || '[image]')}</b><small data-notr>${ppEsc(c.matiere || '')}</small></div><em>✕ ${c.difficultes}</em></div>`).join('')}</div>`) : '';
   return `<div class="pp-sh"><button class="pp-back" aria-label="Fermer" onclick="closeStreakModal()">${PP_IC.back}</button><div><small>Ta progression</small><h2>Statistiques</h2></div></div>
-  <div class="pp-sb pp-view"><p class="pp-sec2">Aujourd'hui</p>${hero}${jour}
-  <div class="pp-cadre"><p class="pp-sec2">7 derniers jours</p>
-  <div class="pp-stats">${tuileTaux}${tuileSerie}${ppStatsSeancesHtml()}</div>
-  ${seances}</div>
-  <div class="pp-cadre"><p class="pp-sec2">30 derniers jours</p>
-  <div class="pp-sgA"><div class="pp-heat">${heat.map((h, i) => `<i class="${h ? 'h' + h : ''}" style="animation:pppop .3s var(--pps) both;animation-delay:${i * 14}ms"></i>`).join('')}</div></div></div>
-  <div class="pp-cadre"><p class="pp-sec2">Ta maîtrise</p>${glob}
-  <div class="pp-sgC"><p class="pp-sub2" style="margin-top:16px">Répartition des paliers</p><div class="pp-seg pp-seg-r" aria-hidden="true">${barre}</div>
-  <div class="pp-tiers">${tuiles}</div></div></div>
-  ${cadreMat}</div>`;
+  <div class="pp-sb pp-view">${hero}${jour}${semaine}${debut}${maitrise}${matieres}${resistent}</div>`;
 }
 
 /* v453 : seuils recalculés pour un rythme de 2 à 3 contrôles par semaine (simulation-rangs.js). Une carte rapporte 1 point au total : ½ quand elle est « prête pour le contrôle » (palier 3, contrôle à 10 jours ou moins), le reste (½ ou 1) quand elle devient maîtrisée. */
@@ -23381,6 +23391,9 @@ function ppChoisirApparence(c){
 /* v354 : « Mises à jour » (Réglages → Aide). À CHAQUE VERSION : ajouter UNE entrée EN TÊTE de PP_NOUVEAUTES (la 1re est mise en avant,
    les autres sont repliées) et changer PP_APP_VERSION. Textes pour l'utilisateur : courts, doux, sans jargon. Format : [français, anglais]. */
 const PP_NOUVEAUTES = [
+  { v:'v515', t:["Les cartes que tu sais montent plus vite","Cards you know move up faster"], p:[["Une carte jamais ratée ni notée « Difficile » peut gagner deux paliers quand tu la réussis après le délai prévu.","A card never missed or rated Hard can gain two levels when you get it right after the planned delay."],["Une seule faute n'impose plus deux « Facile » avant la maîtrise.","A single mistake no longer requires two Easy answers before mastery."]] },
+  { v:'v514', t:["Statistiques plus claires","Clearer statistics"], p:[["Un graphique des 7 derniers jours, tes totaux depuis le début et ta maîtrise en trois groupes.","A 7-day chart, your all-time totals and your mastery in three groups."]] },
+  { v:'v513', t:["Étiquette de matière nettoyée","Cleaner subject label"], p:[["Sur les cartes, le contour et le rectangle coloré qui clignotait sont retirés.","On cards, the outline and the blinking coloured rectangle are gone."]] },
   { v:'v507', t:["Une seule taille de séance","One session size"], p:[["Le choix Courte, Normale ou Longue est retiré. Chaque séance est normale, et tu peux la prolonger à la fin s'il reste des cartes.","The Short, Normal or Long choice is gone. Every session is normal, and you can extend it at the end if cards remain."]] },
   { v:'v506', t:["Réglages réorganisés","Settings reordered"], p:[["La confidentialité IA est placée en bas, juste avant la suppression des données.","AI privacy now sits near the bottom, just before data deletion."]] },
   { v:'v505', t:["Réglages remis d'aplomb","Settings tidied up"], p:[["Les interrupteurs ne sont plus écrasés en rond et les boutons de synchro respirent.","Switches are no longer squashed into circles and sync buttons have more room."]] },
@@ -25892,6 +25905,350 @@ ppRecEclatCarte = function(etat){
 };
 if(typeof ppRangCarte === 'function'){ const prec = ppRangCarte; ppRangCarte = function(){ const e = ppRecompenseEchelon(xpSaisonTotal());
   return prec.apply(this, arguments).replace(/(<b class="pp-rn">)[^<]*/, '$1' + ppRecNom(e)).replace(/(<div class="pp-mnum">[\s\S]*?<\/div>)/, '$1<p class="fx-mreste">' + ppRecReste(e) + '</p>'); }; }
+})();
+
+/* v508 : carte Maîtrise « Ascension » (Shadow DOM : ses styles ne touchent pas au reste de l'app) */
+const PP_ASC_CSS = "\n\n\n\n\n\n\n\n\n\n\n\n\n\n*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}\n\n.card{position:relative;width:100%;max-width:400px;height:100%;max-height:640px;border:3px solid var(--c);border-radius:28px;overflow:hidden;background:#120b10;box-shadow:8px 9px 0 var(--c2)}\n.front{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px 24px;position:relative;text-align:center;background:radial-gradient(90% 55% at 50% 30%,color-mix(in srgb,var(--c) 38%,#120b10),#0f090d 75%)}\n.rays{position:absolute;left:50%;top:30%;width:760px;height:760px;translate:-50% -50%;background:repeating-conic-gradient(color-mix(in srgb,var(--c3) 16%,transparent) 0 5deg,transparent 5deg 18deg);mask:radial-gradient(closest-side,#000 20%,transparent 75%);-webkit-mask:radial-gradient(closest-side,#000 20%,transparent 75%)}\n.fr{position:absolute;inset:9px;border:1.5px solid #e9c56b;border-radius:19px;pointer-events:none;box-shadow:inset 0 0 0 4px #0000,inset 0 0 0 5px #e9c56b55}\n.fr i{position:absolute;width:20px;height:20px;background:linear-gradient(135deg,#fff3c4,#c8932b);rotate:45deg;border:3px solid #120b10}\n.fr i:nth-child(1){left:-8px;top:-8px}.fr i:nth-child(2){right:-8px;top:-8px}.fr i:nth-child(3){left:-8px;bottom:-8px}.fr i:nth-child(4){right:-8px;bottom:-8px}\n.em{position:relative;width:300px;height:230px;display:flex;align-items:center;justify-content:center}\n.em>svg{position:absolute;inset:0;width:100%;height:100%}\n.em .b svg{width:150px;height:auto;position:relative;filter:drop-shadow(0 14px 16px #000b) drop-shadow(0 0 26px var(--c))}\nh1{position:relative;font-size:38px;line-height:1;font-weight:800;background:linear-gradient(100deg,var(--c3) 35%,#fff 48%,var(--c3) 62%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:glint 6s ease-in-out infinite;margin-top:8px}\n@keyframes glint{0%,60%{background-position:100% 0}90%,100%{background-position:0 0}}\n.gems{display:flex;gap:14px;margin:14px 0 6px;position:relative}.gems i{width:16px;height:16px;rotate:45deg;border:1.5px solid #e9c56b}.gems i.on{background:linear-gradient(135deg,#fff,var(--c) 55%,var(--c2))}\n.xp{position:relative;font-size:30px;font-weight:800}.xp span{font-size:14px;color:#b9a9b2}\n.seg{position:relative;display:flex;gap:8px;width:100%;margin:16px 0 9px}.seg b{flex:1;height:12px;border-radius:8px;background:#3a1a24;overflow:hidden}.seg u{display:block;height:100%;background:repeating-linear-gradient(115deg,var(--c) 0 12px,var(--c3) 12px 19px)}\nsmall{position:relative;font-size:13px;color:#cbbbc3}\n.pill{position:relative;font-size:12px;font-weight:800;color:#e9c56b;border:1px solid #e9c56b77;border-radius:20px;padding:5px 13px;background:#120b10cc}\n.ember{position:absolute;bottom:10px;width:4px;height:4px;border-radius:50%;background:#ffd9a0;box-shadow:0 0 8px 2px var(--c);animation:rise 7s linear infinite;opacity:0}\n@keyframes rise{15%{opacity:.8}100%{translate:14px -240px;opacity:0}}\n.road{height:100%;overflow-y:auto;scrollbar-width:none;touch-action:pan-y}\n.world{position:relative;background:linear-gradient(0deg,#2a170c,#171c26 13%,#2a2008 25%,#072422 37%,#0b1a36 49%,#1d0e36 61%,#320a2a 73%,#3a0912 84%,#0d0709 92%,#4a3208)}\n.world>svg{position:absolute;left:0;top:0}\n.node{position:absolute;translate:-50% -50%;text-align:center;cursor:pointer}.node svg{width:74px;height:auto}\n.node::after{content:'';display:block;width:92px;height:14px;border-radius:50%;background:radial-gradient(closest-side,var(--c),transparent);margin:-6px auto 0;opacity:.7}\n.lock .b{filter:brightness(.22) saturate(0)}.lock::after{opacity:.1}\n.lab{position:absolute;translate:0 -50%;width:40%;font-weight:800;font-size:16px;color:var(--c3);pointer-events:none}.lab span{display:block;font-size:11px;color:#a79aa6}\n.dot{position:absolute;translate:-50% -50%;font-size:10px;font-weight:800;width:22px;height:22px;border-radius:50%;background:#241a22;border:2px solid #4a3b47;display:flex;align-items:center;justify-content:center;color:#857581}\n.dot.on{background:#ffd93d;border-color:#fff3c4;color:#1b1400}\n.me{position:absolute;translate:-50% -50%;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px #ff334688,0 0 26px 10px #ff3346;z-index:2}\n.me span{position:absolute;top:50%;translate:0 -50%;white-space:nowrap;background:#fff;color:#20070c;border-radius:10px;padding:5px 10px;font-size:12px;font-weight:800}\n.head{position:absolute;top:12px;left:0;right:0;display:flex;justify-content:space-between;padding:0 14px;z-index:3}\n.head button{border:0;cursor:pointer;font-family:inherit}\n.sheet{position:absolute;left:10px;right:10px;bottom:10px;z-index:4;background:#1a1a26;border:2px solid var(--c);border-radius:20px;padding:14px;display:flex;gap:14px;align-items:center;animation:up .35s cubic-bezier(.2,.9,.3,1.3)}\n@keyframes up{from{translate:0 120%}}\n.sheet svg{width:64px;height:auto}.sheet b{font-size:19px;color:var(--c3)}.sheet p{font-size:12px;color:#bbb0bd;margin:2px 0 8px}\n.sheet button{border:0;border-radius:10px;padding:8px 12px;background:var(--c);color:#fff;font:800 12px 'Bricolage Grotesque',sans-serif}\n@media(prefers-reduced-motion:reduce){*{animation:none!important}}\n\n\n\n\n\n.card{height:auto;max-height:none;flex:none;background:radial-gradient(120% 90% at 0 0,color-mix(in srgb,var(--c) 24%,#140c11),#120b10 70%);box-shadow:8px 9px 0 var(--c2),0 0 var(--g) color-mix(in srgb,var(--c) 60%,transparent)}\n.card.full{position:fixed;inset:12px 16px 20px 12px;margin:auto;width:auto;background:#12121b;z-index:5}\n.front{height:auto;display:block;padding:22px 22px 14px;text-align:left;background:none;cursor:pointer}\n.row{display:flex;align-items:center;gap:18px}\n.halo{position:relative;flex:none}.halo svg{position:relative;width:78px;height:auto;display:block}\n.halo::before{content:'';position:absolute;left:50%;top:50%;width:190px;height:190px;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c3) 70%,transparent),color-mix(in srgb,var(--c) 45%,transparent) 40%,transparent);opacity:var(--o);animation:breath 4.5s ease-in-out infinite}\n@keyframes breath{50%{scale:1.14;opacity:calc(var(--o)*.7)}}\n.nm{position:relative;font-size:26px;text-shadow:0 0 18px color-mix(in srgb,var(--c) 80%,transparent)}.row .xp{font-size:28px;margin-top:6px}\n.seg{margin:18px 0 8px}.seg b{box-shadow:0 0 0 2px #0007}\n.foot{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative}.foot em{display:block;font-style:normal;color:#8f8ba6;font-size:12px}\n.flip{width:36px;height:36px;border-radius:50%;border:0;background:#ffffff12;color:var(--c3);font-size:19px}\n\n\n.world{background:radial-gradient(#ffffff10 1.5px,transparent 2px) 0 0/22px 22px}\n.pill{color:#1b1400;background:#ffd93d;border:0;box-shadow:0 3px 0 #a8891a}\n.node[data-r=\"7\"] .b{filter:drop-shadow(0 0 10px var(--c3)) drop-shadow(0 0 28px var(--c))}\n.node::after{display:none}.lab{color:#f5f0e6}\n\n.halo::before{opacity:0;animation:none}.halo{width:92px;height:96px;display:grid;place-items:center}.halo svg{width:104px;overflow:visible}.nm{text-shadow:none}\n.card{box-shadow:8px 9px 0 var(--c2)}\n.sh{animation:sh 4.5s ease-in-out infinite}@keyframes sh{0%,65%{translate:-70px 0}90%,100%{translate:80px 0}}\n.f2 .halo::before{opacity:var(--o)}\n.card.f3{box-shadow:8px 9px 0 var(--c2),0 0 var(--g) color-mix(in srgb,var(--c) 65%,transparent)}\n.spk{position:absolute;width:8px;height:8px;background:#fff;clip-path:polygon(50% 0,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0 50%,37% 37%);scale:0;animation:tw 3s ease-in-out infinite;z-index:1}\n@keyframes tw{50%{scale:1.7}}\n.f5 .halo::before{animation:breath 4s ease-in-out infinite}\n.card.f5::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 42%,#ffffff24 50%,transparent 58%) 130% 0/300% 100%;animation:sweep 6s ease-in-out infinite}\n@keyframes sweep{0%,55%{background-position:130% 0}85%,100%{background-position:-30% 0}}\n.f6 .nm{background:linear-gradient(100deg,var(--c3) 35%,#fff 48%,var(--c) 66%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:glint 5s ease-in-out infinite;filter:drop-shadow(0 0 10px var(--c))}\n.f6 .seg u{width:var(--w);animation:flow 1.2s linear infinite;background-size:200% 100%}\n.f6 .seg u{background-image:repeating-linear-gradient(115deg,var(--c) 0 12px,var(--c3) 12px 19px)}\n@keyframes flow{to{background-position:42px 0}}\n@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}\n.card.f7::before{content:'';position:absolute;inset:0;border-radius:25px;padding:3px;pointer-events:none;background:conic-gradient(from var(--a),transparent 0 68%,var(--c3),#fff,transparent 90%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:run 4s linear infinite;z-index:2}\n.card.f8::before{background:repeating-conic-gradient(from var(--a),transparent 0 30%,var(--c3) 40%,#fff 44%,transparent 50%);padding:4px}\n@keyframes run{to{--a:360deg}}\n.f8 .halo svg{animation:flt 3s ease-in-out infinite}@keyframes flt{50%{translate:0 -7px}}\n\n\n\n\n\n.head{justify-content:flex-end}.card.full .road{height:calc(100% - 92px)}.card.full .sheet{bottom:98px}\n.dock{position:absolute;left:0;right:0;bottom:0;height:92px;display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:12px 14px 14px 10px;background:#12121b;border-top:2px solid #ffffff14}\n.dock button{border:2px solid #44444f;border-radius:15px;background:#1a1a26;color:#f5f0e6;font-family:inherit;box-shadow:3px 4px 0 var(--k);cursor:pointer}\n.dock b{display:block;font-size:19px;color:var(--k)}.dock span{font-size:10.5px;font-weight:800;color:#a9a5bb}.dock button.on{border-color:var(--k)}\n.info{position:absolute;left:10px;right:10px;bottom:98px;z-index:4;background:#1a1a26;border:2px solid var(--k);border-radius:20px;padding:14px 16px;animation:up .3s cubic-bezier(.2,.9,.3,1.2);font-size:13px}\n.info h3{font-size:15px;margin-bottom:8px}.info p{display:flex;justify-content:space-between;padding:7px 0;border-top:1px solid #ffffff14}\n.bars{display:flex;gap:7px;align-items:flex-end;height:96px}.bars div{flex:1;text-align:center;font-size:10px;font-weight:800;color:#a9a5bb}.bars i{display:block;border-radius:6px;background:var(--k);margin:3px 0}\n.flag{display:inline-block;font-style:normal;font-size:10.5px;font-weight:800;background:#ffd93d;color:#1b1400;border-radius:7px;padding:3px 7px;margin-top:4px;transform:rotate(-2deg)}\n\n.card{transition:scale .2s cubic-bezier(.2,.9,.3,1.4),transform .25s ease-out}\n.card:not(.full):active{scale:.975}\n.front{touch-action:none}\n.halo{animation:pop .55s cubic-bezier(.2,.9,.3,1.5) backwards}\n@keyframes pop{from{scale:.7;rotate:-7deg}}\n.seg u{transform-origin:left;animation:fill .7s .12s cubic-bezier(.2,.8,.2,1) backwards}\n.f6 .seg u{animation:fill .7s .12s cubic-bezier(.2,.8,.2,1) backwards,flow 1.2s linear infinite}\n@keyframes fill{from{scale:0 1}}\n.node:not(.lock) .b{animation:float 3.6s ease-in-out infinite;animation-delay:calc(var(--i)*-.8s)}\n@keyframes float{50%{translate:0 -5px}}\n.flux{stroke-dasharray:2 46;animation:flux 1.6s linear infinite}\n@keyframes flux{to{stroke-dashoffset:-48}}\n.me::before{content:'';position:absolute;inset:-4px;border-radius:50%;border:2px solid #fff;animation:ping 2s ease-out infinite}\n@keyframes ping{from{scale:.8;opacity:.9}80%,to{scale:2.4;opacity:0}}\n.me span{animation:bob 3s ease-in-out infinite}\n@keyframes bob{50%{translate:0 calc(-50% - 3px)}}\n.dot.next{border-color:#ffd93d;color:#ffd93d;animation:next 2s ease-in-out infinite}\n@keyframes next{50%{scale:1.22;box-shadow:0 0 12px #ffd93d99}}\n.road~.ember{z-index:1;bottom:92px;pointer-events:none}\n.dock{z-index:5}\n.dock button{animation:dk .4s cubic-bezier(.2,.9,.3,1.4) backwards;transition:translate .12s,box-shadow .12s,border-color .2s}\n.dock button:nth-child(2){animation-delay:.06s}.dock button:nth-child(3){animation-delay:.12s}\n@keyframes dk{from{translate:0 26px;opacity:0}}\n.dock button.on{translate:0 -3px;box-shadow:3px 6px 0 var(--k)}\n.dock button:active{translate:2px 3px;box-shadow:1px 1px 0 var(--k)}\n.bars i{transform-origin:bottom;animation:grow .5s cubic-bezier(.2,.9,.3,1.3) backwards}\n@keyframes grow{from{scale:1 0}}\n.info p{animation:slide .35s ease-out backwards}\n.info p:nth-of-type(2){animation-delay:.06s}.info p:nth-of-type(3){animation-delay:.12s}\n@keyframes slide{from{translate:-14px 0;opacity:0}}\n.bars div:nth-child(2) i{animation-delay:.03s}.bars div:nth-child(3) i{animation-delay:.06s}.bars div:nth-child(4) i{animation-delay:.09s}.bars div:nth-child(5) i{animation-delay:.12s}.bars div:nth-child(6) i{animation-delay:.15s}.bars div:nth-child(7) i{animation-delay:.18s}\n@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}\n\n.fly{position:fixed;z-index:20;pointer-events:none;transform-style:preserve-3d;will-change:transform}\n.face{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;transition:none!important;scale:none!important;backface-visibility:hidden;-webkit-backface-visibility:hidden}\n.face.b{transform:rotateY(180deg)}\n.face>.in{position:absolute;left:50%;top:50%;translate:-50% -50%}\n.face *,.face::before,.face::after{animation:none!important;transition:none!important}\n.face .sh,.face .me::before{display:none}\n.noent .halo,.noent .seg u,.noent .dock button{animation:none}\n.noent.f6 .seg u{animation:flow 1.2s linear infinite}\n\n/* rayures : la boucle avance d'exactement une rayure, donc aucun saut */\n.card.f6 .seg u{position:relative;overflow:hidden;background:var(--c);animation:fill .7s .12s cubic-bezier(.2,.8,.2,1) backwards}\n.card.noent.f6 .seg u{animation:none}\n.card.f6 .seg u::before{content:'';position:absolute;top:0;bottom:0;left:-40px;right:-40px;background:repeating-linear-gradient(90deg,var(--c) 0 12px,var(--c3) 12px 20px);transform:skewX(-25deg);animation:stripes .6s linear infinite}\n@keyframes stripes{to{translate:20px 0}}\n.card.face .seg u::before{animation:none}\n@media(prefers-reduced-motion:reduce){.card.f6 .seg u::before{animation:none}}\n\n:host{display:block;color:#f5f0e6;text-align:left;user-select:none;-webkit-user-select:none}\n.card{max-width:none;margin:0}.nm{font-size:clamp(19px,5.6vw,26px);white-space:nowrap}.row{gap:12px}.front{touch-action:pan-y}\n.card.full{max-width:440px;width:auto;top:calc(12px + env(safe-area-inset-top));bottom:calc(20px + env(safe-area-inset-bottom))}";
+let ppAscO = null, ppAscOv = null;
+function ppAscData(){
+  const XP = xpSaisonTotal(), e = ppRecompenseEchelon(XP), o = ppAscO || {}, sais = o.sais || {}, x = xpAffichage() || {}, today = todayStr();
+  const S = PP_RECOMPENSE_SEUILS.map(r => r[0]), cs = cartesPourStats(), nbB = PP_RECOMPENSE_SEUILS[e.i].length, b = [0, .35, .65, 1];
+  const j = Math.round(+(o.jours != null ? o.jours : ppSaisonJoursRestants(sais.id || ppSaisonId())));
+  const jx = Array.isArray(x.jours) ? x.jours : [], v = Array.from({ length:7 }, (_, k) => Math.max(0, Math.round(+jx[k] || 0))), mx = Math.max(1, ...v);
+  const dures = cs.filter(k => (k.palier || 0) < MASTERED_PALIER && (k.difficultes || 0) > 0).sort((p, q) => q.difficultes - p.difficultes);
+  const reste = cs.filter(k => k.derniereRevision !== today && (k.prochaineRevision || today) <= today).length;
+  let gagne = false; try{ gagne = !!(xpJourLire().ob || xpAutres().ob); }catch(err){}
+  const ligne = (a, z) => `<p><span>${a}</span><b>${z}</b></p>`;
+  const suiv = e.dernier ? null : ppRecompenseEchelon(e.suivant);
+  return { XP, S, ME:e.i, ech:e.echelon || 1, nom:ppRecNom(e), reste:ppRecReste(e),
+    court: e.dernier ? 'Sommet atteint' : xpFmt(Math.ceil(e.reste)) + ' XP avant ' + (suiv.i === e.i ? 'I'.repeat(suiv.echelon) : PP_RANGS[suiv.i].n),
+    fin: j > 0 ? 'Fin dans ' + j + ' jour' + (j > 1 ? 's' : '') : 'Dernier jour',
+    t: e.echelon ? b[e.echelon - 1] + (b[e.echelon] - b[e.echelon - 1]) * e.pct / 100 : 0,
+    blocs: Array.from({ length:nbB }, (_, k) => !e.echelon || k < e.echelon - 1 ? 100 : k === e.echelon - 1 ? Math.max(6, e.pct) : 0),
+    flags: (sais.v || []).slice(-3).map(y => [y.i, ppSaisonLabel(y.id)]),
+    cases: [
+      ['#2ed8a3', '+' + xpFmt(x.auj || 0), 'XP aujourd’hui', 'Tes 7 derniers jours', '<div class="bars">' + v.map((n, k) => `<div>${n ? ppXpCourt(n) : ''}<i style="height:${3 + n / mx * 62}px"></i>${new Date(addDays(today, k - 6) + 'T12:00:00').toLocaleDateString('fr-FR', { weekday:'narrow' })}</div>`).join('') + '</div>'],
+      ['#ffd93d', gagne ? '✓' : String(reste), 'Bonus du jour', gagne ? 'Bonus du jour gagné' : 'Bonus du jour', ligne('Cartes à faire', reste) + ligne('7 derniers jours', xpFmt(x.sem || 0) + ' XP')],
+      ['#ff4d7a', String(dures.length), 'qui résistent', 'Les plus coriaces', dures.slice(0, 3).map(k => ligne(ppEsc(pcNet(k.question) || '[image]'), '✕ ' + k.difficultes)).join('') || ligne('Aucune carte ne résiste', '✓')]
+    ] };
+}
+function ppAscCree(root){
+  root.innerHTML = '<style>' + PP_ASC_CSS + '</style><div class="card"></div>';
+  const c = root.querySelector('.card'), D = ppAscData(), XP = D.XP, ME = D.ME, S = D.S, fmt = n => Number(n).toLocaleString('fr-FR');
+  const N = PP_RANGS.map(r => r.n), C = [['#e58b4b','#7d3f16','#ffc590'],['#c3d1e2','#6d8097','#f4f8fd'],['#ffc531','#b36b00','#fff0a8'],['#2ee9cc','#0a8c86','#c4fff4'],['#58ccff','#1d5fe0','#d9f4ff'],['#b86cff','#5b21c0','#eed6ff'],['#ff4fd8','#8a1470','#ffc7f3'],['#ff3346','#8c0b1f','#ffb3bb'],['#ffe27a','#ff9d00','#fff8d8']];
+  const stop = () => {}; let retour = () => {};
+  let u=0;const badge=i=>{const g='g'+u++,[c1,c2,c3]=C[i],ink='#1b1420';
+const card=(a,f,y=0)=>`<rect x="-22" y="${-32+y}" width="44" height="60" rx="9" transform="rotate(${a} 0 40)" fill="${f}" stroke="${ink}" stroke-width="3.5"/>`;
+const A=[[0],[13,0],[-16,16,0],[-19,19,0],[-22,22,0],[-30,30,-16,0],[-30,30,-15,15,0],[-34,34,-17,17,0],[-36,36,-18,18,0]][i];
+const chev=n=>Array.from({length:n},(_,k)=>`M-11 ${k*10-(n-1)*5+3}L0 ${k*10-(n-1)*5-7}L11 ${k*10-(n-1)*5+3}`).join('');
+const star=(x,y,R)=>'M'+Array.from({length:10},(_,k)=>{const a=k*Math.PI/5-Math.PI/2,r=k%2?R*.45:R;return (x+r*Math.cos(a))+' '+(y+r*Math.sin(a))}).join('L')+'Z';
+const crown=(y,w)=>`M${-w} ${y+9}L${-w-2} ${y-9}L${-w/2} ${y-1}L0 ${y-13}L${w/2} ${y-1}L${w+2} ${y-9}L${w} ${y+9}Z`;
+const sym=i<3?`<path d="${chev(i+1)}" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`
+:`<path d="${[,,,'M0-15L13-7V8L0 16L-13 8V-7Z','M-8-13H8L15-4L0 17L-15-4ZM-15-4H15',star(0,0,16),star(0,-4,14)+star(-10,13,5)+star(10,13,5),crown(2,13),star(0,3,17)][i]}" fill="#fff" stroke="${c2}" stroke-width="2" stroke-linejoin="round"/>`;
+let top='';if(i==6)top=`<path d="M0-58L8-48L0-38L-8-48Z" fill="${c3}" stroke="${ink}" stroke-width="3"/>`;
+if(i==7)top=`<path d="M0-40V-56M-13-39L-21-51M13-39L21-51" stroke="${c3}" stroke-width="4.5" stroke-linecap="round"/>`;
+if(i==8)top=`<path d="${crown(-45,19)}" fill="url(#${g})" stroke="${ink}" stroke-width="3.5" stroke-linejoin="round"/>`+[-21,0,21].map((x,k)=>`<circle cx="${x}" cy="${k==1?-60:-56}" r="4" fill="#fff" stroke="${ink}" stroke-width="2"/>`).join('');
+return `<svg viewBox="-60 -66 120 112"><defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${c3}"/><stop offset=".45" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient><clipPath id="${g}c"><rect x="-22" y="-32" width="44" height="60" rx="9"/></clipPath></defs>${A.map(a=>card(a,'#0007',5)+card(a,a?c2:`url(#${g})`)).join('')}${i?`<rect x="-17" y="-27" width="34" height="50" rx="6" fill="none" stroke="${c3}" stroke-width="2"/>`:''}${sym}${i?`<g clip-path="url(#${g}c)"><path class="sh" d="M-8-40H8L-8 40H-24Z" fill="#fff" opacity=".55"/></g>`:''}${top}</svg>`};
+const vars=i=>`--c:${C[i][0]};--c2:${C[i][1]};--c3:${C[i][2]}`;
+let raf=0;const sp=document.createElement('div');c.after(sp);
+function front(){c.className='card '+[...Array(ME+1).keys()].map(k=>'f'+k).join(' ');c.style.cssText=vars(ME)+`;--o:${.25+ME*.085};--g:${8+ME*5}px`;
+ const r=ME,spk=r>=4?Array.from({length:Math.min(7,r-1)},(_,k)=>`<i class="spk" style="left:${[-6,86,78,4,44,96,-12][k]}px;top:${[14,8,70,76,-10,44,48][k]}px;animation-delay:${k*.45}s"></i>`).join(''):'';
+ c.innerHTML=`<div class="front"><div class="row"><div class="halo">${badge(r)}${spk}</div><div><b class="nm">${D.nom}</b><div class="xp">${fmt(XP)} <span>XP</span></div></div></div>
+ <div class="seg">${D.blocs.map(x=>`<b><u style="width:${x}%;--w:${x}%"></u></b>`).join('')}</div>
+ <div class="foot"><small>${D.reste||'Le sommet'}<em>${D.fin}</em></small><button class="flip">⟳</button></div></div>`}
+function dock(){const T=D.cases;
+const d=document.createElement('div');d.className='dock';d.innerHTML=T.map((t,i)=>`<button style="--k:${t[0]}" data-i="${i}"><b>${t[1]}</b><span>${t[2]}</span></button>`).join('');c.append(d);
+ d.onclick=e=>{const b=e.target.closest('button');if(!b)return;const open=b.classList.contains('on');close();d.querySelectorAll('button').forEach(x=>x.classList.remove('on'));if(open)return;
+  b.classList.add('on');const t=T[b.dataset.i],p=document.createElement('div');p.className='info';p.style.setProperty('--k',t[0]);p.innerHTML=`<h3>${t[3]}</h3>${t[4]}`;c.append(p)};
+ const L=c.querySelectorAll('.lab');D.flags.forEach(([r,x])=>L[r]&&L[r].insertAdjacentHTML('beforeend',`<br><i class="flag">⚑ ${x}</i>`))}
+function road(){c.className='card full';c.style.cssText=vars(ME)+';--g:0px';
+ c.innerHTML='<div class="head"><div class="pill">'+D.fin+'</div></div><div class="road"><div class="world"></div></div>';
+ const R=c.querySelector('.road'),w=R.firstElementChild,W=R.clientWidth,G=220,H=8*G+330;
+ const P=N.map((_,i)=>[W*(i%2?.72:.28),H-120-i*G]),seg=i=>[P[i],[P[i][0],P[i][1]-G*.55],[P[i+1][0],P[i+1][1]+G*.55],P[i+1]];
+ const at=(i,t)=>{const p=seg(i),m=1-t;return [0,1].map(k=>m*m*m*p[0][k]+3*m*m*t*p[1][k]+3*m*t*t*p[2][k]+t*t*t*p[3][k])};
+ const d='M'+P[0]+P.slice(1).map((_,i)=>{const p=seg(i);return 'C'+p[1]+' '+p[2]+' '+p[3]}).join('');
+ let h=`<svg width="${W}" height="${H}" fill="none" stroke-linecap="round"><path d="${d}" stroke="#ffffff1c" stroke-width="12"/><path id="glow" d="${d}" stroke="#ffd93d44" stroke-width="18"/><path id="lit" d="${d}" stroke="#ffd93d" stroke-width="6"/><path class="flux" stroke="#fff" stroke-width="4"/></svg>`;
+ P.forEach((p,i)=>{h+=`<div class="node ${i>ME?'lock':''}" data-r="${i}" style="left:${p[0]}px;top:${p[1]}px;${vars(i)};--i:${i}"><div class="b">${badge(i)}</div></div><div class="lab" style="${vars(i)};top:${p[1]}px;${i%2?'right:'+(W-p[0]+58)+'px;text-align:right':'left:'+(p[0]+58)+'px'}">${i>ME?'???':N[i]}<span>${fmt(S[i])} XP</span></div>`;
+  if(i<8)[['II',.35,2],['III',.65,3]].forEach(([n,t,k])=>{const q=at(i,t),on=i<ME||(i==ME&&D.ech>=k);h+=`<div class="dot ${on?'on':''}" style="left:${q[0]}px;top:${q[1]}px">${n}</div>`})});
+ w.style.height=H+'px';w.innerHTML=h+`<div class="me"><span style="right:30px">${D.court}</span></div>`;
+ const lit=w.querySelector('#lit'),glow=w.querySelector('#glow'),me=w.querySelector('.me'),L=lit.getTotalLength(),goal=ME<8?at(ME,D.t):P[8];
+ let a=0,b=L;for(let k=0;k<30;k++){const m=(a+b)/2;lit.getPointAtLength(m).y>goal[1]?a=m:b=m}
+ me.firstElementChild.style.cssText=goal[0]>W/2?'right:30px':'left:30px';
+ const set=(len,follow)=>{for(const e of[lit,glow])e.style.strokeDasharray=len+' '+L;const q=lit.getPointAtLength(len);me.style.left=q.x+'px';me.style.top=q.y+'px';if(follow)R.scrollTop=q.y-R.clientHeight*.55};
+ set(a,true);dock();
+ w.querySelector('.flux').setAttribute('d','M'+Array.from({length:81},(_,k)=>{const q=lit.getPointAtLength(a*k/80);return q.x+' '+q.y}).join('L'));
+ w.querySelector('.dot:not(.on)')&&[...w.querySelectorAll('.dot:not(.on)')][0].classList.add('next');
+ c.insertAdjacentHTML('beforeend',[12,27,44,63,78,90].map((x,k)=>`<i class="ember" style="left:${x}%;animation-delay:${k*1.15}s"></i>`).join(''));
+ if(!calm){const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);e.target.animate([{scale:.55,opacity:0},{scale:1,opacity:1}],{duration:420,easing:'cubic-bezier(.2,.9,.3,1.5)'})}),{root:R,threshold:.3});w.querySelectorAll('.node .b').forEach(x=>io.observe(x))}
+ w.onclick=e=>{const n=e.target.closest('.node');if(!n)return;close();c.querySelectorAll('.dock .on').forEach(x=>x.classList.remove('on'));const i=+n.dataset.r;
+  calm||n.firstElementChild.animate([{scale:1},{scale:1.22},{scale:.94},{scale:1}],{duration:420,easing:'ease-out',composite:'add'});
+  const s=document.createElement('div');s.className='sheet';s.style.cssText=vars(i);
+  s.innerHTML=i>ME?`<div style="filter:brightness(.3) saturate(0)">${badge(i)}</div><div><b>???</b><p>Le sommet. Encore ${fmt(S[i]-XP)} XP pour le découvrir.</p></div>`:`${badge(i)}<div><b>${N[i]}</b><p>${i==ME?'Tu es ici':'Déjà franchi'} · dès ${fmt(S[i])} XP</p></div>`;
+  c.append(s)}}
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function close(){c.querySelectorAll('.info:not(.out),.sheet:not(.out)').forEach(x=>{x.classList.add('out');x.style.pointerEvents='none';x.animate([{translate:'0 0',opacity:1},{translate:'0 40px',opacity:0}],{duration:calm?1:170,easing:'ease-in',fill:'forwards'}).onfinish=()=>x.remove()})}
+let busy=false;
+function face(rect,cls){const f=c.cloneNode(true),n=document.createElement('div');f.removeAttribute('id');f.classList.add('face');cls&&f.classList.add(cls);
+ n.className='in';n.style.cssText=`width:${rect.width-6}px;height:${rect.height-6}px`;while(f.firstChild)n.append(f.firstChild);f.append(n);return f}
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function turn(next,done){if(busy)return;if(calm){next();done&&done();return}busy=true;
+ c.style.transition='none';c.style.transform='';c.style.scale='none';
+ const A=c.getBoundingClientRect(),h=c.offsetHeight,y1=c.querySelector('.road')?.scrollTop,f1=face(A);
+ next();c.classList.add('noent');const full=c.classList.contains('full');if(full)sp.style.height=h+'px';
+ const B=c.getBoundingClientRect(),y2=c.querySelector('.road')?.scrollTop,f2=face(B,'b'),fly=document.createElement('div'),dir=full?1:-1;
+ fly.className='fly';fly.append(f1,f2);
+ const draw=p=>{const m=k=>A[k]+(B[k]-A[k])*p;fly.style.cssText=`left:${m('left')}px;top:${m('top')}px;width:${m('width')}px;height:${m('height')}px;transform:perspective(1400px) rotateY(${180*p*dir}deg) scale(${1-.07*Math.sin(Math.PI*p)})`};
+ draw(0);root.append(fly);c.style.visibility='hidden';
+ if(y1!=null)f1.querySelector('.road').scrollTop=y1;if(y2!=null)f2.querySelector('.road').scrollTop=y2;
+ let t0;const step=t=>{t0??=t;const k=Math.min(1,(t-t0)/640);draw(ease(k));if(k<1)requestAnimationFrame(step);else{c.style.visibility='';c.style.transition='';c.style.scale='';fly.remove();busy=false;done&&done()}};requestAnimationFrame(step)}
+// glisser pour naviguer ferme ce qui est ouvert
+function shut(){if(!c.classList.contains('full')||!c.querySelector('.info:not(.out),.sheet:not(.out)'))return;close();c.querySelectorAll('.dock .on').forEach(x=>x.classList.remove('on'))}
+let sx=0,sy=0;
+c.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+c.addEventListener('touchmove',e=>{if(Math.hypot(e.touches[0].clientX-sx,e.touches[0].clientY-sy)>10)shut()},{passive:true});
+c.addEventListener('wheel',shut,{passive:true});
+c.addEventListener('scroll',shut,{passive:true,capture:true});
+// toucher le dos retourne la carte
+c.addEventListener('click',e=>{if(!c.classList.contains('full')||!e.target.isConnected||e.target.closest('button,.dock,.node,.sheet,.info'))return;
+ if(c.querySelector('.info:not(.out),.sheet:not(.out)')){close();c.querySelectorAll('.dock .on').forEach(x=>x.classList.remove('on'));return}
+ retour()});
+// la carte suit le doigt
+c.addEventListener('pointermove',e=>{if(calm||busy||c.classList.contains('full'))return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform=`perspective(900px) rotateX(${-y*9}deg) rotateY(${x*9}deg)`});
+['pointerleave','pointerup','pointercancel'].forEach(t=>c.addEventListener(t,()=>c.style.transform=''));
+
+  return { c, front, ouvrir(el){
+    const r = el.getBoundingClientRect(), poser = () => { front(); Object.assign(c.style, { position:'fixed', left:r.left + 'px', top:r.top + 'px', width:r.width + 'px', height:r.height + 'px' }); };
+    const fermer = () => { root.host.remove(); el.style.visibility = ''; ppAscOv = null; removeEventListener('keydown', esc); removeEventListener('resize', fermer); };
+    const esc = ev => { if(ev.key === 'Escape') retour(); };
+    retour = () => turn(poser, fermer);
+    addEventListener('keydown', esc); addEventListener('resize', fermer);
+    poser(); el.style.visibility = 'hidden'; turn(road);
+  } };
+}
+function ppAscOuvrir(el){
+  if(ppAscOv) return;
+  const h = ppAscOv = document.createElement('div'); h.style.cssText = 'position:fixed;inset:0;z-index:9000;font-family:' + getComputedStyle(document.body).fontFamily;
+  document.body.appendChild(h); ppAscCree(h.attachShadow({ mode:'open' })).ouvrir(el);
+}
+if(window.customElements) customElements.define('pp-ascension', class extends HTMLElement{
+  connectedCallback(){
+    const a = ppAscCree(this.shadowRoot || this.attachShadow({ mode:'open' })); a.front(); a.c.classList.add('noent');
+    a.c.onclick = () => ppAscOuvrir(this);
+  }
+});
+if(RECOMPENSE_ACTIF && XP_ACTIF && window.customElements){
+  const ancienne = ppRangCarte;
+  ppRangCarte = function(o){ ppAscO = o; return o.nouveau ? ancienne.apply(this, arguments) : '<div class="pp-sgM"><pp-ascension style="padding:0 8px 9px 0"></pp-ascension></div>'; };
+  ppRangFlip = function(el){ if(el && !el.classList.contains('pp-ranim')) ppAscOuvrir(el); };
+}
+</script>
+<style id="voix-css">
+.pp-card .pp-foot{position:relative}
+.pp-card.a-voix .pp-body{padding-bottom:56px}
+.pp-voix{position:absolute;right:12px;bottom:calc(100% + 9px);z-index:4;display:flex;height:38px}
+.pp-card>.pp-voix{bottom:12px}
+.pp-voix button{display:grid;place-items:center;height:38px;padding:0;background:var(--panel);color:var(--muted);border:1.5px solid var(--line);box-shadow:0 3px 0 var(--c-edge);cursor:pointer;transition:transform .25s var(--pps),box-shadow .2s,background .2s,color .2s}
+.pp-voix button:active{transform:translateY(3px);box-shadow:0 0 0 var(--c-edge)}
+.pp-voix .hp{width:44px;border-radius:13px 0 0 13px}
+.pp-voix .fl{width:28px;border-radius:0 13px 13px 0;border-left:0}
+.pp-voix .fl svg{transition:transform .4s var(--pps)}
+.pp-voix.ouvert .fl{color:var(--yellow-t)}
+.pp-voix.ouvert .fl svg{transform:rotate(180deg)}
+.pp-voix .hp.parle{background:var(--orange);border-color:var(--orange);color:#1a0d08;box-shadow:0 3px 0 var(--orange-d)}
+.hp.parle .o1{animation:vxOnde .9s ease-in-out infinite}
+.hp.parle .o2{animation:vxOnde .9s .25s ease-in-out infinite}
+.pp-lgm{position:fixed;z-index:9000;width:214px;box-sizing:border-box;padding:8px;display:flex;flex-direction:column;gap:5px;border-radius:18px;background:var(--panel);color:var(--cream);border:1.5px solid var(--line);box-shadow:0 5px 0 var(--c-edge),0 14px 34px rgba(0,0,0,.4);font-family:var(--font-sans);transform-origin:bottom right;animation:vxOuvre .38s var(--pps) both}
+.pp-lgm.ferme{animation:vxFerme .18s ease-in both;pointer-events:none}
+.pp-lgm button{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;height:40px;padding:0 12px;border:0;border-radius:12px;background:var(--c-s1);color:var(--cream);font:800 14px var(--font-sans);cursor:pointer;animation:vxLigne .34s var(--pps) both;animation-delay:calc(var(--i,0)*40ms);transition:transform .2s var(--pps),background .2s}
+.pp-lgm button:active{transform:scale(.95)}
+.pp-lgm button.on{background:var(--yellow);color:#1a1405;box-shadow:0 3px 0 var(--yellow-d)}
+.pp-lgm button small{font-size:11px;opacity:.6}
+.pp-lgm .loupe{justify-content:center;background:transparent;border:1.5px dashed var(--line);color:var(--muted)}
+.pp-lgm.cherche{left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);bottom:auto;right:auto;width:min(340px,calc(100vw - 24px));margin-left:calc(min(340px,100vw - 24px) / -2);transform-origin:top center}
+.pp-lgm input{flex:none;width:100%;box-sizing:border-box;height:44px;margin:0;padding:0 14px;border-radius:13px;background:var(--c-ta,var(--bg));color:var(--cream);border:1.5px solid var(--yellow-b);font:700 16px var(--font-sans);outline:none}
+.pp-lgm .liste{display:flex;flex-direction:column;gap:5px;max-height:36vh;overflow:auto}
+@keyframes vxOuvre{from{opacity:0;transform:translateY(12px) scale(.6)}}
+@keyframes vxFerme{to{opacity:0;transform:translateY(10px) scale(.75)}}
+@keyframes vxLigne{from{opacity:0;transform:translateY(8px)}}
+@keyframes vxOnde{50%{opacity:.15}}
+@media (prefers-reduced-motion:reduce){.pp-lgm,.pp-lgm button,.hp.parle path{animation:none!important}}
+</style>
+<script id="voix-js">
+/* Lecture à voix haute : voix intégrées de l'appareil (speechSynthesis), sans IA ni serveur ajouté.
+   La langue est choisie à la main, retenue séparément pour la face « Question » et la face « Réponse », jusqu'au prochain changement. */
+(function(){
+if(!('speechSynthesis' in window) || typeof ppSesDraw !== 'function') return;
+const synth = window.speechSynthesis, CLE = 'pp-voix-lg';
+const PREF = { fr:'fr-FR', en:'en-GB', nl:'nl-BE', es:'es-ES', de:'de-DE', it:'it-IT', pt:'pt-PT', zh:'zh-CN' };
+const BASE = 'fr en nl es de it pt pl tr ru uk ar he el zh ja ko sv da nb fi cs ro hu'.split(' ');
+const appli = () => (typeof ppLangueEn === 'function' && ppLangueEn()) ? 'en' : 'fr';
+const lire = () => { let s = {}; try{ s = JSON.parse(localStorage.getItem(CLE) || '{}') || {}; }catch(e){} if(!Array.isArray(s.rec)) s.rec = ['fr','nl','en']; return s; };
+const code = v => v.lang.replace('_','-').split('-')[0].toLowerCase();
+const nettoyer = t => String(t || '').replace(/<[^>]*>/g, ' ').replace(/->|→/g, ', ').replace(/[$#*_`~]/g, ' ').replace(/\s+/g, ' ').trim();
+const nom = (c, dans) => { try{ const n = new Intl.DisplayNames([dans || appli()], { type:'language' }).of(c); return n.charAt(0).toUpperCase() + n.slice(1); }catch(e){ return c.toUpperCase(); } };
+const simple = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+let actif = null, jeton = 0, menu = null, zoneOuverte = null;
+function stop(){ jeton++; synth.cancel(); if(actif) actif.classList.remove('parle'); actif = null; }
+function parler(texte, lg, btn){
+  const meme = actif === btn; stop(); if(meme) return;   // 2e toucher = stop
+  const j = jeton, lang = PREF[lg] || lg, norm = v => v.lang.replace('_','-').toLowerCase();
+  const voix = synth.getVoices().filter(v => code(v) === lg);
+  const v = voix.find(x => norm(x) === lang.toLowerCase() && x.localService) || voix.find(x => x.localService) || voix[0];
+  const phrases = texte.match(/[^.!?;]+[.!?;]*/g) || [texte];   // phrase par phrase : Chrome coupe les longues lectures
+  actif = btn; btn.classList.add('parle');
+  phrases.forEach((p, k) => {
+    const u = new SpeechSynthesisUtterance(p); u.lang = v ? v.lang : lang; if(v) u.voice = v; u.rate = .95;
+    if(k === phrases.length - 1) u.onend = u.onerror = () => { if(j === jeton){ btn.classList.remove('parle'); actif = null; } };
+    synth.speak(u);
+  });
+}
+function fermer(vite){
+  const m = menu; if(!m) return; menu = null;
+  if(zoneOuverte) zoneOuverte.classList.remove('ouvert');
+  if(vite) m.remove(); else { m.classList.add('ferme'); setTimeout(() => m.remove(), 180); }
+}
+const muet = el => ['pointerdown','pointerup','mousedown','touchstart','touchend','click','keydown','keyup'].forEach(n => el.addEventListener(n, e => e.stopPropagation()));   // ne pas retourner la carte ni déclencher les raccourcis
+function bouton(classe, html, label, action){
+  const b = document.createElement('button'); b.type = 'button'; b.className = classe; b.innerHTML = html; b.setAttribute('aria-label', label);
+  b.addEventListener('click', e => { e.preventDefault(); action(b); b.blur(); });
+  return b;
+}
+const svg = (d, t, w) => `<svg width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w || 2.3}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const HP = svg('<path d="M4 9v6h4l5 4V5L8 9z"/><path class="o1" d="M16.5 8.5a5 5 0 0 1 0 7"/><path class="o2" d="M19 6a9 9 0 0 1 0 12"/>', 19);
+const FL = svg('<path d="M6 15l6-6 6 6"/>', 15, 3);
+const LOUPE = svg('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/>', 19, 2.6);
+function ouvrir(zone, face, hp, texte){
+  stop(); zoneOuverte = zone; zone.classList.add('ouvert');
+  const m = menu = document.createElement('div'); m.className = 'pp-lgm'; m.setAttribute('data-notr', ''); muet(m);
+  const r = zone.getBoundingClientRect(); m.style.right = Math.max(8, innerWidth - r.right) + 'px'; m.style.bottom = (innerHeight - r.top + 10) + 'px';
+  const choisie = () => lire()[face] || appli();
+  const choisir = c => {
+    const s = lire(); s[face] = c; s.rec = [c].concat(s.rec.filter(x => x !== c)).slice(0, 3);
+    try{ localStorage.setItem(CLE, JSON.stringify(s)); }catch(e){}
+    fermer(); parler(texte, c, hp);   // on entend tout de suite le résultat
+  };
+  const ligne = (c, i, sansVoix) => {
+    const b = bouton(c === choisie() ? 'on' : '', `<span>${nom(c)}</span><small>${sansVoix ? '∅' : c.toUpperCase()}</small>`, nom(c), () => choisir(c));
+    b.style.setProperty('--i', i); return b;
+  };
+  lire().rec.forEach((c, i) => m.appendChild(ligne(c, i)));
+  const loupe = bouton('loupe', LOUPE, appli() === 'en' ? 'Search a language' : 'Chercher une langue', () => {
+    m.textContent = ''; m.classList.add('cherche'); m.style.right = m.style.bottom = '';
+    const champ = document.createElement('input'), liste = document.createElement('div'); champ.type = 'search'; champ.setAttribute('aria-label', 'Langue'); liste.className = 'liste';
+    const avecVoix = synth.getVoices().map(code), toutes = [...new Set(BASE.concat(avecVoix))];
+    const filtrer = () => {
+      const q = simple(champ.value.trim()); liste.textContent = '';
+      toutes.filter(c => !q || simple(nom(c) + ' ' + nom(c, c) + ' ' + c).includes(q)).forEach((c, i) => liste.appendChild(ligne(c, Math.min(i, 6), avecVoix.length > 0 && !avecVoix.includes(c))));
+    };
+    champ.addEventListener('input', filtrer); m.append(champ, liste); filtrer(); champ.focus();
+  });
+  loupe.style.setProperty('--i', 3); m.appendChild(loupe);
+  document.body.appendChild(m);
+}
+/* Toucher ailleurs ferme le menu (sans retourner la carte par accident). */
+document.addEventListener('click', e => { if(menu && !menu.contains(e.target) && !(zoneOuverte && zoneOuverte.contains(e.target))){ e.stopPropagation(); e.preventDefault(); fermer(); } }, true);
+document.addEventListener('keydown', e => { if(menu && e.key === 'Escape'){ e.stopPropagation(); fermer(); } }, true);
+function installer(o){
+  const carte = document.querySelector('#pp-ses .pp-card'), pied = carte && carte.querySelector('.pp-foot'); if(!pied) return;
+  const f = o.faces, face = o.flipped ? f.libArriere : f.libAvant, texte = nettoyer(o.flipped ? f.arriere : f.avant);   // on lit la face qui vient d'apparaître
+  if(!texte) return;
+  const hote = getComputedStyle(pied).display === 'none' ? carte : pied;   // grand écran : le pied de carte est caché
+  const zone = document.createElement('div'); zone.className = 'pp-voix'; zone.setAttribute('data-notr', ''); muet(zone);
+  const hp = bouton('hp', HP, 'Lire à voix haute', b => { fermer(); parler(texte, lire()[face] || appli(), b); });
+  const fl = bouton('fl', FL, 'Choisir la langue', () => menu ? fermer() : ouvrir(zone, face, hp, texte));
+  zone.append(hp, fl); hote.appendChild(zone); carte.classList.add('a-voix');
+}
+const dessiner = ppSesDraw;
+ppSesDraw = function(o){ fermer(true); stop(); const r = dessiner.apply(this, arguments); if(o && o.faces) installer(o); return r; };
+if(typeof ppSesHide === 'function'){ const cacher = ppSesHide; ppSesHide = function(){ fermer(true); stop(); return cacher.apply(this, arguments); }; }
+document.addEventListener('visibilitychange', () => { if(document.hidden){ fermer(true); stop(); } });
+})();
+</script>
+<style id="col-css">
+.pp-done .pp-rec.col,.pp-sobre .pp-done .pp-rec.col{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;max-width:360px;margin:0 auto 18px;text-align:center}
+.col-tete{display:flex;align-items:center;justify-content:center;gap:14px}.col-haut .fx-bar{width:100%}
+.col-badge{width:84px;height:76px}.col-badge svg{width:100%;height:100%;overflow:visible}
+.col-tete b{display:block;font-size:22px;line-height:1.1;text-align:left}
+.col-xp{font-size:32px!important;color:var(--yellow-t)}
+.col .fx-bar span{height:18px;border-width:2px}
+.col-haut{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:18px;background:var(--panel);border:1.5px solid var(--line);box-shadow:0 4px 0 var(--c-edge);display:flex;flex-direction:column;gap:11px}
+.col-stats{display:flex;justify-content:space-around;padding-top:9px;border-top:1.5px solid var(--line);color:var(--muted)}
+.col-stats>span{display:flex;align-items:center;gap:6px}.col-stats b{font-size:16px;color:var(--cream)}
+.col-stats em{font-style:normal;font-size:12px;font-weight:800;color:var(--green);margin-left:5px}.col-stats em.dn{color:var(--muted)}
+.col-mat{width:100%;box-sizing:border-box;padding:11px 12px 15px;border-radius:18px;background:var(--panel);border:1.5px solid var(--line);box-shadow:0 4px 0 var(--c-edge);text-align:left}
+.col-mat header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:11px;font-weight:800;font-size:15px}
+.col-mat header i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:7px}
+.col-mat header b{color:var(--yellow-t)}
+.col-grille{display:grid;grid-template-columns:repeat(6,1fr);gap:9px 8px}
+.col-c{position:relative;display:flex;flex-direction:column;justify-content:space-between;height:58px;padding:8px 5px 6px;border-radius:9px;border:2px solid var(--cream);background:var(--bg);box-shadow:3px 3px 0 var(--m);cursor:pointer}
+.col-c s{display:block;height:3px;border-radius:3px;background:var(--muted);opacity:.55;text-decoration:none}.col-c s+s{width:65%;margin-top:4px}
+.col-p{display:flex;justify-content:center;gap:2px}.col-p i{width:5px;height:5px;border-radius:50%;background:rgba(128,128,128,.45)}.col-p i.on{background:var(--green)}
+.col-c.or{background:linear-gradient(135deg,#fff0a8,#ffb319);border-color:#fff3bd}.col-c.or s{background:#6b4a00}.col-c.or .col-p i{background:#1b1b24}
+.col-c.neuf{outline:3px solid var(--green);outline-offset:2px;box-shadow:3px 3px 0 var(--m),0 0 16px var(--green)}
+.col-zoom{position:fixed;z-index:9500;left:50%;top:42%;width:230px;min-height:150px;margin:-75px 0 0 -115px;box-sizing:border-box;padding:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;text-align:center;border-radius:20px;border:2.5px solid var(--cream);background:var(--panel);color:var(--cream);box-shadow:8px 8px 0 var(--m);font:800 18px var(--font-sans);overflow-wrap:anywhere}
+.col-zoom .col-p{gap:8px}.col-zoom .col-p i{width:13px;height:13px}
+</style>
+<script id="col-js">
+/* Écran de fin : « Ma collection ». Les cartes de la séance apparaissent avec leur vraie question puis se rangent : on comprend sans texte que ce sont les siennes. */
+(function(){
+if(typeof RECOMPENSE_ACTIF === 'undefined' || !RECOMPENSE_ACTIF) return;
+const calme = () => document.body.classList.contains('sans-vie') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ic = d => `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const HORLOGE = ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'), CIBLE = ic('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>');
+const points = c => { const p = Math.min(MASTERED_PALIER, Math.max(0, Math.floor(+c.palier || 0))); return `<span class="col-p">${Array.from({ length:MASTERED_PALIER }, (_, k) => `<i class="${k < p ? 'on' : ''}"></i>`).join('')}</span>`; };
+const gagne = c => ppRecAvant.has(c.id) && PP_REC_N[ppRecompenseCarteEtat(c)] > PP_REC_N[ppRecAvant.get(c.id)];
+let dernier = null, minuteurs = [];
+function matieres(){
+  const noms = [...new Set(CARDS.filter(c => ppRecAvant.has(c.id)).map(c => c.matiere || ''))];
+  const poids = m => CARDS.filter(c => (c.matiere || '') === m && ppRecAvant.has(c.id)).length;
+  return noms.sort((a, b) => poids(b) - poids(a)).slice(0, 3).map(m => {
+    const toutes = CARDS.filter(c => (c.matiere || '') === m), rang = c => (gagne(c) ? 30 : 0) + (ppRecAvant.has(c.id) ? 20 : 0) + (+c.palier || 0);
+    const vues = toutes.slice().sort((a, b) => rang(b) - rang(a)).slice(0, noms.length > 1 ? 12 : 18);
+    const or = toutes.filter(c => ppRecompenseCarteEtat(c) === 'doree').length, col = couleurMatiere(m);
+    return `<section class="col-mat" style="--m:${col}"><header><span><i style="background:${col}"></i>${escapeHtml(m || '—')}</span><b>${or}/${toutes.length} ★</b></header><div class="col-grille">`
+      + vues.map(c => `<button type="button" class="col-c${ppRecompenseCarteEtat(c) === 'doree' ? ' or' : ''}${gagne(c) ? ' neuf' : ''}" data-id="${escapeHtml(String(c.id))}" aria-label="${escapeHtml(String(c.question || '').slice(0, 60))}"><span><s></s><s></s></span>${points(c)}</button>`).join('') + `</div></section>`;
+  }).join('');
+}
+ppRecHtml = function(b){
+  if(!b || !b.e) return '';
+  const e = b.e, x = Math.round((b.xp && b.xp.x) || 0), fin = xpSaisonTotal(), a = ppRecompenseEchelon(Math.max(0, fin - x)), z = ppRecompenseEchelon(fin);
+  dernier = { x, monte:a.i !== z.i || a.echelon !== z.echelon };
+  const taux = Math.round(100 * e.v / Math.max(1, e.n)); let evo = '';
+  if(b.prev && e.n >= 5){ const d = taux - Math.round(100 * b.prev.v / b.prev.n); if(d) evo = `<em class="${d < 0 ? 'dn' : ''}">${d > 0 ? '+' : '−'}${Math.abs(d)} %</em>`; }
+  const barre = PP_RECOMPENSE_SEUILS[z.i].map((s, k) => `<span><u style="transform:scaleX(${!z.echelon || k < z.echelon - 1 ? 1 : (k === z.echelon - 1 ? Math.max(.06, z.pct / 100) : 0)})"></u></span>`).join('');
+  return `<div class="pp-rec col" style="${ppRangVars(z.i)}"><div class="col-haut"><div class="col-tete"><span class="col-badge">${ppBadgeRang(z.i)}</span><div><b>${ppRecNom(z)}</b>${x ? `<b class="col-xp">+<span>${xpFmt(x)}</span> XP</b>` : ''}</div></div><div class="fx-bar">${barre}</div>`
+    + `<div class="col-stats"><span aria-label="Temps">${HORLOGE}<b>${ppDuree(e.ms)}</b></span><span aria-label="Réussite">${CIBLE}<b>${taux} %${evo}</b></span></div></div>${matieres()}</div>`;
+};
+function nettoyer(){ minuteurs.forEach(clearTimeout); minuteurs = []; document.querySelectorAll('.col-zoom').forEach(n => n.remove()); }
+function grande(c){
+  const d = document.createElement('div'); d.className = 'col-zoom'; d.setAttribute('data-notr', ''); d.style.setProperty('--m', couleurMatiere(c.matiere));
+  d.innerHTML = `<span>${ppRichHtml(String(c.question || '').slice(0, 90))}</span>${points(c)}`; document.body.appendChild(d); return d;
+}
+const carte = id => CARDS.find(c => String(c.id) === id);
+ppRecAnime = function(){
+  const el = document.querySelector('.pp-rec.col'); if(!el || el.dataset.go) return; el.dataset.go = '1';
+  el.addEventListener('click', ev => {   // toucher une carte : on la revoit en grand
+    const t = ev.target.closest('.col-c'); if(!t) return; ev.stopPropagation(); nettoyer();
+    const c = carte(t.dataset.id); if(!c) return; const d = grande(c);
+    if(!calme()) d.animate([{ transform:'rotateY(90deg) scale(.6)' }, { transform:'none' }], { duration:320, easing:'cubic-bezier(.34,1.56,.64,1)' });
+    minuteurs.push(setTimeout(() => document.addEventListener('click', () => d.remove(), { once:true, capture:true }), 0));
+  });
+  if(calme() || !el.animate) return;
+  const R = 'cubic-bezier(.34,1.56,.64,1)';
+  el.querySelectorAll('.col-c').forEach((c, k) => c.animate([{ transform:'scale(0)' }, { transform:'none' }], { duration:380, delay:150 + k * 25, easing:R, fill:'backwards' }));
+  if(dernier && dernier.monte) el.querySelector('.col-badge').animate([{ transform:'rotateY(0)' }, { transform:'rotateY(720deg) scale(1.3)' }, { transform:'none' }], { duration:1100, delay:300 });
+  [...el.querySelectorAll('.col-c.neuf')].slice(0, 3).forEach((slot, k) => {
+    const attente = 800 + k * 1150;
+    slot.animate([{ opacity:0 }, { opacity:0 }], { duration:attente + 1100, fill:'backwards' });
+    minuteurs.push(setTimeout(() => {
+      const c = carte(slot.dataset.id); if(!c || !slot.isConnected) return;
+      const d = grande(c); d.style.pointerEvents = 'none'; const s = slot.getBoundingClientRect(), r = d.getBoundingClientRect();
+      const dx = s.left + s.width / 2 - (r.left + r.width / 2), dy = s.top + s.height / 2 - (r.top + r.height / 2);
+      d.animate([{ transform:'scale(.3)', opacity:0 }, { transform:'none', opacity:1, offset:.25 }, { transform:'none', opacity:1, offset:.65 }, { transform:`translate(${dx}px,${dy}px) scale(${s.width / r.width},${s.height / r.height})`, opacity:.9 }], { duration:1100, easing:'ease-in-out' }).onfinish = () => { d.remove(); try{ navigator.vibrate && navigator.vibrate(15); }catch(e){} };
+    }, attente));
+  });
+};
+if(typeof ppSesHide === 'function'){ const h = ppSesHide; ppSesHide = function(){ nettoyer(); return h.apply(this, arguments); }; }
 })();
 </script>
 </body>
