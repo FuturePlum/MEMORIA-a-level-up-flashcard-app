@@ -3591,6 +3591,29 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible,textarea:focus
 @media (min-width:700px) and (max-width:899px){.pp-setcols{grid-template-columns:1fr 1fr}.pp-sheet{max-width:min(760px,94vw);margin-inline:auto}}
 @media (max-width:420px){.pp-pills{gap:6px}.pp-pill{padding-inline:10px}}
 @media (prefers-contrast:more){:root{--muted:#d8d8e6}.pp-hint,.pp-sub{opacity:1}}
+.pp-eclat{position:fixed;left:50%;top:42%;width:120px;height:120px;margin:-60px;border-radius:50%;border:4px solid #c5d2e0;box-shadow:0 0 40px currentColor;color:#c5d2e0;pointer-events:none;z-index:9999;animation:ppEclat .75s ease-out forwards}
+.pp-eclat.doree{color:#ffc93c;border-color:#ffc93c}.pp-eclat.doux{width:70px;height:70px;margin:-35px;opacity:.5}
+@keyframes ppEclat{from{transform:scale(.3);opacity:1}to{transform:scale(2.6);opacity:0}}
+.pp-gains{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:8px 0}
+.pp-gain{width:96px;min-height:72px;padding:8px;box-sizing:border-box;border-radius:12px;border:2px solid #9fb2c8;display:flex;flex-direction:column;justify-content:space-between;font-size:11px;overflow-wrap:anywhere}
+.pp-gain.doree{border-color:#e6a700;box-shadow:0 0 12px rgba(255,201,60,.45)}.pp-gain.plus{align-items:center;justify-content:center;font-size:18px}
+
+.pp-recmat{display:grid;grid-template-columns:1fr auto;width:100%;max-width:360px;margin:6px auto;text-align:left;font-size:13px}.pp-recmat .pp-rect{grid-column:1/-1;position:relative}
+.pp-recmat u{position:absolute;inset:0}.pp-recmat u.pret{background:#9fb2c8}.pp-recmat u.or{background:#e6a700}
+.pp-coupe{width:16px;height:16px;vertical-align:-3px;fill:#9fb2c8}.pp-coupe.or{fill:#e6a700}
+.pp-recstats{margin:12px 0}.pp-recstats h4{margin:14px 0 4px}.pp-vieux{display:inline-block;margin:4px 10px 0 0}
+.pp-it.pp-c-argentee{box-shadow:inset 4px 0 0 #9fb2c8}.pp-it.pp-c-doree{box-shadow:inset 4px 0 0 #e6a700}.pp-it.pp-c-ternie{box-shadow:inset 4px 0 0 #8a7a55}
+.pp-recstats.neuf>.pp-rect{animation:ppNeufO 1.6s ease-out}.pp-recstats.neuf>.pp-rect u{animation:ppNeufB 1.1s cubic-bezier(.22,1,.36,1)}.pp-recstats.neuf>b{display:inline-block;animation:ppNeufN .7s ease .8s}
+@keyframes ppNeufO{60%{box-shadow:0 0 16px var(--c)}}@keyframes ppNeufB{from{transform:scaleX(0)}}@keyframes ppNeufN{40%{transform:scale(1.3);color:var(--c)}}
+body.sans-vie .pp-recstats *{animation:none!important}
+@media (prefers-reduced-motion:reduce){.pp-recstats *{animation:none!important}}
+.pp-recfx{position:absolute;left:-20px;top:-80px;pointer-events:none}
+.pp-recc b{transform-origin:left}
+.pp-rec{position:relative;display:flex;align-items:center;gap:12px;width:100%;max-width:360px;margin:8px auto;text-align:left}
+.pp-recb{width:48px;height:48px;flex:none}.pp-recb svg{width:100%;height:100%}
+.pp-recc{flex:1;min-width:0}.pp-recc b{display:block}.pp-recc small{opacity:.75}
+.pp-rect{height:10px;margin:6px 0 4px;border-radius:9px;overflow:hidden;background:rgba(128,128,128,.25)}
+.pp-rect u{display:block;height:100%;background:linear-gradient(90deg,var(--c2),var(--c));transform-origin:left}
 </style>
 <style id="fci-css">
 /* v141 : Introduction — tout est sous #fci et préfixé fi- (aucune collision avec le reste de l'app) */
@@ -4325,13 +4348,14 @@ button:focus-visible,[tabindex]:focus-visible,input:focus-visible,textarea:focus
 @media (prefers-reduced-motion:reduce){.pp-xprays,.pp-xpb.rest .pp-xpg{animation:none}.pp-halo{display:none}}
 .pp-card::before,.pp-card::after{content:"";position:absolute;pointer-events:none;opacity:0}
 .pp-card::after{inset:0;z-index:6;border-radius:inherit;background:linear-gradient(115deg,transparent 36%,rgba(255,217,61,.3) 50%,transparent 64%);background-size:260% 100%;background-position:130% 0}
-.pp-card.pp-cue::after{animation:ppcueShine .72s ease-in-out both;background-image:linear-gradient(105deg,transparent 36%,rgba(255,232,140,.85) 50%,transparent 64%)}
-@keyframes ppcueShine{0%{opacity:0;background-position:130% 0}12%{opacity:1}80%{opacity:1}100%{opacity:0;background-position:-30% 0}}
-/* v471 : le reflet est sur la carte (il la suit quand elle part) ; la carte attend ~0,5 s sur place pour qu'on le voie, puis part */
-.pp-card.pp-cue-sh{box-shadow:9px 9px 0 var(--yellow),0 0 34px rgba(255,190,60,.7)!important}
-.pp-card.pp-cue-c.pp-cue-sh{box-shadow:9px 9px 0 var(--yellow),0 0 44px rgba(255,190,60,.85)!important}
+/* v490 : moment fort = halo doré sur le FOND de l'écran de séance (derrière la carte). La carte part tout de suite, sans attendre. */
+#pp-ses::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 42%,rgba(255,208,70,.62),rgba(255,176,32,.34) 52%,rgba(255,160,20,0) 88%)}
+#pp-ses.pp-halo-or::before{animation:ppHaloFond 1.1s ease-out both}
+#pp-ses.pp-halo-or.pp-halo-fort::before{animation-duration:1.4s;background:radial-gradient(ellipse at 50% 42%,rgba(255,220,100,.85),rgba(255,170,20,.5) 55%,rgba(255,150,0,0) 92%)}
+@media (min-width:900px){#pp-ses::before,#pp-ses.pp-halo-or.pp-halo-fort::before{background:radial-gradient(closest-side,rgba(255,208,70,.55),rgba(255,176,32,.26) 60%,rgba(255,176,32,0))}}
+@keyframes ppHaloFond{0%{opacity:0}18%{opacity:1}55%{opacity:.85}100%{opacity:0}}
 @supports (color:color-mix(in srgb,red,blue)){.pp-card{box-shadow:9px 9px 0 color-mix(in srgb,var(--orange),var(--amber) calc(var(--pp-ch,0)*1%))}}
-@media (prefers-reduced-motion:reduce){.pp-card::before,.pp-card::after{display:none}.pp-card.pp-cue-sh,.pp-card.pp-cue-c.pp-cue-sh{box-shadow:9px 9px 0 var(--orange)!important}}
+@media (prefers-reduced-motion:reduce){.pp-card::before,.pp-card::after{display:none}#pp-ses::before{display:none}}
 .pp-mgoal b{font-weight:800}
 .pp-mpips{display:flex;gap:5px;margin:12px 0 8px}
 .pp-mpips i{flex:1;height:6px;border-radius:4px;background:var(--c-s1)}
@@ -7167,7 +7191,7 @@ function ppStatsFusionnerDepuisSync(data){
     let change = false;
     if(Array.isArray(data.statsPassees)){
       const o = ppStatExtra(), par = new Map(o.passees.map(x => [x.m, x]));
-      ppStatPasseesNettoyer(data.statsPassees).forEach(x => { const l = par.get(x.m); if(!l || x.d > l.d) par.set(x.m, x); });
+      ppStatPasseesNettoyer(data.statsPassees).forEach(x => { const l = par.get(x.m); const n = !l || x.d > l.d ? x : l, tr = n.tr || x.tr || (l && l.tr); par.set(x.m, tr ? { ...n, tr } : n); });
       const fin = [...par.values()].sort((a, b) => a.m < b.m ? -1 : a.m > b.m ? 1 : 0).slice(-60);
       if(JSON.stringify(fin) !== JSON.stringify(o.passees.slice().sort((a, b) => a.m < b.m ? -1 : a.m > b.m ? 1 : 0))){ o.passees = fin; ppStatSave(o); change = true; }
     }
@@ -11274,7 +11298,7 @@ function ppSesHide(){
   document.body.classList.remove('pp-ses-on');
   const r = document.getElementById('pp-ses');
   document.body.classList.remove('kb', 'kb-xs');
-  if(r){ r.classList.remove('ecr', 'ecr-fl'); r.style.removeProperty('--kbh'); r.innerHTML = ''; }
+  if(r){ r.classList.remove('ecr', 'ecr-fl', 'pp-halo-or', 'pp-halo-fort'); r.style.removeProperty('--kbh'); r.innerHTML = ''; }
   ecrReset();
 }
 function ppConfetti(){
@@ -11584,6 +11608,7 @@ function renderStudyInner(){
     ppSesShow(`<div class="pp-done">${ppConfetti()}<div class="pp-okm">${PP_IC.ok}</div><h2>Terminé pour aujourd'hui</h2><p>${sessionReviewed} carte${sessionReviewed>1?'s':''} révisée${sessionReviewed>1?'s':''}${sessionMastered ? ` · ${sessionMastered} nouvelle${sessionMastered>1?'s':''} maîtrisée${sessionMastered>1?'s':''}` : ''}.</p>
  ${ppBilanHtml()}<div class="pp-btns">${btnBudget}${btnSuite}${btnErreurs}${btnRetour}</div></div>`);
     ppXpBilanAnime();   // v454 : le nombre monte, la barre se remplit
+    ppRecAnime();
     ppCueChaleurRaz();
     return;
   }
@@ -12312,7 +12337,6 @@ function computeReinsertGap(niveau, remainingAfter){
 const GESTE_SEUIL = 45;
 const GESTE_DESARME = 33;
 let carteEnSortie = false;
-const PP_CUE_ATTENTE = 480;   /* v471 : ms que la carte attend sur place pendant le reflet d'un moment fort */
 let carteEnSortieT = null;   // minuteur du filet de sécurité : un seul à la fois, annulé dès que la carte est sortie
 const PP_NV = { vert:['var(--green)','ok'], rouge:['var(--pink)','x'], orange:['var(--amber)','wave'] };
 
@@ -12325,13 +12349,11 @@ function sortirCarte(niveau, opts, apres){
   scene.style.animation = ''; scene.style.transition = '';
   const rc = document.querySelector('#pp-ses .pp-rcard');   // carte « à écrire » (téléphone) : la carte réponse sort avec la carte question
   if(rc){ rc.style.animation = ''; rc.style.transition = ''; }
-  /* v471 : sur un moment fort, le reflet se joue d'abord sur la carte (elle attend PP_CUE_ATTENTE ms), puis la carte part avec son reflet. Sinon : sortie immédiate comme avant. */
-  const attente = (XP_ACTIF && ppCue) ? PP_CUE_ATTENTE : 0;
   scene.classList.add('pp-dragging'); if(rc) rc.classList.add('pp-dragging');   /* v483 : au-dessus de tout pendant toute la sortie, bas compris */
   const part = () => { scene.classList.add(sortie); if(rc) rc.classList.add(sortie); };
-  ppCueSortie(scene, niveau);   // v456 : reflet sur la carte
-  if(attente) setTimeout(part, attente); else part();
-  setTimeout(() => { ppMood.anim = 'in'; apres(); clearTimeout(carteEnSortieT); carteEnSortie = false; }, 320 + attente);
+  ppCueSortie();   // v490 : halo doré sur le fond, sans retarder la carte
+  part();
+  setTimeout(() => { ppMood.anim = 'in'; apres(); clearTimeout(carteEnSortieT); carteEnSortie = false; }, 320);
 }
 
 (function(){
@@ -13073,7 +13095,7 @@ function xpBilanHtml(b){
   const txt = '+' + xpFmt(n), nb = String(n).length;
   const fs = Math.max(40, Math.min(70, Math.floor(250 / (nb * .62 + (nb > 3 ? .3 : 0) + .6))));
   const bad = (monte && typeof ppBadgeRang === 'function') ? `<span class="pp-xpri">${ppBadgeRang(ap.i)}</span>` : '';
-  const chip = monte ? `<div class="pp-xpr" style="${ppRangVars(ap.i)}">${bad}<span>${en ? 'New rank' : 'Nouveau rang'} \u00b7 <b>${nom(ap)}</b></span></div>` : '';
+  const chip = (monte && (typeof RECOMPENSE_ACTIF === 'undefined' || !RECOMPENSE_ACTIF)) ? `<div class="pp-xpr" style="${ppRangVars(ap.i)}">${bad}<span>${en ? 'New rank' : 'Nouveau rang'} \u00b7 <b>${nom(ap)}</b></span></div>` : '';
   return `<div class="pp-xpb t${tier}${monte ? ' monte' : ''}" role="img" aria-label="${txt} XP" style="--fs:${fs}px" data-x="${n}" data-t="${tier}" data-monte="${monte ? 1 : 0}" data-l2="${nom(ap)}"><div class="pp-xpg"></div><div class="pp-xprays"></div><canvas class="pp-xpcv"></canvas><i class="pp-xpsh"></i><p class="pp-xpl">${en ? 'XP earned' : 'XP gagnée'}</p><div class="pp-xpn"><span class="pp-xpd"><i class="gh" aria-hidden="true">${txt}</i><b class="lv">${txt}</b></span><span class="pp-xpu">XP</span></div><p class="pp-xps">${xpBilanPhrase(i)}</p>${chip}</div>`;
 }
 if(typeof module !== 'undefined') module.exports = Object.assign(module.exports || {}, { XP_CFG, xpCarte, xpNiveau, xpControleMult, xpSyncFusion, xpSyncNettoyer, xpEvenement, xpBilanPhrase, xpSaisonId, xpSaisonDebut, xpSaisonTotal, xpSyncVide });
@@ -13586,18 +13608,18 @@ function ppCueChaleur(){
     document.documentElement.style.setProperty('--pp-ch', String(Math.min(35, ev * 5 + sessionMastered * 3 + Math.floor(sessionReviewed / 8) * 2)));
   }catch(e){}
 }
-/* v456 : le reflet se joue sur la carte qu'on vient de noter, pendant qu'elle part (0,3 s) : il lui appartient, pas à la suivante. Plus de coche. */
-function ppCueSortie(sc, niveau){
+/* v490 : le halo est posé sur #pp-ses, qui reste en place quand la carte suivante est dessinée. */
+let ppHaloT = null;
+function ppCueSortie(){
   try{
-    if(!XP_ACTIF || !ppCue || !sc) return;
-    const evt = ppCue;
-    const cl = ['pp-cue'];
-    if(evt === 'coriace') cl.push('pp-cue-c');
-    cl.forEach(x => sc.classList.add(x));
-    sc.classList.add('pp-cue-sh');
-    if(evt !== 'rattrapee') haptique([10, 50, 14]);
-    /* v471 : plus de halo ni d'ondes sur une couche fixe (elle ne suivait pas la carte) : tout est sur la carte */
-    setTimeout(() => { sc.classList.remove('pp-cue-sh'); cl.forEach(x => sc.classList.remove(x)); }, PP_CUE_ATTENTE + 360);   // la carte et son reflet ont fini
+    const r = document.getElementById('pp-ses');
+    if(!XP_ACTIF || !ppCue || !r) return;
+    clearTimeout(ppHaloT);
+    r.classList.remove('pp-halo-or', 'pp-halo-fort'); void r.offsetWidth;   // relance le halo si le précédent n'est pas fini
+    r.classList.add('pp-halo-or');
+    if(ppCue === 'coriace') r.classList.add('pp-halo-fort');
+    if(ppCue !== 'rattrapee') haptique([10, 50, 14]);
+    ppHaloT = setTimeout(() => r.classList.remove('pp-halo-or', 'pp-halo-fort'), 1500);
   }catch(e){}
 }
 /* v457 : le moment fort se voit en lumière, pas en paillettes. Couche fixe (elle survit au changement de carte) :
@@ -13606,7 +13628,6 @@ function ppCueSortie(sc, niveau){
 function ppCueJoue(){
   ppCue = '';
   if(!XP_ACTIF) return;
-  try{ [].forEach.call(document.querySelectorAll('.pp-card'), sc => { ['pp-cue', 'pp-cue-out', 'pp-cue-v1', 'pp-cue-v2', 'pp-cue-v3', 'pp-cue-c', 'pp-cue-sh'].forEach(x => sc.classList.remove(x)); }); }catch(e){}
   ppCueChaleur();
 }
 /* v472 : bilan de fin de séance, version « compteur à rouleaux ».
@@ -13714,7 +13735,7 @@ function ppXpBilanAnime(){
     const frame = now => {
       if(fini || !b.isConnected){ if(!b.isConnected && fx) try{ fx.stop(); }catch(e){} return; }
       try{
-        const t = now - t0, k = Math.max(0, Math.min(1, t / dur)), e = 1 - Math.pow(1 - k, 3.2);
+        const t = (typeof ppRecPasse !== 'undefined' && ppRecPasse) ? 1e9 : now - t0, k = Math.max(0, Math.min(1, t / dur)), e = 1 - Math.pow(1 - k, 3.2);
         if(t >= 0){
           b.style.setProperty('--k', e.toFixed(3));
           od.style.opacity = (.5 + .5 * Math.min(1, e * 1.6)).toFixed(3);   // le chiffre « se charge » en lumière
@@ -14165,7 +14186,7 @@ function ppBrowseGroupsHtml(){
   const nbArch = getMatieres().filter(estArch).length;
   if(!nbArch) browseArchSeul = false;
   /* v270 : la barre de filtres (En pause / Archivées) s'affiche dès qu'il y a l'un ou l'autre */
-  const barrePause = (nbPause || nbArch) ? `<div class="pp-pausebar">${nbPause ? `<button class="pp-pill${browsePauseSeul ? ' on' : ''}" style="--c:var(--orange)" onclick="ppBrowsePauseFiltre()">En pause (${nbPause})</button>` : ''}${nbArch ? `<button class="pp-pill${browseArchSeul ? ' on' : ''}" style="--c:var(--orange)" onclick="ppBrowseArchFiltre()">Archivées (${nbArch})</button>` : ''}</div>` : '';
+  const barrePause = (nbPause || nbArch) ? `<div class="pp-pausebar">${nbPause ? `<button class="pp-pill${browsePauseSeul ? ' on' : ''}" style="--c:var(--orange)" data-f="pause" onclick="ppBrowsePauseFiltre()">En pause (${nbPause})</button>` : ''}${nbArch ? `<button class="pp-pill${browseArchSeul ? ' on' : ''}" style="--c:var(--orange)" data-f="arch" onclick="ppBrowseArchFiltre()">Archivées (${nbArch})</button>` : ''}</div>` : '';
   const parM = {};
   for(const c of filtrees){
     const m = c.matiere || 'Sans matière';
@@ -14173,38 +14194,54 @@ function ppBrowseGroupsHtml(){
   }
   /* v269 : une matière sans carte reste accessible (renommer, supprimer, date…), sauf quand on cherche ou filtre */
   if(!requete && !browsePauseSeul) for(const m of getMatieres()) if(!parM[m]) parM[m] = [];
-  /* v270 : les matières archivées sont rangées derrière le filtre « Archivées » ; pendant une recherche on les inclut quand même */
-  const listeM = Object.keys(parM).filter(m => browseArchSeul ? estArch(m) : (requete || !estArch(m))).sort();
+  /* v270 : les matières archivées sont rangées derrière le filtre « Archivées » ; pendant une recherche on les inclut quand même.
+     v489 : le filtre « En pause » les inclut aussi, sinon son compteur annonce des cartes que la liste cache. */
+  const listeM = Object.keys(parM).filter(m => browseArchSeul ? estArch(m) : (requete || browsePauseSeul || !estArch(m))).sort();
   const html = listeM.map((m, idx) => {
     const cartes = parM[m], n = cartes.length, mA = escapeJsAttr(m);
     /* v427 : téléphone = tout replié ; grand écran (Chromebook) = la 1re matière dépliée (sa 1re carte est dans le panneau de droite), les autres repliées. Un choix de l'utilisateur (true / false) l'emporte. */
-    const ouvert = ppBrowseOuvert[m] !== undefined ? ppBrowseOuvert[m] : (ppWide() && idx === 0);
+    const ouvert = ppBrowseOuvert[m] !== undefined ? ppBrowseOuvert[m] : (listeM.length === 1 || (ppWide() && idx === 0));   /* v489 : une seule matière affichée = dépliée, même sur téléphone */
     const items = cartes.map((c, i) => {
       const lbl = ppBrwLabel(c);
       const cl = lbl === 'Nouvelle' ? 'pp-new' : (lbl === 'Maîtrisée' ? 'pp-okk' : '');
-      return `<div class="pp-it${c.pausee === true ? ' pp-paused' : ''}" data-id="${escapeHtml(c.id)}" style="animation-delay:${Math.min(i, 8) * 30}ms" onclick="ppItClick('${escapeJsAttr(c.id)}')"><div><b>${ppRichHtml(c.question || '🖼 Image')}</b><p>${ppRichHtml(c.reponse || '🖼 Image')}</p><em class="${cl}">${lbl}</em>${c.inversible ? '<em class="pp-invt">⇄ inversée</em>' : ''}${c.ecrite === true ? '<em class="pp-invt pp-ecrt" title="Réponse à écrire" aria-label="Réponse à écrire">' + PP_IC.edit + '</em>' : ''}${c.pausee === true ? '<em class="pp-invt pp-paus">En pause</em>' : ''}</div>${ppBrwMiniHtml(c)}</div>`;
+      return `<div class="pp-it${c.pausee === true ? ' pp-paused' : ''}${RECOMPENSE_ACTIF ? ' pp-c-' + ppRecompenseCarteEtat(c) : ''}" data-id="${escapeHtml(c.id)}" style="animation-delay:${Math.min(i, 8) * 30}ms" onclick="ppItClick('${escapeJsAttr(c.id)}')"><div><b>${ppRichHtml(c.question || '🖼 Image')}</b><p>${ppRichHtml(c.reponse || '🖼 Image')}</p><em class="${cl}">${lbl}</em>${c.inversible ? '<em class="pp-invt">⇄ inversée</em>' : ''}${c.ecrite === true ? '<em class="pp-invt pp-ecrt" title="Réponse à écrire" aria-label="Réponse à écrire">' + PP_IC.edit + '</em>' : ''}${c.pausee === true ? '<em class="pp-invt pp-paus">En pause</em>' : ''}</div>${ppBrwMiniHtml(c)}</div>`;
     }).join('');
     return `<div class="pp-grp${(!requete && !browsePauseSeul && !ouvert) ? ' closed' : ''}${estArch(m) ? ' pp-garch' : ''}" style="--c:${couleurMatiere(m)}"><div class="pp-gh"><button class="pp-ghm" onclick="ppBrowseToggle(this,'${mA}')"><span class="pp-dot"></span>${escapeHtml(m)}<small>${n} carte${n > 1 ? 's' : ''}${estArch(m) ? ' · archivée' : ''}</small></button><button class="pp-ib" aria-label="Options" onclick="ppGrpMenu('${mA}')">${PP_DOTS_H}</button><button class="pp-ib pp-chv" aria-label="Replier" onclick="ppBrowseToggle(this,'${mA}')">${PP_IC.up}</button></div><div class="pp-list">${items}</div></div>`;
   }).join('');
   return sbCarteHtml(requete) + barrePause + (html || `<p class="pp-empty">${requete ? 'Aucune carte trouvée. Essaie un autre mot.' : 'Rien à afficher ici.'}</p>`);
 }
-function ppBrowseArchFiltre(){
-  browseArchSeul = !browseArchSeul;
+/* v489 : un seul filtre à la fois, avec une transition douce. La barre des filtres reste en place (le bouton change de couleur en fondu) ;
+   seule la liste sort puis rentre. Animations en JavaScript, car .pp-still coupe les animations CSS. */
+let ppBrwFiltreT = 0;
+function ppBrowseArchFiltre(){ browseArchSeul = !browseArchSeul; browsePauseSeul = false; ppBrowseFiltreAnime(); }
+function ppBrowsePauseFiltre(){ browsePauseSeul = !browsePauseSeul; browseArchSeul = false; ppBrowseFiltreAnime(); }
+function ppBrowseFiltreAnime(){
   const v = document.querySelector('#tab-browse .pp-view');
-  if(!v){ renderBrowse(); return; }
+  const bar = v && v.querySelector(':scope > .pp-pausebar');
+  if(!bar){ renderBrowse(); return; }
   v.classList.add('pp-still');
-  while(v.children.length > 2) v.lastElementChild.remove();
-  v.insertAdjacentHTML('beforeend', ppBrowseGroupsHtml());
-  ppFpAuto();
-}
-function ppBrowsePauseFiltre(){
-  browsePauseSeul = !browsePauseSeul;
-  const v = document.querySelector('#tab-browse .pp-view');
-  if(!v){ renderBrowse(); return; }
-  v.classList.add('pp-still');
-  while(v.children.length > 2) v.lastElementChild.remove();
-  v.insertAdjacentHTML('beforeend', ppBrowseGroupsHtml());
-  ppFpAuto();
+  bar.querySelectorAll('[data-f]').forEach(b => b.classList.toggle('on', b.dataset.f === 'pause' ? browsePauseSeul : browseArchSeul));
+  const doux = !!bar.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const remplacer = () => {
+    if(!bar.isConnected) return;
+    while(bar.nextSibling) bar.nextSibling.remove();
+    const t = document.createElement('template');
+    t.innerHTML = ppBrowseGroupsHtml();
+    const neuve = t.content.querySelector('.pp-pausebar');
+    const liste = [];
+    for(let e = neuve && neuve.nextElementSibling; e; e = e.nextElementSibling) liste.push(e);
+    liste.forEach((e, i) => {
+      v.appendChild(e);
+      if(doux) e.animate([{ opacity:0, transform:'translateY(18px) scale(.98)' }, { opacity:1, transform:'none' }],
+        { duration:300, delay:Math.min(i, 6) * 45, easing:'cubic-bezier(.2,.8,.3,1.2)', fill:'backwards' });
+    });
+    ppFpAuto();
+  };
+  clearTimeout(ppBrwFiltreT);
+  if(!doux){ remplacer(); return; }
+  for(let e = bar.nextElementSibling; e; e = e.nextElementSibling)
+    e.animate([{ opacity:1, transform:'none' }, { opacity:0, transform:'translateY(10px) scale(.98)' }], { duration:120, easing:'ease-in', fill:'forwards' });
+  ppBrwFiltreT = setTimeout(remplacer, 120);
 }
 /* Mettre en pause / reprendre une carte (§8.1) : vraie action de l'utilisateur => derniereModification mise à jour. */
 function ppPauseBascule(id){
@@ -15906,7 +15943,7 @@ function ppSheetClose(){
 let ppToastT;
 /* v146 : Aide → « Signaler un bug » / « Me contacter » : ouvre la messagerie avec un mail prérempli (version, appareil, langue, apparence). */
 const PP_CONTACT_MAIL = 'loiccompas@ikmail.com';
-const PP_APP_VERSION = 'v488';
+const PP_APP_VERSION = 'v494';
 /* v183 : le bouton « Journal de diagnostic » (Réglages > Aide) est masqué. Le journal continue d'être écrit ; pour réafficher le bouton : true. */
 const PP_JOURNAL_VISIBLE = false;
 function ppAideMail(type){
@@ -22016,13 +22053,15 @@ function ppStatSave(o){ ppEcrire('cartes-stats-extra', JSON.stringify(o)); }
 /* v423 : MATIÈRES PASSÉES. Quand une matière est supprimée (souvent après le contrôle), on garde une trace { m: nom, t: cartes, a: maîtrisées, d: jour } pour les statistiques « depuis le début ».
    Elles ne comptent jamais dans « Où j'en suis ». Appareil seulement (comme les autres compteurs de stats) ; 60 au maximum. */
 function ppStatPasseesNettoyer(l){
+  const coupe = x => (x.tr === 'or' || x.tr === 'argent') ? { tr: x.tr } : {};
   if(!Array.isArray(l)) return [];
-  return l.filter(x => x && typeof x.m === 'string' && x.m && +x.t > 0).map(x => ({ m: String(x.m), t: Math.floor(+x.t), a: Math.max(0, Math.min(Math.floor(+x.t), Math.floor(+x.a) || 0)), d: typeof x.d === 'string' ? x.d : '' })).slice(-60);
+  return l.filter(x => x && typeof x.m === 'string' && x.m && +x.t > 0).map(x => ({ ...coupe(x), m: String(x.m), t: Math.floor(+x.t), a: Math.max(0, Math.min(Math.floor(+x.t), Math.floor(+x.a) || 0)), d: typeof x.d === 'string' ? x.d : '' })).slice(-60);
 }
 function ppStatNotePassee(nom, t, a){
   if(!(t > 0)) return;
   const o = ppStatExtra();
-  o.passees = o.passees.filter(x => x.m !== nom).concat([{ m: nom, t, a, d: todayStr() }]).slice(-60);
+  const tr = ppRecompenseCollection(CARDS.filter(c => c.matiere === nom)).trophee || (o.passees.find(x => x.m === nom) || {}).tr;
+  o.passees = o.passees.filter(x => x.m !== nom).concat([{ ...(tr ? { tr } : {}), m: nom, t, a, d: todayStr() }]).slice(-60);
   ppStatSave(o);
 }
 function ppStatBump(){
@@ -22103,7 +22142,7 @@ function ppBilanHtml(){
     evo = d > 0 ? `<em>+${d} %</em>` : (d < 0 ? `<em class="dn">−${-d} %</em>` : `<em class="dn">=</em>`);   /* v418 : « +47 % » au lieu de « +47 pts » */
   }
   const mas = cartesPourStats().filter(c => (c.palier || 0) >= MASTERED_PALIER).length;   /* v336 */
-  return `${xpBilanHtml(b)}<div class="pp-bil"><div><b>${ppDuree(e.ms)}</b><span>temps</span></div><div><b>${taux} %</b><span>réussite</span>${evo}</div><div><b>${mas}</b><span>maîtrisée${mas > 1 ? 's' : ''}</span>${e.m > 0 ? `<em>+${e.m}</em>` : ''}</div></div>`;
+  return `${xpBilanHtml(b)}${ppRecHtml(b)}<div class="pp-bil"><div><b>${ppDuree(e.ms)}</b><span>temps</span></div><div><b>${taux} %</b><span>réussite</span>${evo}</div><div><b>${mas}</b><span>maîtrisée${mas > 1 ? 's' : ''}</span>${e.m > 0 ? `<em>+${e.m}</em>` : ''}</div></div>`;
 }
 /* Statistiques : temps et nombre de cartes des 7 derniers jours (v423 : « cartes » remplace « aujourd'hui », déjà dans la carte Aujourd'hui).
    v483 : aucun filtre par matière vivante ici — l'historique des matières supprimées reste compté, sinon les stats bougeraient à la suppression. */
@@ -22493,6 +22532,172 @@ function ppRangMaitrise(n){
   return { i, r, dernier, suivant, reste: dernier ? 0 : suivant - n, pct: dernier ? 100 : Math.max(0, Math.min(100, Math.round((n - r.s) / (suivant - r.s) * 100))), suivantNom: dernier ? null : PP_RANGS[i + 1].n };
 }
 
+/* v491 : fondations RÉCOMPENSES, logique pure seulement. Aucun appel UI tant que le drapeau reste à false :
+   Claude garde la main sur les animations fines (fin de séance, éclats, trophées). Ne pas brancher ici sans son passe visuelle. */
+const RECOMPENSE_ACTIF = true;
+const PP_RECOMPENSE_SEUILS = [
+  [0,200,500],[950,1500,2150],[2900,3750,4750],[5850,7100,8400],[9850,11400,13100],
+  [14850,16750,18750],[20900,23100,25450],[27950,30500,33200],[36000]
+];
+function ppRecompenseEchelon(xp){
+  const n = Math.max(0, Number.isFinite(+xp) ? +xp : 0);
+  let i = 0, e = 1, seuil = 0, suivant = null;
+  for(let r = 0; r < PP_RECOMPENSE_SEUILS.length; r++){
+    for(let k = 0; k < PP_RECOMPENSE_SEUILS[r].length; k++){
+      const s = PP_RECOMPENSE_SEUILS[r][k];
+      if(n >= s){ i = r; e = k + 1; seuil = s; }
+      else if(suivant === null) suivant = s;
+    }
+  }
+  const dernier = suivant === null;
+  return { i, echelon: i === PP_RANG_MAX ? null : e, seuil, suivant,
+    reste: dernier ? 0 : suivant - n,
+    pct: dernier ? 100 : Math.max(0, Math.min(100, Math.round((n - seuil) / (suivant - seuil) * 100))),
+    dernier };
+}
+/* v492 : récompenses, étape 1 : échelons et barre de fin de séance. */
+function ppRecNom(e){ return (ppLangueEn() ? PP_RANGS_EN[e.i] : PP_RANGS[e.i].n) + (e.echelon ? ' ' + 'I'.repeat(e.echelon) : ''); }
+function ppRecReste(e){
+  if(e.dernier) return '';
+  const n = xpFmt(Math.ceil(e.reste)), nom = ppRecNom(ppRecompenseEchelon(e.suivant));
+  return ppLangueEn() ? n + ' XP to ' + nom : 'encore ' + n + ' XP pour ' + nom;
+}
+let ppRecDernier = null;
+function ppRecHtml(b){
+  if(!RECOMPENSE_ACTIF || !XP_ACTIF || !b || !b.xp || !(b.xp.x > 0)) return '';
+  const fin = xpSaisonTotal(), a = ppRecompenseEchelon(Math.max(0, fin - b.xp.x)), z = ppRecompenseEchelon(fin);
+  ppRecDernier = { a, z };
+  return `<div class="pp-rec" style="${ppRangVars(z.i)}"><span class="pp-recb">${ppBadgeRang(z.i)}</span><div class="pp-recc"><b>${ppRecNom(z)}</b><div class="pp-rect"><u style="transform:scaleX(${z.pct / 100})"></u></div><small>${ppRecReste(z)}</small></div></div>${ppRecSuite()}`;
+}
+/* v494 : récompenses, étapes 2 et 3 (affichage seulement, le moteur n'est pas touché). */
+const PP_REC_N = { normale:0, ternie:0, argentee:1, doree:2 };
+let ppRecAvant = new Map(), ppRecFile = null, ppRecVus = new Set(), ppRecDerVu = null;
+function ppRecMot(etat){ return etat === 'doree' ? (ppLangueEn() ? 'mastered' : 'maîtrisée') : (ppLangueEn() ? 'ready' : 'prête'); }
+function ppRecEclatCarte(etat, ravive){
+  document.querySelectorAll('.pp-eclat').forEach(x => x.remove());
+  if(document.body.classList.contains('sans-vie') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const d = document.createElement('div'); d.className = 'pp-eclat ' + etat + (ravive ? ' doux' : ''); document.body.appendChild(d);
+  setTimeout(() => d.remove(), 800);
+}
+if(RECOMPENSE_ACTIF && typeof answer === 'function'){
+  const repondre = answer, annuler = undoLastAnswer;
+  answer = function(){
+    if(ppRecFile !== queue){ ppRecFile = queue; ppRecAvant = new Map(); ppRecVus = new Set(); }
+    ppRecDerVu = null;
+    const c = queue[currentIndex], av = c ? ppRecompenseCarteEtat(c) : null;
+    if(c && !ppRecAvant.has(c.id)) ppRecAvant.set(c.id, av);
+    const r = repondre.apply(this, arguments);
+    if(c){ const ap = ppRecompenseCarteEtat(c); const cle = c.id + ':' + ap; if(PP_REC_N[ap] > PP_REC_N[av] && !ppRecVus.has(cle)){ ppRecVus.add(cle); ppRecDerVu = cle; ppRecEclatCarte(ap, av === 'ternie'); } }
+    return r;
+  };
+  undoLastAnswer = function(){ document.querySelectorAll('.pp-eclat').forEach(x => x.remove()); ppRecVus.delete(ppRecDerVu); return annuler.apply(this, arguments); };
+}
+function ppRecCoupe(or){ return `<svg class="pp-coupe ${or}" viewBox="0 0 24 24" aria-label="${or === 'or' ? '100 %' : '80 %'}"><path d="M7 3h10v2h4v2a4 4 0 0 1-4.3 4A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 7.3 11 4 4 0 0 1 3 7V5h4zM5 7a2 2 0 0 0 2 2V7zm12 0v2a2 2 0 0 0 2-2z"/></svg>`; }
+function ppRecMat(nom, col, avant){
+  return `<div class="pp-recmat"><span>${escapeHtml(nom)} ${col.trophee ? ppRecCoupe(col.trophee) : ''}</span><em>${col.dorees}/${col.total}</em><div class="pp-rect"><u class="pret" style="transform:scaleX(${(col.dorees + col.argentees) / (col.total || 1)})"></u><u class="or" data-de="${avant / (col.total || 1)}" style="transform:scaleX(${col.pctDorees / 100})"></u></div></div>`;
+}
+function ppRecSuite(){
+  const gains = [], mats = new Set();
+  for(const c of CARDS){
+    if(!ppRecAvant.has(c.id)) continue;
+    mats.add(c.matiere || 'Sans matière');
+    const ap = ppRecompenseCarteEtat(c);
+    if(PP_REC_N[ap] > PP_REC_N[ppRecAvant.get(c.id)]) gains.push({ c, ap });
+  }
+  const cartes = gains.slice(0, 5).map(g => `<div class="pp-gain ${g.ap}"><span>${escapeHtml(String(g.c.question || g.c.matiere || '').slice(0, 40))}</span><b>${ppRecMot(g.ap)}</b></div>`).join('') + (gains.length > 5 ? `<div class="pp-gain plus">+${gains.length - 5}</div>` : '');
+  const jauges = [...mats].map(m => {
+    const l = CARDS.filter(c => (c.matiere || 'Sans matière') === m);
+    return ppRecMat(m, ppRecompenseCollection(l), l.filter(c => (ppRecAvant.has(c.id) ? ppRecAvant.get(c.id) : ppRecompenseCarteEtat(c)) === 'doree').length);
+  }).join('');
+  return (cartes ? `<div class="pp-gains">${cartes}</div>` : '') + jauges;
+}
+function ppRecStats(){
+  const e = ppRecompenseEchelon(xpSaisonTotal()), m = new Map();
+  for(const c of CARDS){ const n = c.matiere || 'Sans matière'; if(!m.has(n)) m.set(n, []); m.get(n).push(c); }
+  const vieux = ppStatExtra().passees.filter(x => x.tr && !m.has(x.m)).map(x => `<span class="pp-vieux">${ppRecCoupe(x.tr)} ${escapeHtml(x.m)}</span>`).join('');
+  let neuf = '';
+  try{ const v = e.i * 10 + e.echelon, vu = localStorage.getItem('cartes-ech-vu'); if(vu !== null && v > +vu) neuf = ' neuf'; localStorage.setItem('cartes-ech-vu', v); }catch(err){}
+  return `<div class="pp-recstats${neuf}" style="${ppRangVars(e.i)}"><b>${ppRecNom(e)}</b><div class="pp-rect"><u style="transform:scaleX(${e.pct / 100})"></u></div><small>${ppRecReste(e)}</small><h4>Collection</h4>${[...m].map(([n, l]) => ppRecMat(n, ppRecompenseCollection(l), 0)).join('')}${vieux}</div>`;
+}
+if(RECOMPENSE_ACTIF && typeof ppRangCarte === 'function'){ const carteRang = ppRangCarte; ppRangCarte = function(){ return carteRang.apply(this, arguments) + ppRecStats(); }; }
+let ppRecPasse = false;
+function ppRecAnime(){
+  ppRecPasse = false;
+  const el = document.querySelector('.pp-rec'), d = ppRecDernier;
+  if(!el || !d || el.dataset.go) return; el.dataset.go = '1';
+  if(!el.animate || document.body.classList.contains('sans-vie') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const q = s => el.querySelector(s), bar = q('u'), piste = q('.pp-rect'), bad = q('.pp-recb'), nom = q('b'), txt = q('small');
+  const { a, z } = d, monte = a.i !== z.i || a.echelon !== z.echelon, rang = a.i !== z.i;
+  /* la barre part APRÈS l'impact du compteur (même calcul de durée que ppXpBilanAnime) */
+  const xpb = document.querySelector('.pp-xpb'), n = xpb ? +xpb.dataset.x || 0 : 0;
+  const t0 = 380 + 950 + Math.min(1500, n * 1.5) + 450, duree = monte ? (rang ? 2100 : 1700) : 1100;
+  const timers = [], anims = []; let fx = null, cv = null, fini = false;
+  const T = (f, ms) => timers.push(setTimeout(() => { if(!fini && el.isConnected) f(); }, ms));
+  const A = (node, k, o) => anims.push(node.animate(k, Object.assign({ fill:'both', easing:'cubic-bezier(.22,1,.36,1)' }, o)));
+  const etat = e => { el.style.cssText = ppRangVars(e.i); bad.innerHTML = ppBadgeRang(e.i); nom.textContent = ppRecNom(e); txt.textContent = ppRecReste(e); };
+  const remplir = (de, vers, ms) => { A(bar, [{ transform:'scaleX(' + de / 100 + ')' }, { transform:'scaleX(' + vers / 100 + ')' }], { duration: ms }); A(piste, [{ boxShadow:'0 0 0 var(--c)' }, { boxShadow:'0 0 14px var(--c)', offset:.7 }, { boxShadow:'0 0 0 var(--c)' }], { duration: ms + 250 }); };
+  const eclats = (e, nb, ondes) => {
+    if(typeof ppRangFx !== 'function') return;
+    if(!cv){ cv = document.createElement('canvas'); cv.className = 'pp-recfx'; el.appendChild(cv); fx = ppRangFx(cv, el.offsetWidth + 40, el.offsetHeight + 160); }
+    if(!fx) return;
+    const x = bad.offsetLeft + bad.offsetWidth / 2 + 20, y = bad.offsetTop + bad.offsetHeight / 2 + 80, r = PP_RANGS[e.i];
+    fx.sparks([r.c, r.c3, '#ffffff'], nb, x, y, 2, 8, 500, 1100, .09);
+    for(let k = 0; k < ondes; k++) fx.ring(r.c, k * 130, .32, 3, 750, x, y);
+  };
+  const nettoyer = () => { fini = true; timers.forEach(clearTimeout); document.removeEventListener('pointerdown', passer, true); if(fx) fx.stop(); if(cv) cv.remove(); };
+  const passer = ev => {
+    if(!el.isConnected){ nettoyer(); return; }
+    ppRecPasse = true;   /* le compteur d'XP saute aussi à la fin */
+    anims.forEach(x => x.cancel()); etat(z); nettoyer();
+    ev.stopPropagation();   /* ce toucher ne doit pas déclencher un bouton */
+    const bloque = c => { c.preventDefault(); c.stopPropagation(); };
+    document.addEventListener('click', bloque, true);
+    setTimeout(() => document.removeEventListener('click', bloque, true), 450);
+  };
+  document.addEventListener('pointerdown', passer, true);
+  etat(a); remplir(a.pct, a.pct, 1);
+  if(!monte) T(() => { remplir(a.pct, z.pct, 1100); txt.textContent = ppRecReste(z); }, t0);
+  else {
+    T(() => remplir(a.pct, 100, 700), t0);
+    if(rang) T(() => A(bad, [{ transform:'scale(1) rotate(0)' }, { transform:'scale(.8) rotate(-8deg)' }, { transform:'scale(1.15) rotate(8deg)' }, { transform:'scale(1.5) rotate(0)' }], { duration:450, easing:'ease-in' }), t0 + 600);
+    T(() => {
+      eclats(a, rang ? 70 : 26, rang ? 3 : 1);
+      etat(z); remplir(0, z.pct, 800);
+      A(bad, [{ transform:'scale(.2) rotate(-25deg)', opacity:0 }, { transform:'scale(' + (rang ? 1.6 : 1.3) + ') rotate(6deg)', opacity:1, offset:.55 }, { transform:'scale(.92)', offset:.8 }, { transform:'scale(1)', opacity:1 }], { duration: rang ? 800 : 550 });
+      A(nom, [{ transform:'scale(1)', filter:'brightness(1)' }, { transform:'scale(1.25)', filter:'brightness(1.8)', color:'var(--c)', offset:.4 }, { transform:'scale(1)', filter:'brightness(1)' }], { duration:600 });
+      try{ navigator.vibrate && navigator.vibrate(rang ? [30, 60, 80] : 35); }catch(e){}
+    }, t0 + (rang ? 1050 : 720));
+    if(rang) T(() => eclats(z, 40, 2), t0 + 1500);
+  }
+  const cartes = [...document.querySelectorAll('.pp-gain')], apres = t0 + duree;
+  cartes.forEach((n, k) => A(n, [{ transform:'perspective(500px) rotateY(90deg) scale(.8)', opacity:0 }, { transform:'perspective(500px) rotateY(-12deg) scale(1.08)', opacity:1, offset:.7 }, { transform:'none', opacity:1 }], { delay: apres + k * 260, duration:520 }));
+  const fin = apres + cartes.length * 260 + 300;
+  document.querySelectorAll('.pp-recmat u.or').forEach(u => A(u, [{ transform:'scaleX(' + u.dataset.de + ')' }, { transform: u.style.transform }], { delay: fin, duration:900 }));
+  setTimeout(() => { if(!fini) nettoyer(); }, fin + 1000);
+}
+function ppRecompenseCarteEtat(c){
+  const pBrut = c ? +c.palier : NaN, perduBrut = c ? +c.niveauPerdu : NaN;
+  const p = Math.max(0, Number.isFinite(pBrut) ? pBrut : 0);
+  const perdu = Math.max(0, Number.isFinite(perduBrut) ? perduBrut : 0);
+  if(p >= MASTERED_PALIER) return 'doree';
+  if(p > 0 && perdu >= MASTERED_PALIER) return 'ternie';
+  if(p >= MASTERED_PALIER - 1) return 'argentee';
+  return 'normale';
+}
+function ppRecompenseCollection(cartes){
+  const liste = Array.isArray(cartes) ? cartes : [];
+  let argentees = 0, dorees = 0, ternies = 0;
+  for(const c of liste){
+    const etat = ppRecompenseCarteEtat(c);
+    if(etat === 'argentee') argentees++;
+    else if(etat === 'doree') dorees++;
+    else if(etat === 'ternie') ternies++;
+  }
+  const total = liste.length, pctDorees = total ? Math.round(dorees / total * 100) : 0;
+  return { total, argentees, dorees, ternies, pctDorees,
+    trophee: total && dorees === total ? 'or' : (pctDorees >= 80 ? 'argent' : null) };
+}
+
 /* 9 BADGES, de plus en plus riches (0 disque · 1 bouclier · 2 hexagone à chevrons · 3 diamant · 4 bouclier + étoile · 5 + ailes · 6 + ailes et couronne · 7 médaillon étoilé + couronne · 8 soleil, ailes, couronne).
    Traits et remplissages en DÉGRADÉ MÉTAL (reflet clair → couleur → ton profond) + un reflet qui balaie le badge de temps en temps (classe gl1, depuis l'Or). */
 function ppEtoile(cx, cy, R, r, n){
@@ -22501,6 +22706,10 @@ function ppEtoile(cx, cy, R, r, n){
   return d + 'Z';
 }
 let ppBadgeUid = 0;
+if(RECOMPENSE_ACTIF){
+  PP_RANGS.forEach((r, i) => { r.s = PP_RECOMPENSE_SEUILS[i][0]; });
+  try{ if(!localStorage.getItem('cartes-rang-seuils2')){ localStorage.removeItem('cartes-rang-vu2'); localStorage.setItem('cartes-rang-seuils2', '1'); } }catch(e){}
+}
 function ppBadgeRang(i){
   const u = ++ppBadgeUid, C = 'url(#pg' + u + ')';
   const st = (w, o) => `fill="none" stroke="${C}" stroke-width="${w}"${o ? ` stroke-opacity="${o}"` : ''} stroke-linecap="round" stroke-linejoin="round"`;
@@ -23077,6 +23286,12 @@ function ppChoisirApparence(c){
 /* v354 : « Mises à jour » (Réglages → Aide). À CHAQUE VERSION : ajouter UNE entrée EN TÊTE de PP_NOUVEAUTES (la 1re est mise en avant,
    les autres sont repliées) et changer PP_APP_VERSION. Textes pour l'utilisateur : courts, doux, sans jargon. Format : [français, anglais]. */
 const PP_NOUVEAUTES = [
+  { v:'v494', t:["Ta collection","Your collection"], p:[["Les cartes deviennent argentées puis dorées, et chaque matière a son trophée.","Cards turn silver then gold, and each subject has its trophy."]] },
+  { v:'v493', t:["Fin de séance plus belle","A better session finish"], p:[["La barre suit le compteur d'XP, et un nouveau rang éclate pour de bon.","The bar follows the XP counter, and a new rank really bursts in."]] },
+  { v:'v492', t:["Échelons de rang","Rank tiers"], p:[["Chaque rang a maintenant les échelons I, II et III, avec une barre qui se remplit à la fin de la séance.","Each rank now has tiers I, II and III, with a bar that fills at the end of a session."]] },
+  { v:'v491', t:["Progression mieux préparée","Progress better prepared"], p:[["Les fondations des prochaines récompenses sont en place, sans changer ton étude pour l’instant.","The foundations for the next rewards are in place, without changing your studying for now."]] },
+  { v:'v490', t:["Halo doré plus rapide","Faster golden glow"], p:[["Sur un moment fort, c’est le fond qui s’illumine en doré : la carte part sans attendre.","On a big moment, the background glows gold: the card leaves without waiting."]] },
+  { v:'v489', t:["Filtres de Parcourir","Browse filters"], p:[["« En pause » montre toutes tes cartes en pause, même dans les matières archivées.","“Paused” shows all your paused cards, even in archived subjects."],["Transition douce entre les filtres.","Smooth transition between filters."],["Quand il n’y a qu’une matière, elle est déjà dépliée.","When there is only one subject, it is already open."]] },
   { v:'v488', t:["Contrôle aujourd’hui et contrôle proche","Test today and another soon"], p:[["Un contrôle aujourd’hui ne bloque plus les nouvelles cartes des autres matières.","A test today no longer blocks new cards from other subjects."]] },
   { v:'v487', t:["Mieux prêt avant un contrôle","Better prepared before a test"], p:[["Contrôle proche : plus de nouvelles cartes, sans oublier les révisions.","Test coming up: more new cards, reviews still included."],["L’accueil annonce la vraie longueur de séance.","The home screen shows the real session length."],["Maîtrise sur grand écran : les couleurs du rang restent.","Mastery on large screens: rank colours stay."]] },
   { v:'v485', t:["Carte Maîtrise animée en douceur","Smooth Mastery card animation"], p:[["Sur Chromebook, la carte Maîtrise s'agrandit et se rétrécit vraiment, et les autres blocs ne clignotent plus au retour.","On Chromebook, the Mastery card truly grows and shrinks, and the other blocks no longer flicker on the way back."]] },
