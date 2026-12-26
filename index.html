@@ -4676,15 +4676,15 @@ body.sans-vie .pp-mst *{animation:none!important}@media (prefers-reduced-motion:
 </style>
 <style id="v503-style">
 /* v503 « autocollants » : contour 2px + ombre franche décalée en bas à droite, colorée selon le rôle (--tone). Apparence seule. */
-:root:root:root:root:root:root :is(.pp-row,.pp-prog7,.pp-mat,.pp-week,.pp-grp,.pp-cmp,.pp-q,.sb-card,.pp-set,.pp-stat,.pp-today,.pp-cadre,.home-empty-state,.home-matiere-due-item,.pc-infoc,.pc-nokey){--tone:var(--orange);--sk:color-mix(in srgb,var(--tone) 55%,var(--bg));--bd:color-mix(in srgb,var(--cream) 22%,var(--panel));border:2px solid var(--bd);box-shadow:4px 4px 0 var(--sk)}
+:root:root:root:root:root:root :is(.pp-row,.pp-prog7,.pp-week,.pp-grp,.pp-cmp,.pp-q,.sb-card,.pp-set,.pp-stat,.pp-today:where(:not(.pp-d)),.pp-cadre,.home-empty-state,.home-matiere-due-item,.pc-infoc,.pc-nokey){--tone:var(--orange);--sk:color-mix(in srgb,var(--tone) 55%,var(--bg));--bd:color-mix(in srgb,var(--cream) 22%,var(--panel));border:2px solid var(--bd);box-shadow:4px 4px 0 var(--sk)}
 :root:root:root:root:root:root :is(.pp-row:nth-of-type(1),.pp-stat:nth-child(2)){--tone:var(--yellow)}
 :root:root:root:root:root:root :is(.pp-row:nth-of-type(2),.pp-stat:nth-child(1)){--tone:var(--green)}
 :root:root:root:root:root:root :is(.pp-stat:nth-child(3),.sb-card){--tone:var(--blue)}
 :root:root:root:root:root:root :is(.pp-stat:nth-child(4)){--tone:var(--orange)}
-:root:root:root:root:root:root :is(.pp-grp,.pp-mat,.home-matiere-due-item){--tone:var(--c,var(--orange))}
-:root:root:root:root:root:root :is(.pp-set,.pp-today,.pp-cadre,.pc-infoc,.pc-nokey){--sk:color-mix(in srgb,var(--cream) 10%,var(--bg))}
+:root:root:root:root:root:root :is(.pp-grp,.home-matiere-due-item){--tone:var(--c,var(--orange))}
+:root:root:root:root:root:root :is(.pp-set,.pp-today:where(:not(.pp-d)),.pp-cadre,.pc-infoc,.pc-nokey){--sk:color-mix(in srgb,var(--cream) 10%,var(--bg))}
 :root:root:root:root:root:root :is(.pp-ctl.pp-ctl-add){border:2px solid color-mix(in srgb,var(--yellow-d) 70%,var(--panel));box-shadow:4px 4px 0 color-mix(in srgb,var(--yellow-d) 40%,var(--bg))}
-:root:root:root:root:root:root :is(.pp-row,.pp-prog7,.pp-mat,.pp-grp.closed,.sb-card,.home-matiere-due-item,.pp-ctl.pp-ctl-add):is(:active,.js-press){transform:translate(4px,4px);box-shadow:0 0 0 0 transparent}
+:root:root:root:root:root:root :is(.pp-row,.pp-prog7,.pp-grp.closed,.sb-card,.home-matiere-due-item,.pp-ctl.pp-ctl-add):is(:active,.js-press){transform:translate(4px,4px);box-shadow:0 0 0 0 transparent}
 :root:root:root:root:root:root :is(.pp-cmp,.pp-q){transition:border-color .2s,box-shadow .2s}
 :root:root:root:root:root:root :is(.pp-cmp:focus-within,.pp-q:focus){border-color:var(--orange);box-shadow:4px 4px 0 var(--orange-d)}
 :root:root:root:root:root:root :is(h2.pp-t,.pp-sh h2,h2.pp-setroot){text-shadow:2px 2px 0 var(--orange)}
@@ -4692,6 +4692,11 @@ body.sans-vie .pp-mst *{animation:none!important}@media (prefers-reduced-motion:
 :root:root:root:root:root:root[data-theme="light"] .pp-ctl-add svg{color:var(--yellow)!important}
 :root:root:root:root:root:root[data-theme="light"] .pp-ctl-add svg:last-child{color:#fff!important}
 :root:root:root:root:root:root[data-theme="light"] :is(.pp-row:nth-of-type(1),.pp-stat:nth-child(2)){--sk:color-mix(in srgb,var(--yellow-d) 60%,var(--bg))}
+/* v505 : interrupteurs en pilule (la règle min-height:40px les rendait ronds), zone tactile gardée en débord */
+:root:root:root:root:root:root .pp-tg{min-height:0;height:26px}
+:root:root:root:root:root:root .pp-tg::before{content:"";position:absolute;inset:-8px -4px}
+:root:root:root:root:root:root .pp-set>button.pp-fld{width:calc(100% - 20px);margin-left:10px!important;margin-right:10px!important}
+:root:root:root:root:root:root .pp-synh .pp-mini{display:table;margin-top:8px}
 </style>
 
 </head>
@@ -13171,6 +13176,8 @@ if(typeof module !== 'undefined') module.exports = Object.assign(module.exports 
 /* === XP v453 fin === */
 
 /* === Chantiers 2-5 : calibration, motivation saine, précision, UX === */
+/* v507 : le choix Courte / Normale / Longue est retiré des Réglages. On efface l'ancien choix : tout le monde repasse en Normale. */
+try{ localStorage.removeItem('pp-session-budget'); }catch(e){}
 const PP_BUDGET_KEY = 'pp-session-budget';
 /* v479 : l'utilisateur choisit seulement la taille de séance. Durée, plafond
    de réponses et mode restent des paramètres internes du moteur. */
@@ -16012,7 +16019,7 @@ function ppSheetClose(){
 let ppToastT;
 /* v146 : Aide → « Signaler un bug » / « Me contacter » : ouvre la messagerie avec un mail prérempli (version, appareil, langue, apparence). */
 const PP_CONTACT_MAIL = 'loiccompas@ikmail.com';
-const PP_APP_VERSION = 'v503';
+const PP_APP_VERSION = 'v507';
 /* v183 : le bouton « Journal de diagnostic » (Réglages > Aide) est masqué. Le journal continue d'être écrit ; pour réafficher le bouton : true. */
 const PP_JOURNAL_VISIBLE = false;
 function ppAideMail(type){
@@ -23374,6 +23381,10 @@ function ppChoisirApparence(c){
 /* v354 : « Mises à jour » (Réglages → Aide). À CHAQUE VERSION : ajouter UNE entrée EN TÊTE de PP_NOUVEAUTES (la 1re est mise en avant,
    les autres sont repliées) et changer PP_APP_VERSION. Textes pour l'utilisateur : courts, doux, sans jargon. Format : [français, anglais]. */
 const PP_NOUVEAUTES = [
+  { v:'v507', t:["Une seule taille de séance","One session size"], p:[["Le choix Courte, Normale ou Longue est retiré. Chaque séance est normale, et tu peux la prolonger à la fin s'il reste des cartes.","The Short, Normal or Long choice is gone. Every session is normal, and you can extend it at the end if cards remain."]] },
+  { v:'v506', t:["Réglages réorganisés","Settings reordered"], p:[["La confidentialité IA est placée en bas, juste avant la suppression des données.","AI privacy now sits near the bottom, just before data deletion."]] },
+  { v:'v505', t:["Réglages remis d'aplomb","Settings tidied up"], p:[["Les interrupteurs ne sont plus écrasés en rond et les boutons de synchro respirent.","Switches are no longer squashed into circles and sync buttons have more room."]] },
+  { v:'v504', t:["Planning corrigé","Planning fixed"], p:[["Le cadre en trop autour d'aujourd'hui et des matières est retiré.","The extra frame around today and subjects is gone."]] },
   { v:'v503', t:["Un style plus vivant","A livelier look"], p:[["Contours nets, ombres colorées et titres en relief sur toute l'appli.","Crisp outlines, coloured shadows and raised titles across the app."]] },
   { v:'v502', t:["Parcourir plus net","Cleaner browsing"], p:[["Les bandes de couleur sur le côté des cartes sont retirées.","The coloured side stripes on cards are gone."]] },
   { v:'v501', t:["Statistiques plus calmes","Calmer statistics"], p:[["Carte Maîtrise compacte et sans animation en boucle. La grille par matière est retirée.","Compact mastery card with no looping animation. The per-subject grid is gone."]] },
@@ -23745,10 +23756,8 @@ function ppSetHtml(){
   <h4>Synchronisation</h4>${ppSyncHtml()}
   ${ppAppleHtml()}
   <h4>Rappels</h4>${rappels}
-  ${ppBudgetHtml()}
 </div><div>
   <h4>Génération IA</h4>${ia}
-  ${ppPrivacyHtml()}
   ${ppWebHtml()}
   ${ppMobilesHtml()}
   <h4>Aide</h4><div class="pp-set"><button class="pp-li" onclick="ppFormatAide()"><i class="pp-ico">${PP_IC.edit}</i><span>Mettre en forme tes cartes<small>Gras, listes, maths, chimie : comment les écrire</small></span></button>${maj}<button class="pp-li" onclick="ppSheetClose();setTimeout(fcIntroOuvrir,260)"><i class="pp-ico">${PP_IC.loop}</i><span>Revoir l'introduction</span></button><button class="pp-li" onclick="ppAideMail('bug')"><i class="pp-ico">${PP_IC.bug}</i><span>Signaler un bug<small>Ouvre ton mail, déjà prérempli</small></span></button><button class="pp-li" onclick="ppAideMail('contact')"><i class="pp-ico">${PP_IC.mail}</i><span>Me contacter</span></button>${PP_JOURNAL_VISIBLE ? `<button class="pp-li" onclick="ppJournalOuvrir()"><i class="pp-ico">${PP_IC.code}</i><span>Journal de diagnostic<small>Pour comprendre les retours à l'accueil</small></span></button>` : ''}</div>
@@ -23758,6 +23767,7 @@ function ppSetHtml(){
   <button class="pp-li" onclick="ppExportSheet('html')"><i class="pp-ico">${PP_IC.code}</i><span>Exporter l'app à jour<small>Fichier HTML complet</small></span></button></div>
   <input type="file" id="import-file-input" accept=".json,.txt,application/json,text/plain" style="display:none" onchange="handleImportFile(event)">
   ${settingsImportMsg ? `<p class="pp-warn ${settingsImportMsg.type === 'ok' ? 'ok' : ''}" style="margin-top:10px">${ppEsc(settingsImportMsg.text)}</p>` : ''}
+  ${ppPrivacyHtml()}
   <h4>Données</h4><div class="pp-set"><button class="pp-li" style="color:var(--pink)" onclick="ppEffacerOuvrir()"><i class="pp-ico" style="color:var(--pink)">${PP_IC.trash}</i><span>Supprimer toutes mes données<small>Sur cet appareil et sur tous tes appareils synchronisés</small></span></button></div></div></div>`;   /* v405 */
 }
 /* v113 : Réglages — rappel que l'app existe aussi en site web, avec son adresse. L'adresse est lue sur la page
