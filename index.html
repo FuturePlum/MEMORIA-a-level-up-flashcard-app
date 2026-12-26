@@ -4674,6 +4674,25 @@ body.sans-vie .pp-mst *{animation:none!important}@media (prefers-reduced-motion:
 .pp-maov .pp-flipinner{display:flex;flex-direction:column;justify-content:center;flex:none}
 #pp-stats-page .pp-maov .pp-mst.pp-maface{position:absolute;left:0;top:0;border-color:transparent;background:none;pointer-events:none}
 </style>
+<style id="v503-style">
+/* v503 « autocollants » : contour 2px + ombre franche décalée en bas à droite, colorée selon le rôle (--tone). Apparence seule. */
+:root:root:root:root:root:root :is(.pp-row,.pp-prog7,.pp-mat,.pp-week,.pp-grp,.pp-cmp,.pp-q,.sb-card,.pp-set,.pp-stat,.pp-today,.pp-cadre,.home-empty-state,.home-matiere-due-item,.pc-infoc,.pc-nokey){--tone:var(--orange);--sk:color-mix(in srgb,var(--tone) 55%,var(--bg));--bd:color-mix(in srgb,var(--cream) 22%,var(--panel));border:2px solid var(--bd);box-shadow:4px 4px 0 var(--sk)}
+:root:root:root:root:root:root :is(.pp-row:nth-of-type(1),.pp-stat:nth-child(2)){--tone:var(--yellow)}
+:root:root:root:root:root:root :is(.pp-row:nth-of-type(2),.pp-stat:nth-child(1)){--tone:var(--green)}
+:root:root:root:root:root:root :is(.pp-stat:nth-child(3),.sb-card){--tone:var(--blue)}
+:root:root:root:root:root:root :is(.pp-stat:nth-child(4)){--tone:var(--orange)}
+:root:root:root:root:root:root :is(.pp-grp,.pp-mat,.home-matiere-due-item){--tone:var(--c,var(--orange))}
+:root:root:root:root:root:root :is(.pp-set,.pp-today,.pp-cadre,.pc-infoc,.pc-nokey){--sk:color-mix(in srgb,var(--cream) 10%,var(--bg))}
+:root:root:root:root:root:root :is(.pp-ctl.pp-ctl-add){border:2px solid color-mix(in srgb,var(--yellow-d) 70%,var(--panel));box-shadow:4px 4px 0 color-mix(in srgb,var(--yellow-d) 40%,var(--bg))}
+:root:root:root:root:root:root :is(.pp-row,.pp-prog7,.pp-mat,.pp-grp.closed,.sb-card,.home-matiere-due-item,.pp-ctl.pp-ctl-add):is(:active,.js-press){transform:translate(4px,4px);box-shadow:0 0 0 0 transparent}
+:root:root:root:root:root:root :is(.pp-cmp,.pp-q){transition:border-color .2s,box-shadow .2s}
+:root:root:root:root:root:root :is(.pp-cmp:focus-within,.pp-q:focus){border-color:var(--orange);box-shadow:4px 4px 0 var(--orange-d)}
+:root:root:root:root:root:root :is(h2.pp-t,.pp-sh h2,h2.pp-setroot){text-shadow:2px 2px 0 var(--orange)}
+:root:root:root:root:root:root:not([data-theme="light"]) :is(.pp-cta:not(.pp-ghost):not(.pp-quiet):not(:disabled),.home-cta:not([style*="transparent"]),.modal-actions .modal-save){background-image:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 60%)}
+:root:root:root:root:root:root[data-theme="light"] .pp-ctl-add svg{color:var(--yellow)!important}
+:root:root:root:root:root:root[data-theme="light"] .pp-ctl-add svg:last-child{color:#fff!important}
+:root:root:root:root:root:root[data-theme="light"] :is(.pp-row:nth-of-type(1),.pp-stat:nth-child(2)){--sk:color-mix(in srgb,var(--yellow-d) 60%,var(--bg))}
+</style>
 
 </head>
 <body>
@@ -15993,7 +16012,7 @@ function ppSheetClose(){
 let ppToastT;
 /* v146 : Aide → « Signaler un bug » / « Me contacter » : ouvre la messagerie avec un mail prérempli (version, appareil, langue, apparence). */
 const PP_CONTACT_MAIL = 'loiccompas@ikmail.com';
-const PP_APP_VERSION = 'v502';
+const PP_APP_VERSION = 'v503';
 /* v183 : le bouton « Journal de diagnostic » (Réglages > Aide) est masqué. Le journal continue d'être écrit ; pour réafficher le bouton : true. */
 const PP_JOURNAL_VISIBLE = false;
 function ppAideMail(type){
@@ -23355,6 +23374,7 @@ function ppChoisirApparence(c){
 /* v354 : « Mises à jour » (Réglages → Aide). À CHAQUE VERSION : ajouter UNE entrée EN TÊTE de PP_NOUVEAUTES (la 1re est mise en avant,
    les autres sont repliées) et changer PP_APP_VERSION. Textes pour l'utilisateur : courts, doux, sans jargon. Format : [français, anglais]. */
 const PP_NOUVEAUTES = [
+  { v:'v503', t:["Un style plus vivant","A livelier look"], p:[["Contours nets, ombres colorées et titres en relief sur toute l'appli.","Crisp outlines, coloured shadows and raised titles across the app."]] },
   { v:'v502', t:["Parcourir plus net","Cleaner browsing"], p:[["Les bandes de couleur sur le côté des cartes sont retirées.","The coloured side stripes on cards are gone."]] },
   { v:'v501', t:["Statistiques plus calmes","Calmer statistics"], p:[["Carte Maîtrise compacte et sans animation en boucle. La grille par matière est retirée.","Compact mastery card with no looping animation. The per-subject grid is gone."]] },
   { v:'v500', t:["Récompenses qui bougent","Livelier rewards"], p:[["Carte de rang en 3D, XP qui vole dans la barre et explosion de cartes à chaque niveau.","A 3D rank card, XP flying into the bar and a burst of cards at each level."],["Carte Maîtrise et collection plus lisibles.","Clearer mastery card and collection."]] },
