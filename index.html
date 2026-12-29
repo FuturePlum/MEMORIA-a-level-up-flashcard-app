@@ -657,7 +657,7 @@ body{
     background-attachment:fixed;
     color:var(--ink);
     font-family:var(--font-sans); line-height:1.45;
-    height:100%; min-height:100vh; min-height:100dvh;
+    height:100%;   /* v522 : plus de min-height en dvh : sur le téléphone installé, 100dvh dépasse l'écran visible (même constat qu'en v192) et la page défilait dans le vide */
     -webkit-font-smoothing:antialiased;
     overscroll-behavior-y:contain; overscroll-behavior-x:none;
     -webkit-user-select:none; user-select:none;
@@ -1680,6 +1680,41 @@ input[type="date"]{ color-scheme:inherit; }
 .pp-rappel{color:var(--amber)}
 .pp-home{flex:1;display:flex;flex-direction:column;gap:14px;min-height:calc(100dvh - var(--pp-st) - 157.5px - var(--pp-sb))}
 .pp-home .pp-opts,.pp-home .pp-prog7{margin:0}
+/* v522 : téléphone : l'accueil remplit la hauteur réelle de la page (en %, sans dvh) */
+@media (max-width:899px), (max-height:479px){
+  .wrap:has(>#tab-study>.pp-home){ min-height:100%; display:flex; flex-direction:column; }
+  .wrap:has(>#tab-study>.pp-home)>#tab-study{ flex:1 0 auto; display:flex; flex-direction:column; }
+  #tab-study>.pp-home{ flex:1 0 auto; min-height:0; }
+}
+/* v523 : accueil sans défilement : niveaux de resserrement posés par ppAjusterAccueil() (un de plus tant que ça dépasse) */
+@media (max-width:899px), (max-height:479px){
+  .wrap:has(.pp-home.pp-c1){ padding-top:calc(var(--pp-st) + 8px); padding-bottom:calc(84px + var(--pp-sb)); }
+  .wrap:has(.pp-home.pp-c1) .pp-head{ margin-bottom:10px; }
+  .pp-home.pp-c1{ gap:10px; }
+  .pp-home.pp-c1 .pp-hero{ min-height:0; padding:14px; gap:10px; margin-bottom:5px; }
+  .pp-home.pp-c1 .pp-hero .pp-big{ font-size:84px; margin-bottom:6px; }
+  .pp-home.pp-c1 .pp-cta{ height:48px; }
+  .pp-home.pp-c1>.pp-opts .pp-row{ padding:8px 12px; gap:5px; }
+  .pp-home.pp-c1 .pp-p7b{ height:28px; }
+  .pp-home.pp-c2{ gap:8px; }
+  .pp-home.pp-c2>.pp-ctl{ padding-top:7px; padding-bottom:7px; min-height:0; }
+  .pp-home.pp-c2>.pp-ctl>i{ width:32px; height:32px; }
+  .pp-home.pp-c2 .pp-hero{ padding:11px 12px; gap:8px; }
+  .pp-home.pp-c2 .pp-hero .pp-big{ font-size:60px; margin-bottom:2px; }
+  .pp-home.pp-c2 .pp-sub{ font-size:13px; }
+  .pp-home.pp-c2 .pp-cta{ height:44px; font-size:16px; }
+  .pp-home.pp-c2>.pp-opts .pp-row{ flex-direction:row; align-items:center; gap:8px; padding:8px 10px; }
+  .pp-home.pp-c2>.pp-opts .pp-row>div>span{ display:none; }
+  .pp-home.pp-c2 .pp-prog7{ padding:6px 12px; }
+  .pp-home.pp-c2 .pp-p7b{ height:22px; }
+  .pp-home.pp-c3 .pp-hmid{ display:flex; flex-wrap:wrap; align-items:center; column-gap:14px; }
+  .pp-home.pp-c3 .pp-hero .pp-big{ font-size:46px; margin:0; }
+}
+/* v522 : écrans tactiles : aucune barre de défilement visible (la souris du Chromebook garde la sienne) */
+@media (pointer:coarse){
+  html,body,*{ scrollbar-width:none !important; }
+  ::-webkit-scrollbar{ display:none !important; width:0 !important; height:0 !important; }
+}
 .pp-ctl{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px 12px 12px;border-radius:19px;background:var(--c-ysb);border:1.5px solid color-mix(in srgb,var(--yellow) 45%,transparent);box-shadow:0 4px 0 var(--c-ysh)}
 .pp-ctl>i{width:40px;height:40px;border-radius:13px;background:var(--yellow);color:#1a1405;display:grid;place-items:center;flex:none;box-shadow:0 3px 0 var(--yellow-d);font-style:normal}
 .pp-ctl>s{color:var(--yellow-t);flex:none;text-decoration:none}
@@ -2315,7 +2350,8 @@ body.pp-ses-on #pp-ses{display:flex;animation:ppup .3s ease-out}
 .pp-ghm small{margin-left:auto;color:var(--muted);font-size:13px;font-weight:600;letter-spacing:0;padding-right:4px;white-space:nowrap}
 .pp-gh svg{color:var(--cream);transition:transform .25s var(--pps)}
 .pp-gh .pp-ib{transition:transform .22s var(--pps)}
-.pp-grp.closed .pp-gh .pp-chv svg{transform:rotate(180deg)}
+.pp-grp.closed .pp-gh .pp-chv svg,.pp-grp.closing .pp-gh .pp-chv svg{transform:rotate(180deg)}
+.pp-list.pp-glisse .pp-it{animation:none}
 .pp-grp.closed .pp-list{display:none}
 .pp-list{padding:0 15px}
 .pp-it{content-visibility:auto;contain-intrinsic-size:auto 72px;padding:14px 0;border-top:1.5px solid var(--line);display:flex;gap:10px;cursor:pointer;animation:pppop .3s var(--pps) backwards;transition:transform .22s var(--pps),background .2s}
@@ -4725,7 +4761,11 @@ body.sans-vie .pp-mst *{animation:none!important}@media (prefers-reduced-motion:
 :root:root:root:root:root:root :is(.pp-grp,.home-matiere-due-item){--tone:var(--c,var(--orange))}
 :root:root:root:root:root:root :is(.pp-set,.pp-today:where(:not(.pp-d)),.pp-cadre,.pc-infoc,.pc-nokey){--sk:color-mix(in srgb,var(--cream) 10%,var(--bg))}
 :root:root:root:root:root:root :is(.pp-ctl.pp-ctl-add){border:2px solid color-mix(in srgb,var(--yellow-d) 70%,var(--panel));box-shadow:4px 4px 0 color-mix(in srgb,var(--yellow-d) 40%,var(--bg))}
-:root:root:root:root:root:root :is(.pp-row,.pp-prog7,.pp-grp.closed,.sb-card,.home-matiere-due-item,.pp-ctl.pp-ctl-add):is(:active,.js-press){transform:translate(4px,4px);box-shadow:0 0 0 0 transparent}
+:root:root:root:root:root:root :is(.pp-row,.pp-prog7,.sb-card,.home-matiere-due-item,.pp-ctl.pp-ctl-add):is(:active,.js-press){transform:translate(4px,4px);box-shadow:0 0 0 0 transparent}
+/* v525 : matière de Parcourir : appui doux sur tout le bloc ; les boutons de l'en-tête ne bougent plus en plus du bloc */
+:root:root:root:root:root:root .pp-grp{transition:transform .36s var(--ease-press),box-shadow .36s var(--ease-press),border-color .2s}
+:root:root:root:root:root:root .pp-grp.pp-appui{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--sk);transition-duration:.11s,.11s,.2s;transition-timing-function:ease-out}
+:root:root:root:root:root:root .pp-gh :is(.pp-ghm,.pp-chv):is(:active,.js-press){transform:none}
 :root:root:root:root:root:root :is(.pp-cmp,.pp-q){transition:border-color .2s,box-shadow .2s}
 :root:root:root:root:root:root :is(.pp-cmp:focus-within,.pp-q:focus){border-color:var(--orange);box-shadow:4px 4px 0 var(--orange-d)}
 :root:root:root:root:root:root :is(h2.pp-t,.pp-sh h2,h2.pp-setroot){text-shadow:2px 2px 0 var(--orange)}
@@ -6785,7 +6825,7 @@ function switchTab(tab){
   document.body.classList.remove('in-session');
   const tb = document.getElementById('tabbar-root');
   if(tb) tb.classList.remove('tabbar-hidden');
-  document.getElementById('tab-study').style.display = tab === 'study' ? 'block' : 'none';
+  document.getElementById('tab-study').style.display = tab === 'study' ? '' : 'none';   /* v523 : '' et pas 'block' : l'accueil est en flex */
   document.getElementById('tab-browse').style.display = tab === 'browse' ? 'block' : 'none';
   document.getElementById('tab-planning').style.display = tab === 'planning' ? 'block' : 'none';
   document.getElementById('tab-quiz').style.display = 'none';
@@ -11402,6 +11442,36 @@ function ppProgressHtml(){
 }
 /* Compteur qui monte de 0 au chiffre (500 ms), seulement quand l'accueil vient d'apparaître ;
    attend la fin du splash d'ouverture pour que l'animation soit visible. */
+/* v523 : l'accueil doit tenir sur l'écran sans défiler, quelle que soit sa taille. On resserre par niveaux (c1, c2, c3),
+   puis, s'il dépasse encore, on réduit le tout (zoom). Mesures en offset* : les animations d'entrée ne les faussent pas. */
+function ppAjusterAccueil(){
+  const tab = document.getElementById('tab-study');
+  const h = tab && tab.querySelector(':scope > .pp-home');
+  if(!h || !h.offsetHeight) return;
+  const w = h.closest('.wrap');
+  h.classList.remove('pp-c1', 'pp-c2', 'pp-c3');
+  h.style.zoom = '';
+  const depasse = () => {
+    let y = 0; for(let e = w; e; e = e.offsetParent) y += e.offsetTop;
+    if(y + w.offsetHeight > document.documentElement.clientHeight + 1) return true;
+    const bas = Math.max(0, ...[...h.children].filter(e => e.offsetHeight).map(e => e.offsetTop + e.offsetHeight));
+    const haut = h.offsetParent === h.children[0].offsetParent ? h.offsetTop : 0;
+    return bas - haut > h.offsetHeight + 1;
+  };
+  for(const c of ['pp-c1', 'pp-c2', 'pp-c3']){ if(!depasse()) return; h.classList.add(c); }
+  for(let z = 0.97; z >= 0.6 && depasse(); z -= 0.03) h.style.zoom = z.toFixed(2);
+}
+(function(){
+  const lancer = () => {
+    const tab = document.getElementById('tab-study');
+    if(!tab) return;
+    new MutationObserver(ppAjusterAccueil).observe(tab, { childList:true, attributes:true, attributeFilter:['style'] });
+    window.addEventListener('resize', () => { if(!/^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName)) ppAjusterAccueil(); });
+    if(document.fonts) document.fonts.ready.then(ppAjusterAccueil);
+    ppAjusterAccueil();
+  };
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', lancer); else lancer();
+})();
 function ppCountUp(){
   const e = document.getElementById('bigN');
   if(!e || e.closest('.pp-still') || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
@@ -14508,12 +14578,42 @@ function ppFpAuto(){
   ppFp((its.find(n => n.dataset.id === ppFpId) || its[0]).dataset.id);
 }
 
-/* Replier / déplier : on bascule la classe sur place (le chevron tourne en douceur). */
+/* Replier / déplier : la liste glisse (v525). Seule la partie visible à l'écran est animée : sur 65 cartes, animer toute la hauteur saccaderait.
+   La classe « pp-glisse » reste sur la liste : l'enlever relancerait l'entrée de chaque ligne. */
 function ppBrowseToggle(btn, m){
   const g = btn.closest('.pp-grp');
   if(!g) return;
-  ppBrowseOuvert[m] = !g.classList.toggle('closed');
+  const l = g.querySelector(':scope > .pp-list');
+  const ouvrir = g.classList.contains('closed') || g.classList.contains('closing');
+  ppBrowseOuvert[m] = ouvrir;
+  const depart = l && !g.classList.contains('closed') ? l.offsetHeight : 0;   // reprend là où on en est si on retouche pendant le glissement
+  if(l && l._anim){ l._anim.onfinish = null; l._anim.cancel(); l._anim = null; }
+  if(!l || !l.animate || matchMedia('(prefers-reduced-motion:reduce)').matches){ g.classList.remove('closing'); g.classList.toggle('closed', !ouvrir); return; }
+  l.classList.add('pp-glisse');
+  g.classList.remove('closed');
+  g.classList.toggle('closing', !ouvrir);
+  const visible = Math.max(0, innerHeight - l.getBoundingClientRect().top);
+  const de = Math.min(depart, visible), a = ouvrir ? Math.min(l.scrollHeight, visible) : 0;
+  const anim = l._anim = l.animate([{ height:de + 'px', overflow:'hidden', opacity:ouvrir ? .3 : 1 }, { height:a + 'px', overflow:'hidden', opacity:ouvrir ? 1 : .3 }],
+    { duration:ouvrir ? 340 : 260, easing:'cubic-bezier(.25,.8,.25,1)', fill:'forwards' });
+  anim.onfinish = () => {
+    l._anim = null;
+    if(!ouvrir){ g.classList.add('closed'); g.classList.remove('closing'); }
+    anim.cancel();
+  };
 }
+/* v525 : appui sur l'en-tête d'une matière = tout le bloc s'enfonce d'un seul mouvement, ouvert comme fermé (120 ms minimum pour qu'on le voie). */
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest ? e.target.closest('#tab-browse .pp-gh .pp-ghm, #tab-browse .pp-gh .pp-chv') : null;
+  if(!b) return;
+  const g = b.closest('.pp-grp'), t0 = Date.now(), fin = ['pointerup','pointercancel','pointerleave'];
+  g.classList.add('pp-appui');
+  const off = ev => {
+    fin.forEach(k => b.removeEventListener(k, off));
+    setTimeout(() => g.classList.remove('pp-appui'), ev.type === 'pointercancel' ? 0 : Math.max(0, 130 - (Date.now() - t0)));
+  };
+  fin.forEach(k => b.addEventListener(k, off));
+}, { passive:true });
 
 /* Menu ⋯ d'une matière (prototype : grpMenu) */
 function ppGrpMenuHtml(m){
@@ -16173,7 +16273,7 @@ function ppSheetClose(){
 let ppToastT;
 /* v146 : Aide → « Signaler un bug » / « Me contacter » : ouvre la messagerie avec un mail prérempli (version, appareil, langue, apparence). */
 const PP_CONTACT_MAIL = 'loiccompas@ikmail.com';
-const PP_APP_VERSION = 'v521';
+const PP_APP_VERSION = 'v525';
 /* v183 : le bouton « Journal de diagnostic » (Réglages > Aide) est masqué. Le journal continue d'être écrit ; pour réafficher le bouton : true. */
 const PP_JOURNAL_VISIBLE = false;
 function ppAideMail(type){
@@ -23557,6 +23657,10 @@ function ppChoisirApparence(c){
 /* v354 : « Mises à jour » (Réglages → Aide). À CHAQUE VERSION : ajouter UNE entrée EN TÊTE de PP_NOUVEAUTES (la 1re est mise en avant,
    les autres sont repliées) et changer PP_APP_VERSION. Textes pour l'utilisateur : courts, doux, sans jargon. Format : [français, anglais]. */
 const PP_NOUVEAUTES = [
+  { v:'v525', t:["Matières plus fluides","Smoother subjects"], p:[["Dans Parcourir, la liste des cartes glisse en douceur quand tu ouvres ou fermes une matière, et l’appui sur le bloc est plus doux.","In Browse, the card list now slides smoothly when you open or close a subject, and pressing the block feels softer."]] },
+  { v:'v524', t:["Bouton d’écoute à gauche","Listen button on the left"], p:[["Le bouton pour écouter une carte est maintenant à gauche.","The button to listen to a card is now on the left."],["La recherche d’une langue s’ouvre au même endroit, sans sauter en haut de l’écran.","The language search now opens in place instead of jumping to the top of the screen."]] },
+  { v:'v523', t:["Accueil ajusté à chaque écran","A home screen that fits any phone"], p:[["L’accueil s’adapte à la taille de ton écran : sur un petit téléphone, les blocs se resserrent pour que tout tienne sans défiler.","The home screen adapts to your screen size: on a small phone, the blocks tighten up so everything fits without scrolling."]] },
+  { v:'v522', t:["Accueil bien calé","A steadier home screen"], p:[["L’accueil ne défile plus dans le vide : il tient exactement sur l’écran du téléphone.","The home screen no longer scrolls into empty space: it now fits your phone screen exactly."],["La barre de défilement sur le côté droit est masquée sur téléphone et tablette.","The scrollbar on the right is hidden on phones and tablets."]] },
   { v:'v521', t:["Images : limite claire à 40","Images: a clear limit of 40"], p:[["Au-delà de 40 images par lot, les cartes restantes sont nommées dans « Sans image » et peuvent être relancées.","Beyond 40 images per batch, the remaining cards are named under “No image” and can be retried."],["Si le stockage est plein, les cartes concernées restent aussi dans cette liste.","If storage is full, the affected cards also stay in that list."]] },
   { v:'v520', t:["Maîtrise plus discrète","Calmer mastery effect"], p:[["Pendant la séance, la carte qui volait est remplacée par un reflet doré sur la barre du bas, et le chiffre rebondit en vert.","During a session, the flying card is replaced by a golden sweep on the bottom bar, and the number bounces in green."]] },
   { v:'v519', t:["Images plus fiables","More reliable images"], p:[["Plus aucune image posée sans avoir été triée, et limite portée de 6 à 40 à la création de cartes.","No image is added without being checked, and the card-creation limit rises from 6 to 40."],["Les cartes restées sans image sont listées, avec un bouton pour relancer seulement celles-là.","Cards left without an image are listed, with a button to retry only those."]] },
@@ -26208,7 +26312,7 @@ if(RECOMPENSE_ACTIF && XP_ACTIF && window.customElements){
 <style id="voix-css">
 .pp-card .pp-foot{position:relative}
 .pp-card.a-voix .pp-body{padding-bottom:56px}
-.pp-voix{position:absolute;right:12px;bottom:calc(100% + 9px);z-index:4;display:flex;height:38px}
+.pp-voix{position:absolute;left:12px;bottom:calc(100% + 9px);z-index:4;display:flex;height:38px}
 .pp-card>.pp-voix{bottom:12px}
 .pp-voix button{display:grid;place-items:center;height:38px;padding:0;background:var(--panel);color:var(--muted);border:1.5px solid var(--line);box-shadow:0 3px 0 var(--c-edge);cursor:pointer;transition:transform .25s var(--pps),box-shadow .2s,background .2s,color .2s}
 .pp-voix button:active{transform:translateY(3px);box-shadow:0 0 0 var(--c-edge)}
@@ -26220,16 +26324,16 @@ if(RECOMPENSE_ACTIF && XP_ACTIF && window.customElements){
 .pp-voix .hp.parle{background:var(--orange);border-color:var(--orange);color:#1a0d08;box-shadow:0 3px 0 var(--orange-d)}
 .hp.parle .o1{animation:vxOnde .9s ease-in-out infinite}
 .hp.parle .o2{animation:vxOnde .9s .25s ease-in-out infinite}
-.pp-lgm{position:fixed;z-index:9000;width:214px;box-sizing:border-box;padding:8px;display:flex;flex-direction:column;gap:5px;border-radius:18px;background:var(--panel);color:var(--cream);border:1.5px solid var(--line);box-shadow:0 5px 0 var(--c-edge),0 14px 34px rgba(0,0,0,.4);font-family:var(--font-sans);transform-origin:bottom right;animation:vxOuvre .38s var(--pps) both}
+.pp-lgm{position:fixed;z-index:9000;width:214px;box-sizing:border-box;padding:8px;display:flex;flex-direction:column;gap:5px;border-radius:18px;background:var(--panel);color:var(--cream);border:1.5px solid var(--line);box-shadow:0 5px 0 var(--c-edge),0 14px 34px rgba(0,0,0,.4);font-family:var(--font-sans);transform-origin:bottom left;animation:vxOuvre .38s var(--pps) both;transition:bottom .22s ease-out}
 .pp-lgm.ferme{animation:vxFerme .18s ease-in both;pointer-events:none}
 .pp-lgm button{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;height:40px;padding:0 12px;border:0;border-radius:12px;background:var(--c-s1);color:var(--cream);font:800 14px var(--font-sans);cursor:pointer;animation:vxLigne .34s var(--pps) both;animation-delay:calc(var(--i,0)*40ms);transition:transform .2s var(--pps),background .2s}
 .pp-lgm button:active{transform:scale(.95)}
 .pp-lgm button.on{background:var(--yellow);color:#1a1405;box-shadow:0 3px 0 var(--yellow-d)}
 .pp-lgm button small{font-size:11px;opacity:.6}
 .pp-lgm .loupe{justify-content:center;background:transparent;border:1.5px dashed var(--line);color:var(--muted)}
-.pp-lgm.cherche{left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);bottom:auto;right:auto;width:min(340px,calc(100vw - 24px));margin-left:calc(min(340px,100vw - 24px) / -2);transform-origin:top center}
+.pp-lgm.cherche{justify-content:flex-end;overflow:hidden}   /* v524 : la recherche reste à la place du menu, le champ à la place de la loupe */
 .pp-lgm input{flex:none;width:100%;box-sizing:border-box;height:44px;margin:0;padding:0 14px;border-radius:13px;background:var(--c-ta,var(--bg));color:var(--cream);border:1.5px solid var(--yellow-b);font:700 16px var(--font-sans);outline:none}
-.pp-lgm .liste{display:flex;flex-direction:column;gap:5px;max-height:36vh;overflow:auto}
+.pp-lgm .liste{display:flex;flex-direction:column;gap:5px;min-height:0;max-height:36vh;overflow:auto;overscroll-behavior:contain}
 @keyframes vxOuvre{from{opacity:0;transform:translateY(12px) scale(.6)}}
 @keyframes vxFerme{to{opacity:0;transform:translateY(10px) scale(.75)}}
 @keyframes vxLigne{from{opacity:0;transform:translateY(8px)}}
@@ -26270,6 +26374,19 @@ function fermer(vite){
   if(zoneOuverte) zoneOuverte.classList.remove('ouvert');
   if(vite) m.remove(); else { m.classList.add('ferme'); setTimeout(() => m.remove(), 180); }
 }
+/* v524 : le menu reste accroché au bouton. Il ne remonte que si le clavier le cacherait. */
+function placer(){
+  const m = menu; if(!m || !zoneOuverte) return;
+  const r = zoneOuverte.getBoundingClientRect(), vv = window.visualViewport;
+  const clavier = vv ? Math.max(0, innerHeight - vv.height - vv.offsetTop) : 0;
+  const bas = Math.max(innerHeight - r.top + 10, clavier + 8);
+  m.style.left = Math.max(8, Math.min(r.left, innerWidth - m.offsetWidth - 8)) + 'px';
+  m.style.bottom = bas + 'px';
+  const liste = m.querySelector('.liste');
+  if(liste) liste.style.maxHeight = Math.max(90, Math.min(innerHeight * .36, innerHeight - bas - (vv ? vv.offsetTop : 0) - 125)) + 'px';
+}
+addEventListener('resize', placer);
+if(window.visualViewport){ visualViewport.addEventListener('resize', placer); visualViewport.addEventListener('scroll', placer); }
 const muet = el => ['pointerdown','pointerup','mousedown','touchstart','touchend','click','keydown','keyup'].forEach(n => el.addEventListener(n, e => e.stopPropagation()));   // ne pas retourner la carte ni déclencher les raccourcis
 function bouton(classe, html, label, action){
   const b = document.createElement('button'); b.type = 'button'; b.className = classe; b.innerHTML = html; b.setAttribute('aria-label', label);
@@ -26283,7 +26400,6 @@ const LOUPE = svg('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.3-4.3"/>'
 function ouvrir(zone, face, hp, texte){
   stop(); zoneOuverte = zone; zone.classList.add('ouvert');
   const m = menu = document.createElement('div'); m.className = 'pp-lgm'; m.setAttribute('data-notr', ''); muet(m);
-  const r = zone.getBoundingClientRect(); m.style.right = Math.max(8, innerWidth - r.right) + 'px'; m.style.bottom = (innerHeight - r.top + 10) + 'px';
   const choisie = () => lire()[face] || appli();
   const choisir = c => {
     const s = lire(); s[face] = c; s.rec = [c].concat(s.rec.filter(x => x !== c)).slice(0, 3);
@@ -26296,17 +26412,21 @@ function ouvrir(zone, face, hp, texte){
   };
   lire().rec.forEach((c, i) => m.appendChild(ligne(c, i)));
   const loupe = bouton('loupe', LOUPE, appli() === 'en' ? 'Search a language' : 'Chercher une langue', () => {
-    m.textContent = ''; m.classList.add('cherche'); m.style.right = m.style.bottom = '';
+    const avant = m.offsetHeight;
+    m.textContent = ''; m.classList.add('cherche');
     const champ = document.createElement('input'), liste = document.createElement('div'); champ.type = 'search'; champ.setAttribute('aria-label', 'Langue'); liste.className = 'liste';
     const avecVoix = synth.getVoices().map(code), toutes = [...new Set(BASE.concat(avecVoix))];
     const filtrer = () => {
       const q = simple(champ.value.trim()); liste.textContent = '';
       toutes.filter(c => !q || simple(nom(c) + ' ' + nom(c, c) + ' ' + c).includes(q)).forEach((c, i) => liste.appendChild(ligne(c, Math.min(i, 6), avecVoix.length > 0 && !avecVoix.includes(c))));
     };
-    champ.addEventListener('input', filtrer); m.append(champ, liste); filtrer(); champ.focus();
+    champ.placeholder = appli() === 'en' ? 'Language…' : 'Langue…';
+    champ.addEventListener('input', filtrer); m.append(liste, champ); filtrer(); placer();
+    if(m.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches) m.animate([{ height:avant + 'px' }, { height:m.offsetHeight + 'px' }], { duration:260, easing:'cubic-bezier(.2,.8,.2,1)' });
+    champ.focus({ preventScroll:true });
   });
   loupe.style.setProperty('--i', 3); m.appendChild(loupe);
-  document.body.appendChild(m);
+  document.body.appendChild(m); placer();
 }
 /* Toucher ailleurs ferme le menu (sans retourner la carte par accident). */
 document.addEventListener('click', e => { if(menu && !menu.contains(e.target) && !(zoneOuverte && zoneOuverte.contains(e.target))){ e.stopPropagation(); e.preventDefault(); fermer(); } }, true);
