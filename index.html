@@ -285,7 +285,7 @@ const SEED_STOCKAGE = { "id": "", "donnees": {} };
     "Ajoute d'abord Memoria à l'écran d'accueil pour pouvoir activer les rappels.":'First add Memoria to your Home Screen to turn on reminders.',
     'Ce navigateur ne permet pas les notifications.':'This browser does not support notifications.',
     'Safari (Mac)':'Safari (Mac)',
-    'Images trouvées sur Wikimedia Commons : vérifie-les avant d\u2019enregistrer.':'Images found on Wikimedia Commons: check them before saving.',
+    'Images trouvées sur Wikimedia Commons : vérifie-les avant d\u2019enregistrer.':'Images found on Wikimedia Commons: check them before saving.', 'Sans image :':'No image:', 'Relancer les images manquantes':'Retry missing images',
     'Aucune image trouvée pour les mots-clés de l\u2019IA.':'No image found for the AI keywords.',
     'Recherche des images...':'Searching for images...',
     'Copier':'Copy','Télécharger':'Download','Image téléchargée':'Image downloaded','Impossible de télécharger l’image':'Could not download the image','Rappel':'Reminder','Relance':'Follow-up','Aide':'Help','Signaler un bug':'Report a bug','Ouvre ton mail, déjà prérempli':'Opens your mail app, prefilled','Me contacter':'Contact me','Après 4 h':'After 4 h','Autorise-les dans les réglages du téléphone.':'Allow them in your phone settings.','1. Touche « Obtenir ma clé » · 2. « Créer une clé API » · 3. Colle-la ici.':'1. Tap “Get my key” · 2. “Create API key” · 3. Paste it here.','1. Touche ici · 2. « Créer une clé API » · 3. Colle-la ci-dessous.':'1. Tap here · 2. “Create API key” · 3. Paste it below.','Obtenir ma clé':'Get my key','Si des cartes sont à réviser.':'If cards are due.',"Revoir l'introduction":'Replay the intro'
@@ -1909,9 +1909,16 @@ body.pp-ses-on #pp-ses{display:flex;animation:ppup .3s ease-out}
 .pp-mb.pp-still{animation:none}
 .pp-mb .pp-bk{width:42px;height:42px;flex:none;border-radius:14px;background:var(--yellow);color:#1a1405;display:grid;place-items:center;box-shadow:0 3px 0 var(--yellow-d)}
 .pp-mb .pp-mi{width:46px;height:46px;flex:none;border-radius:15px;background:var(--c-gsoft);border:2px solid color-mix(in srgb,var(--green) 55%,transparent);color:var(--green);display:grid;place-items:center}
-.pp-mb .pp-mt{display:flex;flex-direction:column;line-height:1.05;min-width:0}
+.pp-mb .pp-mt{display:flex;flex-direction:column;line-height:1.05;min-width:0;font-family:inherit;font-size:inherit}
 .pp-mb .pp-mt b{font-size:28px;font-weight:800;letter-spacing:-.04em;color:var(--cream);display:inline-block;transform-origin:left center}
 .pp-mb .pp-mt b.pp-bump{animation:ppmbump .55s var(--pps)}
+.pp-mb .pp-mt b.pp-vert{animation:ppmbvert .9s var(--pps)}
+@keyframes ppmbvert{0%{transform:scale(1)}30%{transform:scale(1.5);color:var(--green)}75%{transform:scale(1.05);color:var(--green)}100%{transform:scale(1)}}
+.pp-mbfx{position:fixed;z-index:9998;pointer-events:none;box-sizing:border-box;--g:255,190,30;animation:ppmbhalo 1.3s ease-out both}
+.pp-mbfx.argentee{--g:170,190,215}
+.pp-mbfx::before{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(105deg,transparent 35%,rgba(var(--g),.55) 50%,transparent 65%) no-repeat;background-size:250% 100%;animation:ppmbray 1s cubic-bezier(.4,0,.2,1) both}
+@keyframes ppmbhalo{0%,100%{box-shadow:0 0 0 0 rgba(var(--g),0),inset 0 0 0 2px rgba(var(--g),0)}30%,65%{box-shadow:0 0 20px 3px rgba(var(--g),.6),inset 0 0 0 2px rgba(var(--g),.95)}}
+@keyframes ppmbray{from{background-position:100% 0}to{background-position:0 0}}
 .pp-mb .pp-mt span{font-size:12.5px;font-weight:800;color:var(--muted);margin-top:2px}
 .pp-kh{display:none}
 @keyframes ppmbump{0%{transform:scale(1)}40%{transform:scale(1.4);color:var(--green)}100%{transform:scale(1)}}
@@ -4726,6 +4733,9 @@ body.sans-vie .pp-mst *{animation:none!important}@media (prefers-reduced-motion:
 :root:root:root:root:root:root[data-theme="light"] .pp-ctl-add svg{color:var(--yellow)!important}
 :root:root:root:root:root:root[data-theme="light"] .pp-ctl-add svg:last-child{color:#fff!important}
 :root:root:root:root:root:root[data-theme="light"] :is(.pp-row:nth-of-type(1),.pp-stat:nth-child(2)){--sk:color-mix(in srgb,var(--yellow-d) 60%,var(--bg))}
+/* v519 : cartes sans image */
+.pc-rates ul{margin:4px 0 10px;padding-left:18px;max-height:180px;overflow:auto}
+.pc-rates li{margin:3px 0}.pc-rates small{opacity:.65}.pc-rates button{width:100%}
 /* v518 : menus = ombres grises, plus de jaune / vert / rouge (lisibilité) */
 :root:root:root:root:root:root .pp-row.pp-row.pp-row{--sk:color-mix(in srgb,var(--cream) 14%,var(--bg))}
 /* v505 : interrupteurs en pilule (la règle min-height:40px les rendait ronds), zone tactile gardée en débord */
@@ -5331,6 +5341,7 @@ function saveImportedCards(cards){
 const IMG_COTE_MAX = 720;
 const IMG_CARS_VISES = 90000;
 const IMG_BUDGET_CARS = 4200000;
+const PP_IMG_LOT_MAX = 40;   /* v521 : plafond par lot, comme Prof ; les cartes au-delà sont nommées et relançables */
 const MSG_IMG_PLEIN = "Plus de place pour les images sur cet appareil. Retire-en une ancienne d'abord.";
 const PP_IMG_IC = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg>';
 let iaImgBanque = [];   // photos données à l'IA, réduites (index 0 = « Image 1 »), '' si illisible
@@ -5377,11 +5388,16 @@ async function ppImgReduire(blob, opt){   /* v400 : opt = { cote, vises } pour a
 function ppStockageUtilise(){ return ppStockageTaille(); }
 function ppImgPlace(url, retire){ return ppStockageUtilise() + (url || '').length - (retire || 0) <= IMG_BUDGET_CARS; }
 /* Avant un ajout en lot : écarte (en partant de la fin) les images qui ne tiendraient pas. Renvoie le nombre écarté. */
-function ppImgAjusterBudget(items){
+function ppImgAjusterBudget(items, suivi){
   let reste = IMG_BUDGET_CARS - ppStockageUtilise() - items.length * 3000, perdues = 0;
   items.forEach(it => ['imageQuestion', 'imageReponse'].forEach(ch => {
     if(!it[ch]) return;
-    if(it[ch].length <= reste) reste -= it[ch].length; else { it[ch] = null; perdues++; }
+    if(it[ch].length <= reste) reste -= it[ch].length;
+    else {
+      it[ch] = null; perdues++;
+      const x = (suivi || []).find(y => y.carte === it && y.cote === ch);
+      if(x) it.imageRatee = { terme: x.terme, cote: ch, raison: 'stockage plein' };   /* v521 : elle reste dans « Sans image » */
+    }
   }));
   return perdues;
 }
@@ -5656,8 +5672,7 @@ async function ppImgResoudre(cartes, garderRecherche){
    Elle écrit alors un mot-clé (`rechercheImage`) et le côté voulu (`rechercheCote`). L'app cherche sur Wikimedia
    Commons (API publique, sans clé), télécharge la miniature de la première image utilisable et la réduit comme une
    photo (ppImgReduire). L'image arrive dans l'aperçu : l'utilisateur la garde, la change ou la retire. */
-const PROMPT_RECHERCHE_IMAGES = `Recherche d'images : par défaut, N'AJOUTE AUCUNE image et ne prends JAMAIS l'initiative d'en chercher. Ajoute le champ facultatif "rechercheImage" à une carte SEULEMENT si le texte de l'utilisateur demande explicitement une image, une illustration, une carte géographique, un schéma ou une photo pour ce sujet, et seulement pour les cartes concernées par cette demande. "rechercheImage" doit être PRÉCIS : 3 à 8 mots-clés (pas une phrase) qui combinent le sujet exact, le type d'image voulu (schéma, carte, photo, coupe, diagramme…), un détail qui distingue ce qu'on veut des sujets proches (époque, organe, région, vue, « légendé »…) et, si cela aide, un ou deux mots en anglais. Forme : "<sujet précis> <type d'image> <détail distinctif>". Ajoute aussi "rechercheCote" : "question" si l'image doit s'afficher avec la question, ou "reponse" si elle doit s'afficher avec la réponse : respecte EXACTEMENT le côté que l'utilisateur a demandé. Maximum 6 cartes avec "rechercheImage" par réponse. Si une image jointe montre déjà ce qu'il faut, utilise-la (imageQuestion / imageReponse) au lieu de ce champ. Exemple de forme : { "question": "<question>", "reponse": "<réponse>", "rechercheImage": "<mot-clé 1> <mot-clé 2> <mot-clé 3> <mot-clé 4>", "rechercheCote": "question" }.`;
-const IMG_RECHERCHE_MAX = 6;
+const PROMPT_RECHERCHE_IMAGES = `Recherche d'images : par défaut, N'AJOUTE AUCUNE image et ne prends JAMAIS l'initiative d'en chercher. Ajoute le champ facultatif "rechercheImage" à une carte SEULEMENT si le texte de l'utilisateur demande explicitement une image, une illustration, une carte géographique, un schéma ou une photo pour ce sujet, et seulement pour les cartes concernées par cette demande. "rechercheImage" doit être PRÉCIS : 3 à 8 mots-clés (pas une phrase) qui combinent le sujet exact, le type d'image voulu (schéma, carte, photo, coupe, diagramme…), un détail qui distingue ce qu'on veut des sujets proches (époque, organe, région, vue, « légendé »…) et, si cela aide, un ou deux mots en anglais. Forme : "<sujet précis> <type d'image> <détail distinctif>". Ajoute aussi "rechercheCote" : "question" si l'image doit s'afficher avec la question, ou "reponse" si elle doit s'afficher avec la réponse : respecte EXACTEMENT le côté que l'utilisateur a demandé. Maximum 40 cartes avec "rechercheImage" par réponse. Si une image jointe montre déjà ce qu'il faut, utilise-la (imageQuestion / imageReponse) au lieu de ce champ. Exemple de forme : { "question": "<question>", "reponse": "<réponse>", "rechercheImage": "<mot-clé 1> <mot-clé 2> <mot-clé 3> <mot-clé 4>", "rechercheCote": "question" }.`;
 const IMG_WIKI_API = 'https://commons.wikimedia.org/w/api.php';
 async function ppFetchDelai(url, ms, annul){
   const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms || 10000);
@@ -5704,23 +5719,39 @@ async function ppImgChercherWikimedia(mot, passer, annul){
   for(const q of essais){ if(annul && annul.aborted) return ''; const r = await ppImgEssaiWikimedia(q, passer, annul); if(r) return r; }
   return '';
 }
-/* Pour chaque carte portant `rechercheImage`, cherche l'image (en parallèle, 6 au plus) et la pose du bon côté.
-   Efface toujours les champs de recherche. Renvoie { trouvees, ratees, perdues }. */
-async function ppImgChercherPourCartes(cartes, annul){
+/* Pour chaque carte portant `rechercheImage`, cherche l'image et la pose du bon côté, 40 recherches au plus par lot.
+   Les cartes au-delà de 40 ne sont pas ignorées : elles sont nommées dans « Sans image » et relançables.
+   Efface toujours les champs de recherche. Renvoie { trouvees, ratees, perdues, reportees }. */
+async function ppImgChercherPourCartes(cartes, annul, demande, toutesCartes){
   const cibles = [];
   cartes.forEach(c => {
     const mot = typeof c.rechercheImage === 'string' ? c.rechercheImage.trim() : '';
     const cote = c.rechercheCote === 'reponse' ? 'imageReponse' : 'imageQuestion';
     delete c.rechercheImage; delete c.rechercheCote;
-    if(mot && cibles.length < IMG_RECHERCHE_MAX && !c[cote]) cibles.push({ c, mot, cote });
+    if(mot && !c[cote]) cibles.push({ terme: mot, cote, carte: c, avantRatee: c.imageRatee || null });
   });
-  if(!cibles.length) return { trouvees: 0, ratees: 0, perdues: 0 };
-  const urls = await Promise.all(cibles.map(x => ppImgChercherWikimedia(x.mot, 0, annul)));
-  if(annul && annul.aborted) return { annule: true, trouvees: 0, ratees: 0, perdues: 0 };   /* v378 : annulé : aucune image posée, les cartes restent telles quelles */
-  let trouvees = 0, ratees = 0;
-  cibles.forEach((x, i) => { if(urls[i]){ x.c[x.cote] = urls[i]; trouvees++; } else ratees++; });
-  const perdues = ppImgAjusterBudget(cartes);
-  return { trouvees, ratees, perdues };
+  if(!cibles.length) return { trouvees: 0, ratees: 0, perdues: 0, reportees: 0 };
+  const aChercher = cibles.slice(0, PP_IMG_LOT_MAX), reportees = cibles.slice(PP_IMG_LOT_MAX);
+  reportees.forEach(x => { x.carte.imageRatee = { terme: x.terme, cote: x.cote, raison: 'limite de 40 images par lot' }; });
+  const d = String(demande || ''), dem = d.length > 800 ? d.slice(0, 400) + ' … ' + d.slice(-400) : d;
+  const urls = await ppImgTrouverLot(aChercher, dem, aChercher.length > 3 ? { cote: 520, vises: 32000, annul } : { annul });
+  if(annul && annul.aborted){
+    cibles.forEach(x => { if(x.avantRatee) x.carte.imageRatee = x.avantRatee; else delete x.carte.imageRatee; });
+    return { annule: true, trouvees: 0, ratees: 0, perdues: 0, reportees: 0 };   /* v378 : annulé : aucune image posée, les cartes restent telles quelles */
+  }
+  let trouvees = 0, ratees = reportees.length;
+  aChercher.forEach((x, i) => {
+    if(urls[i]){ x.carte[x.cote] = urls[i]; delete x.carte.imageRatee; trouvees++; }
+    else{ x.carte.imageRatee = { terme: x.terme, cote: x.cote, raison: (urls.raisons && urls.raisons[i]) || 'introuvable' }; ratees++; }
+  });
+  const perdues = ppImgAjusterBudget(toutesCartes || cartes, aChercher);
+  aChercher.forEach((x, i) => {
+    if(urls[i] && !x.carte[x.cote]){
+      if(!x.carte.imageRatee) x.carte.imageRatee = { terme: x.terme, cote: x.cote, raison: 'stockage plein' };
+      trouvees--; ratees++;
+    }
+  });
+  return { trouvees, ratees, perdues, reportees: reportees.length };
 }
 
 /* ================= v122 : visionneuse d'image (agrandir au toucher) =================
@@ -8063,7 +8094,7 @@ AUTRES
 - "image_carte" : voir IMAGES.
 - "retirer_image" {"matiere":"nom exact","cote":"question"|"reponse"|"les_deux"} (ou {"ids":[…]} au lieu de "matiere") : RETIRE les images des cartes, en UNE SEULE action pour toute la matière, sans l'écrire carte par carte. « retire toutes les images » = "cote":"les_deux". N'utilise JAMAIS "image_carte" pour retirer une image.
 
-IMAGES : par défaut N'AJOUTE AUCUNE image ; seulement si l'utilisateur en demande une, ou si elle est vraiment indispensable pour comprendre (carte géographique, schéma, anatomie…). Dans le chat : champ "image" = mot-clé précis de 2 à 5 mots (nom propre ou nom anglais, ex. « Treaty of Rome signing ») ; l'appli cherche sur Wikimedia Commons et affiche la première image sous ton message ; une seule par réponse, sinon "image":"". Tu ne la vois pas : n'affirme jamais ce qu'elle montre, dis seulement que tu en as cherché une. Sur une carte : dans "creer", ajoute "rechercheImage" (mot-clé) et "rechercheCote":"question" ou "reponse" ; pour une carte existante, action "image_carte" {"id":"…","terme":"mot-clé","cote":"question"|"reponse"} : UNE action par carte, 40 au maximum par réponse. "cote" = EXACTEMENT le côté que l'utilisateur a nommé (« en réponse », « sur la réponse » → "reponse" ; « en question » → "question") : ne mets jamais "question" par habitude ; s'il ne précise pas, "question". Même règle pour "rechercheCote". Tu PEUX mettre des images sur les cartes (« ajoute une image aux cartes », « mets une image sur chaque pays ») : ne dis jamais le contraire ni que c'est à faire à la main. S'il dit « toutes les cartes », « tous les pays » ou nomme la matière, propose une action pour CHAQUE carte de la matière listée, sans en oublier (le "terme" décrit EXACTEMENT l'image demandée : sujet en anglais + type d'image + cadrage, ex. « Italy blank locator map Europe » pour une carte vierge un peu dézoomée, « Italy flag » seulement si on demande un drapeau ; ne remplace jamais le type d'image demandé par un autre ; l'appli affine ensuite la recherche) ; au-delà de 40, traite les 40 premières et dis combien il en reste. Tu ne peux pas créer ni dessiner d'image toi-même.
+IMAGES : par défaut N'AJOUTE AUCUNE image ; seulement si l'utilisateur en demande une, ou si elle est vraiment indispensable pour comprendre (carte géographique, schéma, anatomie…). Dans le chat : champ "image" = mot-clé précis de 2 à 5 mots (nom propre ou nom anglais, ex. « Treaty of Rome signing ») ; l'appli cherche sur Wikimedia Commons et affiche la première image sous ton message ; une seule par réponse, sinon "image":"". Tu ne la vois pas : n'affirme jamais ce qu'elle montre, dis seulement que tu en as cherché une. Sur une carte : dans "creer", ajoute "rechercheImage" (mot-clé) et "rechercheCote":"question" ou "reponse" ; pour une carte existante, action "image_carte" {"id":"…","terme":"mot-clé","cote":"question"|"reponse"} : UNE action par carte, 40 recherches d’images au maximum par réponse, toutes actions confondues. "cote" = EXACTEMENT le côté que l'utilisateur a nommé (« en réponse », « sur la réponse » → "reponse" ; « en question » → "question") : ne mets jamais "question" par habitude ; s'il ne précise pas, "question". Même règle pour "rechercheCote". Tu PEUX mettre des images sur les cartes (« ajoute une image aux cartes », « mets une image sur chaque pays ») : ne dis jamais le contraire ni que c'est à faire à la main. S'il dit « toutes les cartes », « tous les pays » ou nomme la matière, propose une action pour CHAQUE carte de la matière listée, sans en oublier (le "terme" décrit EXACTEMENT l'image demandée : sujet en anglais + type d'image + cadrage, ex. « Italy blank locator map Europe » pour une carte vierge un peu dézoomée, « Italy flag » seulement si on demande un drapeau ; ne remplace jamais le type d'image demandé par un autre ; l'appli affine ensuite la recherche) ; au-delà de 40, traite les 40 premières et dis combien il en reste. Tu ne peux pas créer ni dessiner d'image toi-même.
 
 LOTS ET COURS COLLÉ : un cours collé ou un document joint avec une demande de cartes se découpe en cartes courtes (actions "creer", selon CARTES QUE TU CRÉES) ; s'il touche plusieurs matières, répartis les cartes ("matiere" exacte) et propose "matiere" pour celles qui n'existent pas. Si la demande dépasse les limites (60 "creer" ou 3 "matiere" par réponse ; ex. 24 matières à créer, long document à découper), ne la mets JAMAIS en entier : traite SEULEMENT le lot 1, commence "reponse" par « Lot 1 sur N » et mets "suite":true. Un lot = ses actions COMPLÈTES (l'action "matiere" du groupe + UNE action "creer" par carte du groupe), jamais une phrase qui annonce un bouton. Après « Appliquer », l'appli t'envoie toute seule « Lot suivant » (avec le document de départ de nouveau joint s'il y en avait un) : prépare le lot suivant en reprenant exactement où le précédent s'est arrêté (relis les « Info de l'application »), commence par « Lot k sur N », garde "suite":true tant qu'il reste des lots, "suite":false au dernier et dans toute réponse normale. Ne redemande JAMAIS le document ni de confirmation entre deux lots.
 
@@ -9071,6 +9102,7 @@ function pcActionsRestaure(m){
   if(g.e === 'ok' || g.e === 'ko' || g.e === 'undo'){
     const box = document.createElement('div'); box.className = 'pc-act'; box._g = g;
     pcBoxEtat(box, g.e, escapeHtml(g.t || (g.e === 'ok' ? 'Appliqué' : g.e === 'undo' ? 'Annulé' : 'Actions ignorées')), g.r ? '<p>' + escapeHtml(g.r) + '</p>' : '', true);
+    pcImgRatesHtml(box, g);
     if(g.e === 'ok' && g.u && pcLot && pcLot.u === g.u){   /* v409 : le dernier lot reste annulable après un aller-retour hors de Prof (pendant 30 min) */
       if(Date.now() < pcLot.fin){ const b = document.createElement('button'); b.type = 'button'; b.className = 'pp-sec pc-un'; b.textContent = 'Annuler'; box.appendChild(b); pcLot.btn = b; b.onclick = () => pcAnnuler(box); }
       else pcLotExpire(g.u);
@@ -9433,7 +9465,7 @@ async function ppImgChoisirCandidat(jobs, cartes, cands, demande, annul){
   const schema = { type: 'OBJECT', properties: { choix: { type: 'ARRAY', items: { type: 'OBJECT', properties: { i: { type: 'INTEGER' }, k: { type: 'INTEGER' } }, required: ['i', 'k'] } } }, required: ['choix'] };
   const j = await ppImgIAJson(sys, texte, schema, 40000, annul);
   if(!j || !Array.isArray(j.choix)) return null;
-  const res = jobs.map(() => 0);   /* carte oubliée par l'IA : le premier candidat, comme avant */
+  const res = jobs.map(() => null);   /* v519 : carte oubliée par l'IA = non triée, rien n'est posé */
   j.choix.forEach(x => { if(x && Number.isInteger(x.i) && x.i >= 0 && x.i < jobs.length && Number.isInteger(x.k)) res[x.i] = x.k; });
   return res;
 }
@@ -9552,7 +9584,7 @@ async function ppImgRecoursWeb(idx, jobs, cartes, qs, sujets, cands, rang, jug, 
   if(utiles.length && !(annul && annul.aborted)){
     try{ await ppImgMiniaturesWeb(utiles.flatMap(x => x.l), annul); }catch(e){}
     const sous = await ppImgChoisirVisuel(utiles.map(x => jobs[x.i]), utiles.map(x => cartes[x.i]), utiles.map(x => x.l), demande, annul);
-    utiles.forEach((x, n) => { cands[x.i] = x.l; rang[x.i] = sous[n] === null ? x.l.map((_, k) => k) : sous[n]; jug[x.i] = sous[n] !== null; });
+    utiles.forEach((x, n) => { cands[x.i] = x.l; rang[x.i] = sous[n] || []; jug[x.i] = sous[n] !== null; });
   }
 }
 async function ppImgPreparerLot(jobs, demande, opt){
@@ -9594,21 +9626,22 @@ async function ppImgPreparerLot(jobs, demande, opt){
     const non = rang.map((r, i) => r === null ? i : -1).filter(i => i >= 0);
     if(non.length && !(annul && annul.aborted)){   /* secours : choix sur les titres seulement, pour les demandes que le tri visuel n'a pas jugées */
       const choix = await ppImgChoisirCandidat(non.map(i => jobs[i]), non.map(i => cartes[i]), non.map(i => cands[i]), demande, annul);
-      if(choix) non.forEach((i, n) => { const k = choix[n]; rang[i] = (k >= 0 && cands[i][k]) ? [k] : []; });
+      if(choix) non.forEach((i, n) => { const k = choix[n]; if(k !== null) rang[i] = cands[i][k] ? [k] : []; });
     }
-    jug = rang.map(r => r !== null);   /* sinon (IA muette : quota, réseau) : ordre brut de Wikimedia */
-    rang = rang.map((r, i) => r === null ? cands[i].map((_, k) => k) : r);
+    rang = rang.map((r, i) => (r === null && !cands[i].length) ? [] : r);   /* rien à trier : on tentera le web */
+    jug = rang.map(r => r !== null);
+    rang = rang.map(r => r || []);   /* v519 : IA muette (quota, réseau) = rien n'est posé */
   }
   /* v412 : dernier recours pour les demandes sans image acceptable : recherche web (Openverse, par le Worker), puis nouveau tri visuel sur ces seules demandes */
   const web = { essais: 0, cartes: 0, avecResultats: 0, etat: PP_WEB.etat };
-  const manque = rang.map((r, i) => r.length ? -1 : i).filter(i => i >= 0);
+  const manque = rang.map((r, i) => (r.length || !jug[i]) ? -1 : i).filter(i => i >= 0);
   await ppImgRecoursWeb(manque, jobs, cartes, qs, sujets, cands, rang, jug, demande, annul, web);
   web.etat = PP_WEB.etat;
   return { cands, rang, jug, web, qs, sujets, cartes };
 }
 async function ppImgTrouverLot(jobs, demande, opt){
   const urls = new Array(jobs.length).fill('');
-  const diag = { sans: 0, ecart: 0, dl: 0, causes: {} }; urls.diag = diag;   /* v411 : pourquoi une image manque (affiché dans le bilan) */
+  const diag = { sans: 0, tri: 0, ecart: 0, dl: 0, causes: {} }; urls.diag = diag; urls.raisons = [];   /* v411 : pourquoi une image manque (affiché dans le bilan) */
   const lot = await ppImgPreparerLot(jobs, demande, opt);
   const annul = opt && opt.annul, arret = () => !!(annul && annul.aborted);
   const telecharger = idx => ppImgPool(idx.length, async n => {
@@ -9633,26 +9666,27 @@ async function ppImgTrouverLot(jobs, demande, opt){
   web.etat = PP_WEB.etat; diag.web = web;
   jobs.forEach((j, i) => {
     if(urls[i]) return;
-    if(!lot.cands[i].length) diag.sans++;
-    else if(!lot.rang[i].length) diag.ecart++;
+    if(!lot.cands[i].length){ diag.sans++; urls.raisons[i] = 'aucun résultat'; }
+    else if(lot.jug[i] === false){ diag.tri++; urls.raisons[i] = 'non triée : Gemini n’a pas répondu'; }
+    else if(!lot.rang[i].length){ diag.ecart++; urls.raisons[i] = 'aucune image assez proche'; }
     else{
-      diag.dl++;
+      diag.dl++; urls.raisons[i] = 'téléchargement impossible';
       if(lot.cands[i][0] && lot.cands[i][0].web) noter(i);   /* les échecs Wikimedia ont déjà été notés plus haut */
     }
   });
   return urls;
 }
 /* v263 : cherche sur Wikimedia les images demandées (cartes créées ou existantes) et les pose ; mémorise l'état d'avant pour « Annuler ». */
-async function pcImagesApres(jobs, anciennes, signal, uLot){
-  let ok = 0, ratees = 0, pleines = 0;
-  /* v400 : requêtes reformulées par l'IA + choix du bon candidat ; en lot (plus de 3 images), images allégées pour que TOUTES tiennent dans le stockage (avant : ~5 sur 27) */
-  const urls = await ppImgTrouverLot(jobs, pcDemandeImages(), jobs.length > 3 ? { cote: 520, vises: 32000, annul: signal } : { annul: signal });
-  if(signal && signal.aborted) return;   /* v409 : « Annuler » pendant la recherche : rien n'est posé */
+/* v519 : pose les images trouvées et garde la liste des cartes restées sans image */
+function pcImgPoser(jobs, urls, anciennes){
+  let ok = 0, ratees = 0, pleines = 0; const rates = [];
   jobs.forEach((j, i) => {
     const c = CARDS.find(k => k.id === j.id), url = urls[i];
-    if(!c || !url){ ratees++; return; }
+    if(!c){ ratees++; return; }
     const iq = c.imageQuestion || '', ir = c.imageReponse || '', ancien = j.cote === 'imageQuestion' ? iq : ir;
-    if(!ppImgPlace(url, (ancien || '').length)){ pleines++; return; }
+    const rate = r => rates.push({ id: c.id, terme: j.terme, cote: j.cote, avant: ancien.length, r });
+    if(!url){ ratees++; rate((urls.raisons && urls.raisons[i]) || 'introuvable'); return; }
+    if(!ppImgPlace(url, ancien.length)){ pleines++; rate('stockage plein'); return; }
     anciennes.push({ id: c.id, iq, ir });
     if(j.cote === 'imageQuestion') c.imageQuestion = url; else c.imageReponse = url;
     c.derniereModification = new Date().toISOString();
@@ -9661,28 +9695,81 @@ async function pcImagesApres(jobs, anciennes, signal, uLot){
     ok++;
   });
   if(ok){ try{ pcRefresh(); if(activeTab === 'browse') renderBrowse(); }catch(e){} envoyerVersSync(); }
+  return { ok, ratees, pleines, rates };
+}
+function pcNomCarte(c){
+  const t = s => String(s || '').replace(/\s+/g, ' ').trim(), n = t(c.question) + (t(c.reponse) ? ' → ' + t(c.reponse) : '');
+  return n.length > 70 ? n.slice(0, 69) + '…' : n;
+}
+function pcImgRatesHtml(box, g){
+  box.querySelectorAll(':scope > .pc-rates').forEach(x => x.remove());
+  if(!g || g.e !== 'ok' || !Array.isArray(g.ri)) return;
+  const noms = g.ri.map(x => { const c = CARDS.find(k => k.id === x.id); return c ? '<li>' + escapeHtml(pcNomCarte(c)) + ' <small>' + escapeHtml(x.r || '') + '</small></li>' : ''; }).join('');
+  if(!noms) return;
+  const z = document.createElement('div'); z.className = 'pc-rates';
+  z.innerHTML = '<p>Sans image :</p><ul>' + noms + '</ul><button type="button" class="pp-sec">Relancer les images manquantes</button>';
+  const b = z.querySelector('button'); b.onclick = () => pcImgRelancer(g.u, b);
+  box.insertBefore(z, box.querySelector(':scope > .pc-un'));
+}
+/* la liste est gardée dans la conversation : le bouton est encore là quand on revient sur Prof */
+function pcImgRates(u, rates, demande){
+  const m = u && pcConv.find(x => x && x.g && x.g.u === u); if(!m) return;
+  m.g.ri = rates; m.g.rd = String(demande || '').slice(0, 800); try{ pcSauve(); }catch(e){}
+  const box = [...document.querySelectorAll('.pc-act')].find(b => b._g && b._g.u === u);
+  if(box) pcImgRatesHtml(box, m.g);
+}
+async function pcImgRelancer(u, bouton){
+  const conv = () => (pcConv.find(x => x && x.g && x.g.u === u) || {}).g;
+  const g = conv(); if(!g || !Array.isArray(g.ri)) return;
+  bouton.disabled = true; bouton.textContent = 'Recherche en cours…';
+  /* une carte qui a reçu une image entre-temps (photo ajoutée à la main) n'est pas écrasée */
+  const jobs = g.ri.filter(x => { const c = CARDS.find(k => k.id === x.id); return c && (c[x.cote] || '').length === x.avant; });
+  const aChercher = jobs.slice(0, PP_IMG_LOT_MAX), reportees = jobs.slice(PP_IMG_LOT_MAX).map(x => ({ ...x, r: 'limite de 40 images par lot' }));
+  let urls = [];
+  try{ if(aChercher.length) urls = await ppImgTrouverLot(aChercher, g.rd, aChercher.length > 3 ? { cote: 520, vises: 32000 } : {}); }catch(e){}
+  const apres = conv(); if(!apres || apres.e !== 'ok') return;   /* « Annuler » pendant la recherche */
+  const res = pcImgPoser(aChercher, urls, (pcLot && pcLot.u === u && pcLot.anciennes) || []);
+  res.rates = res.rates.concat(reportees);
+  pcImgRates(u, res.rates, apres.rd);
+  ppToast(res.ok + ' image' + (res.ok > 1 ? 's' : '') + ' ajoutée' + (res.ok > 1 ? 's' : '') + (res.rates.length ? ' · encore ' + res.rates.length + ' sans image' : ''));
+}
+async function pcImagesApres(jobs, anciennes, signal, uLot){
+  /* v400 : requêtes reformulées par l'IA + choix du bon candidat ; en lot (plus de 3 images), images allégées pour que TOUTES tiennent dans le stockage (avant : ~5 sur 27) */
+  const demande = pcDemandeImages();
+  const aChercher = jobs.slice(0, PP_IMG_LOT_MAX);
+  const reportees = jobs.slice(PP_IMG_LOT_MAX).map(j => {
+    const c = CARDS.find(k => k.id === j.id);
+    return c ? { id: c.id, terme: j.terme, cote: j.cote, avant: (c[j.cote] || '').length, r: 'limite de 40 images par lot' } : null;
+  }).filter(Boolean);
+  const urls = await ppImgTrouverLot(aChercher, demande, aChercher.length > 3 ? { cote: 520, vises: 32000, annul: signal } : { annul: signal });
+  if(signal && signal.aborted) return;   /* v409 : « Annuler » pendant la recherche : rien n'est posé */
+  const pose = pcImgPoser(aChercher, urls, anciennes);
+  const ok = pose.ok, ratees = pose.ratees, pleines = pose.pleines, rates = pose.rates.concat(reportees);
   const dg = urls.diag;   /* v411 : on dit pourquoi, pour savoir quoi corriger */
-  const det = (dg && ratees) ? ' (' + [dg.sans ? dg.sans + ' sans résultat' : '', dg.ecart ? dg.ecart + ' écartée' + (dg.ecart > 1 ? 's' : '') + ' par l’IA : aucune image assez proche' : '', dg.dl ? dg.dl + ' non téléchargée' + (dg.dl > 1 ? 's' : '') : '', Object.keys(dg.causes || {}).length ? 'essais ratés : ' + Object.keys(dg.causes).map(k => k + ' ×' + dg.causes[k]).join(', ') : '', (dg.web && dg.web.cartes) ? 'recherche web essayée pour ' + dg.web.cartes + ', résultats pour ' + dg.web.avecResultats : '', (dg.web && dg.web.etat === 'absente') ? 'recherche web non activée (clés Openverse absentes du Worker)' : (dg.web && dg.web.etat === 'refusee') ? 'recherche web refusée : clé ou quota' : (dg.web && dg.web.etat === 'sanscode') ? 'recherche web : code de synchro nécessaire' : ''].filter(Boolean).join(', ') + ')' : '';
-  const bilan = ok ? (ok + ' image' + (ok > 1 ? 's' : '') + ' ajoutée' + (ok > 1 ? 's' : '')) + (ratees ? ' · ' + ratees + ' introuvable' + (ratees > 1 ? 's' : '') + det : '') + (pleines ? ' · ' + pleines + ' non ajoutée' + (pleines > 1 ? 's' : '') + ' (stockage plein)' : '') : (pleines ? 'stockage plein : image non ajoutée' : 'aucune image trouvée' + det);
+  const det = (dg && ratees) ? ' (' + [dg.sans ? dg.sans + ' sans résultat' : '', dg.tri ? dg.tri + ' non triée' + (dg.tri > 1 ? 's' : '') + ' (Gemini n’a pas répondu)' : '', dg.ecart ? dg.ecart + ' écartée' + (dg.ecart > 1 ? 's' : '') + ' par l’IA : aucune image assez proche' : '', dg.dl ? dg.dl + ' non téléchargée' + (dg.dl > 1 ? 's' : '') : '', Object.keys(dg.causes || {}).length ? 'essais ratés : ' + Object.keys(dg.causes).map(k => k + ' ×' + dg.causes[k]).join(', ') : '', (dg.web && dg.web.cartes) ? 'recherche web essayée pour ' + dg.web.cartes + ', résultats pour ' + dg.web.avecResultats : '', (dg.web && dg.web.etat === 'absente') ? 'recherche web non activée (clés Openverse absentes du Worker)' : (dg.web && dg.web.etat === 'refusee') ? 'recherche web refusée : clé ou quota' : (dg.web && dg.web.etat === 'sanscode') ? 'recherche web : code de synchro nécessaire' : ''].filter(Boolean).join(', ') + ')' : '';
+  const bilan = (ok ? (ok + ' image' + (ok > 1 ? 's' : '') + ' ajoutée' + (ok > 1 ? 's' : '')) + (ratees ? ' · ' + ratees + ' introuvable' + (ratees > 1 ? 's' : '') + det : '') + (pleines ? ' · ' + pleines + ' non ajoutée' + (pleines > 1 ? 's' : '') + ' (stockage plein)' : '') : (pleines ? 'stockage plein : image non ajoutée' : 'aucune image trouvée' + det)) + (reportees.length ? ' · ' + reportees.length + ' non cherchée' + (reportees.length > 1 ? 's' : '') + ' (limite de 40, relançable' + (reportees.length > 1 ? 's' : '') + ')' : '');
+  pcImgRates(uLot, rates, demande);
   pcLotTexte(uLot, PC_IMG_ATTENTE(jobs.length), bilan);   /* v409 : le résultat remplace « recherche en cours » dans la carte Appliqué (visible aussi en revenant sur Prof) */
   ppToast(bilan.charAt(0).toUpperCase() + bilan.slice(1));
 }
 /* v263 : image demandée par Prof dans sa réponse, affichée sous la bulle.
    v277 : le mot-clé est gardé avec le message (m.i) : en rouvrant la conversation, l'image est cherchée de nouveau (elle n'est pas stockée, trop lourde).
    `sans` = bulle d'une conversation rechargée : pas de défilement, et rien d'affiché si l'image est introuvable. */
+const PP_IMG_CHAT = new Map();   /* v519 : évite de retrier la même image (quota Gemini) */
 async function pcImageChat(bulle, terme, sans){
   if(!bulle || !terme) return;
   const z = document.createElement('div'); z.className = 'pc-imgz'; z.textContent = 'Je cherche une image…'; bulle.appendChild(z);
   const ctlI = new AbortController();   /* v378 : petit carré « arrêter » à côté du texte */
   const bs = document.createElement('button'); bs.type = 'button'; bs.className = 'pc-imgstop'; bs.setAttribute('aria-label', 'Arrêter la recherche'); bs.innerHTML = GM_SVG_STOP; bs.onclick = () => ctlI.abort(); z.appendChild(bs);
-  let url = ''; try{ url = await ppImgChercherWikimedia(terme, 0, ctlI.signal); }catch(e){}
+  let url = PP_IMG_CHAT.get(terme) || '';
+  if(!url) try{ url = (await ppImgTrouverLot([{ terme, cote: 'imageQuestion' }], pcDemandeImages(), { annul: ctlI.signal }))[0] || ''; if(url) PP_IMG_CHAT.set(terme, url); }catch(e){}
   if(!z.isConnected) return;
   if(ctlI.signal.aborted){ z.remove(); return; }
   if(!url){ if(sans) z.remove(); else z.textContent = 'Pas d’image trouvée pour « ' + terme + ' »'; return; }
   const f = bulle.closest('#pc-feed'), bas = !!(f && f.scrollHeight - f.scrollTop - f.clientHeight < 200);
   z.innerHTML = ''; const im = document.createElement('img'); im.className = 'pc-img'; im.src = url; im.alt = terme; im.onclick = () => ppZoomOuvrir(url, im);
   if(bas) im.onload = () => { f.scrollTop = f.scrollHeight; };
-  const cap = document.createElement('small'); cap.textContent = terme + ' · Wikimedia Commons';
+  const cap = document.createElement('small'); cap.textContent = terme;
   z.appendChild(im); z.appendChild(cap); if(!sans) pcBas();
 }
 function pcAppliquer(choix, box, toutes){
@@ -9912,7 +9999,7 @@ function pcAppliquer(choix, box, toutes){
   if(echec) p.push('ajouts annulés : stockage plein');
   notes.forEach(n => p.push(n));
   if(touche && pcLot && pcLot.btn) pcLot.btn.remove(); /* « Annuler » ne défait que le dernier lot */
-  if(imgJobs.length){ const anciennes = [], ctlImg = new AbortController(); lot.defaire.push(() => { ctlImg.abort(); for(const o of anciennes){ const k = CARDS.find(x => x.id === o.id); if(!k) continue; const avQ = k.imageQuestion, avR = k.imageReponse; k.imageQuestion = o.iq; k.imageReponse = o.ir; k.derniereModification = new Date().toISOString(); ppImgEnregistrer(o.id, o.iq, o.ir); saveLocalOverlay(o.id, { derniereModification: k.derniereModification }); ppImgNoterRetraits(k, avQ, avR); } try{ pcRefresh(); renderBrowse(); }catch(e){} }); pcImagesApres(imgJobs, anciennes, ctlImg.signal, lot.u); p.push(PC_IMG_ATTENTE(imgJobs.length)); }
+  if(imgJobs.length){ const anciennes = [], ctlImg = new AbortController(); lot.anciennes = anciennes; lot.defaire.push(() => { ctlImg.abort(); for(const o of anciennes){ const k = CARDS.find(x => x.id === o.id); if(!k) continue; const avQ = k.imageQuestion, avR = k.imageReponse; k.imageQuestion = o.iq; k.imageReponse = o.ir; k.derniereModification = new Date().toISOString(); ppImgEnregistrer(o.id, o.iq, o.ir); saveLocalOverlay(o.id, { derniereModification: k.derniereModification }); ppImgNoterRetraits(k, avQ, avR); } try{ pcRefresh(); renderBrowse(); }catch(e){} }); pcImagesApres(imgJobs, anciennes, ctlImg.signal, lot.u); p.push(PC_IMG_ATTENTE(imgJobs.length)); }
   const aUndo = lot.creees.length || lot.modif.length || lot.suppr.length || lot.matieres.length || lot.defaire.length;
   pcNote("[Info de l'application : l'utilisateur a APPLIQUÉ ce que tu proposais : " + decrit + '.' + (decoche.length ? ' Il a DÉCOCHÉ, donc NON appliqué : ' + pcDecritListe(decoche) + '.' : '') + (ignorees ? ' ' + ignorees + ' action(s) non appliquée(s) car la carte avait changé entre-temps.' : '') + (echec ? ' Les ajouts ont échoué (stockage plein).' : '') + ']');
   pcBoxEtat(box, 'ok', 'Appliqué', `<p>${p.join(' · ') || (synth ? 'Synthèse ouverte' : 'Aucun changement')}</p>` + (aUndo ? '<button type="button" class="pp-sec pc-un">Annuler</button>' : ''));
@@ -15898,6 +15985,26 @@ function ppApercuMatChoisir(i){
   iaCartesPreview.matiere = l[i];
   ppSheetClose(); renderAdd();
 }
+/* v519 : cartes de l'aperçu restées sans image, avec relance de celles-là seulement */
+let ppImgRelanceEnCours = false;
+function ppApercuRates(cs){
+  const rates = cs.map((c, i) => c.imageRatee && !c[c.imageRatee.cote] ? { c, i } : null).filter(Boolean);
+  if(!rates.length) return '';
+  const noms = rates.map(({ c, i }) => {
+    const nom = String(c.question || c.reponse || 'Carte sans texte').replace(/\s+/g, ' ').trim();
+    const court = nom.length > 70 ? nom.slice(0, 69) + '…' : nom;
+    return `<li>Carte ${i + 1} : ${ppEsc(court)}${c.imageRatee.raison ? ' <small>(' + ppEsc(c.imageRatee.raison) + ')</small>' : ''}</li>`;
+  }).join('');
+  return `<div class="pp-src"><span><b>Sans image :</b><ul>${noms}</ul></span><button type="button" class="pp-invc" onclick="ppImgRelancerApercu()" ${ppImgRelanceEnCours ? 'disabled' : ''}>${ppImgRelanceEnCours ? 'Recherche…' : 'Relancer'}</button></div>`;
+}
+async function ppImgRelancerApercu(){
+  const p = iaCartesPreview; if(!p || ppImgRelanceEnCours) return;
+  const cs = p.cartes.filter(c => c.imageRatee && !c[c.imageRatee.cote]);
+  cs.forEach(c => { c.rechercheImage = c.imageRatee.terme; c.rechercheCote = c.imageRatee.cote === 'imageReponse' ? 'reponse' : 'question'; });
+  ppImgRelanceEnCours = true; renderAdd();
+  try{ const r = await ppImgChercherPourCartes(cs, null, iaCoursOriginal, p.cartes); if(r.perdues > 0) ppToast(MSG_IMG_PLEIN); }
+  finally{ ppImgRelanceEnCours = false; if(iaCartesPreview === p) renderAdd(); }
+}
 /* ---- aperçu des cartes générées ---- */
 function ppViewApercu(){
   const { matiere: s, cartes: cs } = iaCartesPreview;
@@ -15910,6 +16017,7 @@ function ppViewApercu(){
   <div class="pp-src"><i>${PP_IC.spark}</i><span><b>${n} carte${n > 1 ? 's' : ''} générée${n > 1 ? 's' : ''}</b> pour <b>${ppEsc(s)}</b>. Relis, modifie ou complète avant d'ajouter.</span></div>${ppQualiteHtml(ppQualiteCartes(cs.map(c=>({matiere:s,question:c.question,reponse:c.reponse,imageQuestion:c.imageQuestion,imageReponse:c.imageReponse})), CARDS))}
   ${ppMsgBlock()}
   <div class="pp-pvbar"><button type="button" class="pp-invc pp-pvmat" onclick="ppApercuMatSheet()" aria-label="Changer de matière">Matière : <b>${ppEsc(s)}</b>${PP_IC.edit.replace(/17/g, '14')}</button><span class="pp-pvg"><button class="pp-invc ${all ? 'on' : ''}" onclick="toggleToutInverserPreview()">${PP_IC.swap}Tout inverser</button><button class="pp-invc ${allEc ? 'on' : ''}" onclick="toggleToutEcritePreview()">${PP_IC.edit.replace(/17/g, '14')}Tout à écrire</button></span></div>
+  ${ppApercuRates(cs)}
   ${cs.map((c, i) => `<div class="pp-pv"><div class="pp-pvh"><b>Carte ${i + 1}</b><button class="pp-invc ${c.inversible ? 'on' : ''}" onclick="toggleInversiblePreview(${i})">${PP_IC.swap}Inverser</button><button class="pp-invc ${c.ecrite ? 'on' : ''}" onclick="toggleEcritePreview(${i})">${PP_IC.edit.replace(/17/g, '14')}À écrire</button><button class="pp-ib" aria-label="Supprimer" onclick="supprimerCartePreview(${i})">${PP_IC.trash}</button></div>${ppChampImg('pv:' + i, 'q', `<textarea oninput="modifierCartePreview(${i}, 'question', this.value)">${ppEsc(c.question)}</textarea>`)}${ppChampImg('pv:' + i, 'r', `<textarea class="pp-a" oninput="modifierCartePreview(${i}, 'reponse', this.value)">${ppEsc(c.reponse)}</textarea>`)}</div>`).join('')}
   <button class="pp-dash" onclick="ajouterCartePreviewVide()">+ Ajouter une carte manuellement</button>
   <hr class="pp-hr1"><p class="pp-sub2">Dis-moi ce que tu veux</p><p class="pp-hint">Un texte, un fichier ou une demande : l'IA comprend.</p>
@@ -16065,7 +16173,7 @@ function ppSheetClose(){
 let ppToastT;
 /* v146 : Aide → « Signaler un bug » / « Me contacter » : ouvre la messagerie avec un mail prérempli (version, appareil, langue, apparence). */
 const PP_CONTACT_MAIL = 'loiccompas@ikmail.com';
-const PP_APP_VERSION = 'v518';
+const PP_APP_VERSION = 'v521';
 /* v183 : le bouton « Journal de diagnostic » (Réglages > Aide) est masqué. Le journal continue d'être écrit ; pour réafficher le bouton : true. */
 const PP_JOURNAL_VISIBLE = false;
 function ppAideMail(type){
@@ -16817,7 +16925,7 @@ async function genererCartesIA(){
     iaGenerationEnCours = true;
     const ctlImg = gmAnnulNouveau('img');   /* v378 : on peut arrêter la recherche d'images ; les cartes sont gardées, sans images */
     const bt = document.getElementById('ia-generate-btn'); if(bt){ bt.classList.add('busy', 'stop'); bt.textContent = 'Recherche des images…'; }
-    try{ bilanImages = await ppImgChercherPourCartes(cartes, ctlImg.signal); }
+    try{ bilanImages = await ppImgChercherPourCartes(cartes, ctlImg.signal, cours); }
     finally{ iaGenerationEnCours = false; gmAnnulFin('img', ctlImg); }
     if(bilanImages && bilanImages.annule){ bilanImages = null; setTimeout(() => ppToast('Recherche d’images arrêtée'), 300); }
   }
@@ -17103,6 +17211,7 @@ function annulerIaPreview(){
 }
 
 function validerIaPreview(){
+  if(iaCartesPreview) iaCartesPreview.cartes.forEach(c => { delete c.imageRatee; });   /* v519 : jamais enregistré */
   if(!iaCartesPreview) return;
   const { matiere, dateControle, cartes } = iaCartesPreview;
   const items = cartes
@@ -22709,11 +22818,24 @@ function ppRecHtml(b){
 const PP_REC_N = { normale:0, ternie:0, argentee:1, doree:2 };
 let ppRecAvant = new Map(), ppRecFile = null, ppRecVus = new Set(), ppRecDerVu = null;
 function ppRecMot(etat){ return etat === 'doree' ? (ppLangueEn() ? 'mastered' : 'maîtrisée') : (ppLangueEn() ? 'ready' : 'prête'); }
-function ppRecEclatCarte(etat, ravive){
-  document.querySelectorAll('.pp-eclat').forEach(x => x.remove());
+/* v520 : plus de grande carte qui vole. La barre « cartes déjà maîtrisées » s'illumine de gauche à droite
+   (or : maîtrisée / dorée ; argent : prête, un palier avant) et le chiffre rebondit en vert s'il monte. */
+let ppBarreFxT = null;
+function ppBarreRaz(){ clearTimeout(ppBarreFxT); document.querySelectorAll('.pp-mbfx').forEach(x => x.remove()); }
+function ppRecEclatCarte(etat){
+  ppBarreRaz();
   if(document.body.classList.contains('sans-vie') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const d = document.createElement('div'); d.className = 'pp-eclat ' + etat + (ravive ? ' doux' : ''); document.body.appendChild(d);
-  setTimeout(() => d.remove(), 800);
+  ppBarreFxT = setTimeout(() => {   /* après le départ de la carte (320 ms) : la barre vient d'être redessinée */
+    const mb = document.querySelector('#pp-ses .pp-mb'); if(!mb) return;
+    const r = mb.getBoundingClientRect(); if(!r.width || !r.height) return;
+    const d = document.createElement('div'); d.className = 'pp-mbfx ' + etat;
+    d.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${getComputedStyle(mb).borderRadius}`;
+    document.body.appendChild(d); setTimeout(() => d.remove(), 1300);
+    if(etat === 'doree'){
+      const b = mb.querySelector('.pp-mt b'); if(b){ b.classList.remove('pp-bump'); void b.offsetWidth; b.classList.add('pp-vert'); }
+      haptique(20);
+    }
+  }, 380);
 }
 if(RECOMPENSE_ACTIF && typeof answer === 'function'){
   const repondre = answer, annuler = undoLastAnswer;
@@ -22726,7 +22848,7 @@ if(RECOMPENSE_ACTIF && typeof answer === 'function'){
     if(c){ const ap = ppRecompenseCarteEtat(c); const cle = c.id + ':' + ap; if(PP_REC_N[ap] > PP_REC_N[av] && !ppRecVus.has(cle)){ ppRecVus.add(cle); ppRecDerVu = cle; ppRecEclatCarte(ap, av === 'ternie'); } }
     return r;
   };
-  undoLastAnswer = function(){ document.querySelectorAll('.pp-eclat').forEach(x => x.remove()); ppRecVus.delete(ppRecDerVu); return annuler.apply(this, arguments); };
+  undoLastAnswer = function(){ ppBarreRaz(); ppRecVus.delete(ppRecDerVu); return annuler.apply(this, arguments); };
 }
 function ppRecCoupe(or){ return `<svg class="pp-coupe ${or}" viewBox="0 0 24 24" aria-label="${or === 'or' ? '100 %' : '80 %'}"><path d="M7 3h10v2h4v2a4 4 0 0 1-4.3 4A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 7.3 11 4 4 0 0 1 3 7V5h4zM5 7a2 2 0 0 0 2 2V7zm12 0v2a2 2 0 0 0 2-2z"/></svg>`; }
 function ppRecMat(nom, col){
@@ -23435,6 +23557,9 @@ function ppChoisirApparence(c){
 /* v354 : « Mises à jour » (Réglages → Aide). À CHAQUE VERSION : ajouter UNE entrée EN TÊTE de PP_NOUVEAUTES (la 1re est mise en avant,
    les autres sont repliées) et changer PP_APP_VERSION. Textes pour l'utilisateur : courts, doux, sans jargon. Format : [français, anglais]. */
 const PP_NOUVEAUTES = [
+  { v:'v521', t:["Images : limite claire à 40","Images: a clear limit of 40"], p:[["Au-delà de 40 images par lot, les cartes restantes sont nommées dans « Sans image » et peuvent être relancées.","Beyond 40 images per batch, the remaining cards are named under “No image” and can be retried."],["Si le stockage est plein, les cartes concernées restent aussi dans cette liste.","If storage is full, the affected cards also stay in that list."]] },
+  { v:'v520', t:["Maîtrise plus discrète","Calmer mastery effect"], p:[["Pendant la séance, la carte qui volait est remplacée par un reflet doré sur la barre du bas, et le chiffre rebondit en vert.","During a session, the flying card is replaced by a golden sweep on the bottom bar, and the number bounces in green."]] },
+  { v:'v519', t:["Images plus fiables","More reliable images"], p:[["Plus aucune image posée sans avoir été triée, et limite portée de 6 à 40 à la création de cartes.","No image is added without being checked, and the card-creation limit rises from 6 to 40."],["Les cartes restées sans image sont listées, avec un bouton pour relancer seulement celles-là.","Cards left without an image are listed, with a button to retry only those."]] },
   { v:'v518', t:["Tes totaux te suivent partout","Your totals follow you everywhere"], p:[["« Depuis le début » est maintenant synchronisé entre tes appareils : cartes différentes, séances et temps.","“Since the beginning” now syncs across your devices: different cards, sessions and time."],["Menus plus lisibles, avec des ombres grises neutres, et défilement de Prof plus stable.","Clearer menus with neutral grey shadows, and steadier scrolling in Prof."]] },
   { v:'v517', t:["Retournement de carte corrigé","Card flip fixed"], p:[["Le bouton pour retourner la carte est centré et aux couleurs de ton rang.","The flip button is centred and matches your rank colours."],["La carte animée a maintenant exactement la bonne taille, sans coupure à la fin du retournement.","The animated card is now exactly the right size, with no clipping at the end of the flip."]] },
   { v:'v516', t:["Carte de rang plus nette","Cleaner rank card"], p:[["Dans Statistiques, les coins carrés autour de la carte de rang sont retirés.","In Statistics, the square corners around the rank card are gone."]] },
@@ -25940,15 +26065,6 @@ ppRecAnime = function(){
     timers.forEach(clearTimeout); cancelAnimationFrame(raf); anims.forEach(n => n.cancel()); nb.textContent = xpFmt(x); poser(z); if(monte) q('.fx-up').style.opacity = 1; };
   document.addEventListener('pointerdown', passer, true);
   setTimeout(() => { fini = true; document.removeEventListener('pointerdown', passer, true); }, g + 1500);
-};
-ppRecEclatCarte = function(etat){
-  document.querySelectorAll('.pp-eclat').forEach(n => n.remove());
-  if(calme()) return;
-  const d = document.createElement('div'); d.className = 'pp-eclat fx-eclat ' + etat;
-  d.innerHTML = `<div><b>${etat === 'doree' ? '★' : '✓'}</b>${ppRecMot(etat)}</div>`; document.body.appendChild(d);
-  d.firstChild.animate([{ transform:'translateY(55vh) rotateY(-360deg) scale(.3)' }, { transform:'rotateY(0) scale(1.15)', offset:.4 }, { transform:'scale(1) rotate(-4deg)', offset:.72 }, { transform:'translate(40vw,-45vh) rotate(30deg) scale(.1)', opacity:0 }], { duration:1300, easing:'ease-out', fill:'forwards' });
-  setTimeout(() => { if(d.isConnected){ gerbe(innerWidth / 2, innerHeight * .42, etat === 'doree' ? 26 : 14); vibre(25); } }, 500);
-  setTimeout(() => d.remove(), 1320);
 };
 if(typeof ppRangCarte === 'function'){ const prec = ppRangCarte; ppRangCarte = function(){ const e = ppRecompenseEchelon(xpSaisonTotal());
   return prec.apply(this, arguments).replace(/(<b class="pp-rn">)[^<]*/, '$1' + ppRecNom(e)).replace(/(<div class="pp-mnum">[\s\S]*?<\/div>)/, '$1<p class="fx-mreste">' + ppRecReste(e) + '</p>'); }; }

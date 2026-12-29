@@ -19,6 +19,7 @@
    d'un reload forcé en plein milieu de l'usage. Ce SW nettoie aussi tout
    cache résiduel d'une version antérieure au démarrage, par précaution.
 
+   v325 : v519-v521 (images fiables, maîtrise sur la barre, limite d’images à 40 avec relance ; index.html change, donc nouvelle version du cache).
    v294 : v485 stats animation FLIP manuel Maîtrise grand écran (index.html change).
    v293 : v484 stats stables, retour au fondu simple sur grand écran (index.html change).
    v291 : v482 accueil rééquilibré, semaine restaurée, bandeau jaune resserré (index.html change).
@@ -236,7 +237,7 @@
 
    v47 : les notifications existent en français et en anglais. Le client envoie sa langue (data.lang) avec chaque message ;
    sans message (rappel générique en arrière-plan), on suit la langue de l'appareil : français pour toute variante fr, anglais sinon. */
-const SW_VERSION = 'v324';
+const SW_VERSION = 'v325';
 const CACHE_NOM = 'memoria-' + SW_VERSION;
 
 function enAnglais(lang){
