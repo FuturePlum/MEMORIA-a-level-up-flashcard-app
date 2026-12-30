@@ -3243,6 +3243,7 @@ body.sans-vie .pp-coach.think::before,body.sans-vie .pc-title i.think::before{an
 #pc-feed>:first-child{margin-top:auto}
 .pc-b{max-width:84%;padding:10px 14px;border-radius:18px;font-size:14px;line-height:1.45;animation:pcpop .5s var(--ease-press) backwards}
 .pc-b.a{background:var(--panel);border:1.5px solid var(--line);border-bottom-left-radius:6px;align-self:flex-start;transform-origin:0 100%;color:var(--cream)}
+.pc-b.a:not(.pc-typing){white-space:pre-wrap;overflow-wrap:anywhere}   /* v528 : paragraphes et listes de Prof */
 .pc-b.u{white-space:pre-wrap;background:var(--orange);color:#1a0d08;font-weight:600;border-bottom-right-radius:6px;align-self:flex-end;transform-origin:100% 100%;animation-name:pcpopu}
 @keyframes pcpopu{from{opacity:0;transform:translate(14px,14px) scale(.6)}}
 .pc-sep{align-self:center;color:var(--muted);font-size:13px;font-weight:700;padding:2px 0;animation:pcin .5s var(--pce) backwards}
@@ -7675,7 +7676,7 @@ function pcAjoute(r, t, o){
   o = o || {};
   const d = document.createElement('div'); d.className = 'pc-b ' + r + (o.err ? ' err' : '') + (o.sans ? ' pc-sans' : '');   /* v246 : o.sans = bulle d'une conversation rechargée */
   if(r === 'a' && !o.err){
-    d.innerHTML = ppRichHtml(t);
+    d.innerHTML = ppRichHtml(pcTitres(t));
     if(o.hors) d.insertAdjacentHTML('beforeend', `<span class="pc-hc" role="img" title="Pas tiré de tes cartes" aria-label="Pas tiré de tes cartes">${PC_IC_HC}</span>`);
     if(o.carte) d.insertAdjacentHTML('beforeend', `<button class="pc-add" type="button">+ Ajouter en carte</button>`);
     const hc = d.querySelector('.pc-hc'); if(hc) hc.onclick = () => ppToast('Pas tiré de tes cartes');
@@ -7902,12 +7903,12 @@ function pcMenu(mode){
   let h = '';
   if(mode === 'liste'){
     h = `<button type="button" data-a="passees">Conversations passées${pcHistLire().length ? ' (' + pcHistLire().length + ')' : ''}</button><button type="button" data-a="carnet">Ce que Prof retient${pcCarnetLire().length ? ' (' + pcCarnetLire().length + ')' : ''}</button>` + (pcLangue
-      ? `<button type="button" data-a="stop">Arrêter la langue (${escapeHtml(pcLangue)})</button>`
-      : `<button type="button" data-a="langue">Pratiquer une langue</button>`);
+      ? `<button type="button" data-a="stop">Arrêter la discussion en ${escapeHtml(pcLangue)}</button>`
+      : `<button type="button" data-a="langue">Discuter en langue étrangère</button>`);
   } else if(mode === 'confirme'){
     h = `<p>Commencer une nouvelle conversation ? L’actuelle sera rangée dans « Conversations passées ».</p><div class="pc-mb"><button type="button" data-a="non">Annuler</button><button type="button" data-a="oui">Nouvelle</button></div>`;
   } else if(mode === 'langue'){
-    h = `<p>Quelle langue ?</p>${ppCEHtml({ id: 'pc-lang-in', ph: 'ex. espagnol', max: 40, enter: 'done', cap: 'none' })}<div class="pc-mb"><button type="button" data-a="non">Annuler</button><button type="button" data-a="ok">Valider</button></div>`;
+    h = `<p>Dans quelle langue veux-tu discuter avec Prof ?</p>${ppCEHtml({ id: 'pc-lang-in', ph: 'ex. espagnol', max: 40, enter: 'done', cap: 'none' })}<div class="pc-mb"><button type="button" data-a="non">Annuler</button><button type="button" data-a="ok">Valider</button></div>`;
   }
   m.innerHTML = h; m.classList.add('on'); ppCEScan(m);
   pcMenuPlace(m);
@@ -7916,9 +7917,13 @@ function pcMenu(mode){
 }
 /* v236 : le menu se place juste sous le bouton ⋯ (mesuré), avec 10 px d'air : avant, une valeur fixe le faisait chevaucher le bouton et son ombre. */
 function pcMenuPlace(m){
-  const b = pcEl('pc-more'), hote = m.offsetParent || m.parentElement; if(!b || !hote) return;
+  const b = pcEl('pc-more'), hote = pcHote(); if(!b || !hote) return;
   const rb = b.getBoundingClientRect(), rh = hote.getBoundingClientRect();
-  if(!rb.height) return;
+  if(!rb.height){   // PC : pas de ⋯, la saisie s'ouvre dans la colonne, juste sous le bouton cliqué
+    const l = pcEl('pc-srows'); if(l && pcMenuMode === 'langue'){ l.after(m); m.style.cssText = 'position:static;flex:none;margin-top:8px'; setTimeout(() => m.scrollIntoView({ block:'nearest' }), 80); }
+    return;
+  }
+  if(m.parentElement !== pcHote()){ pcHote().appendChild(m); m.style.cssText = ''; }
   m.style.top = Math.round(rb.bottom - rh.top + 10) + 'px';
 }
 function pcMenuAction(a){
@@ -8750,7 +8755,7 @@ async function pcAppelGemini(key, systeme, contents, opts){
     return fetchGeminiAvecRetry('https://generativelanguage.googleapis.com/v1beta/models/' + e.m + ':generateContent', {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
       body: JSON.stringify({ system_instruction: { parts: [{ text: systeme }] }, contents, generationConfig: cfg }),
-      annul: o.annul, timeoutMs: ms   /* v378 ; v381 : délai par cran */
+      annul: o.annul, timeoutMs: ms, flux: o.flux   /* v378 ; v381 : délai par cran */
     });
   };
   if(o.niveau === 'medium') return gmAppelEchelle(PC_ECHELLE_MOYENNE, PC_ETAT_MOYEN, PC_MODELE_SECOURS, appel);   /* v414 */
@@ -8972,6 +8977,7 @@ async function pcEnvoyer(t, label, auto){
   const ty = document.createElement('div'); ty.className = 'pc-b a pc-typing'; ty.innerHTML = '<i></i><i></i><i></i>';
   setTimeout(() => { if(pcEl('pc-feed') && ty.isConnected === false && pcAttente){ pcEl('pc-feed').appendChild(ty); pcBas(); } }, 350);
   pcAttente = true; pcReflechit(true); /* v206 : étoiles en rotation continue tant que l'IA n'a pas répondu */
+  const flux = pcFlux(ty);
   const ctlProf = gmAnnulNouveau('prof'); pcBoutonStop(true);   /* v378 : le bouton d'envoi devient « stop » */
   try{
     const noteLot = auto ? "[Info de l'application : l'utilisateur a appliqué le lot précédent. Prépare MAINTENANT le lot suivant." + ((photo && !photoSaisie) ? " Le document de départ de l'utilisateur est de nouveau joint à ce message : sers-t'en pour trouver les éléments du lot." : '') + " Renvoie, comme pour le lot précédent, les actions COMPLÈTES dans « actions » (l'action « matiere » du groupe, puis UNE action « creer » par carte, avec de vraies questions et réponses), jamais seulement une phrase.]" : '';   /* v320 */
@@ -8979,7 +8985,8 @@ async function pcEnvoyer(t, label, auto){
     if(routage.demander) throw { pcDemande: routage.choix };   /* v352 : action ambiguë ou lourde : on demande la matière, le gros modèle n'est PAS appelé */
     if(!auto) pcRoutageLot = routage;
     const matCartes = routage.mats;
-    let r = await ppCoachRepondre(t, matCartes, photo, noteLot, rep, { actionsFirst: !!auto, annul: ctlProf.signal, intention: routage.intention, certitude: routage.certitude, source: routage.source }), essaisFaits = 0;
+    let r = await ppCoachRepondre(t, matCartes, photo, noteLot, rep, { actionsFirst: !!auto, annul: ctlProf.signal, intention: routage.intention, certitude: routage.certitude, source: routage.source, flux: auto ? undefined : flux }), essaisFaits = 0;
+    if(r.illisible || r.sansBouton || r.actions.length) flux.reset();
     if(r && r.illisible && r.niveau && r.niveau !== 'high'){   /* v414 : réponse illisible en « low » / « medium » : UNE nouvelle tentative en « high » */
       try{ const rh = await ppCoachRepondre(t, matCartes, photo, noteLot, rep, { actionsFirst: !!auto, annul: ctlProf.signal, haut: true }); if(rh) r = rh; }catch(e){ if(e && e.pcAnnule) throw e; }
     }
@@ -9015,8 +9022,10 @@ async function pcEnvoyer(t, label, auto){
     { const prem1 = pcConv.find(x => x && x.r === 'u'); if(prem1 && !prem1.ti && r.titre) prem1.ti = r.titre; }   /* v277 : titre de la conversation */
     pcSauve();
     try{ pcInstantane(true); }catch(e){}   /* v219 : copie locale + index après chaque réponse (aucun envoi réseau) */
-    const bulleA = pcAjoute('a', r.texte, { hors: r.hors, carte: r.ajoutable === true && !r.actions.length && pcMode !== 'quiz' });
-    if(r.image) pcImageChat(bulleA, r.image);   /* v230 : le bouton seulement pour une notion nouvelle (pas pendant une série, pas quand des cartes sont déjà proposées) */
+    const suivi = flux.voir(); let bas = true;
+    const bulleA = pcAjoute('a', r.texte, { hors: r.hors, carte: r.ajoutable === true && !r.actions.length && pcMode !== 'quiz', sans: suivi });
+    if(suivi){ bas = flux.finir(bulleA); bulleA.classList.remove('pc-sans'); }
+    if(r.image) pcImageChat(bulleA, r.image, !bas);   /* v230 : le bouton seulement pour une notion nouvelle (pas pendant une série, pas quand des cartes sont déjà proposées) */
     if(r.info){ const s = document.createElement('div'); s.className = 'pc-sep pc-info-n'; s.textContent = r.info; pcEl('pc-feed').appendChild(s); }
     if(r.sansBouton){ const s = document.createElement('div'); s.className = 'pc-sep pc-info-n'; s.textContent = "Tu peux copier le diagnostic et me l'envoyer dans Réglages → Aide → Signaler un bug.";   /* v403 */
       const sp = document.createElement('small'); sp.style.cssText = 'display:block;opacity:.7;font-weight:500;margin-top:4px'; sp.textContent = r.illisible ? 'Détail : réponse illisible' : (r.nbBrut ? 'Détail : ' + r.nbBrut + ' action' + (r.nbBrut > 1 ? 's' : '') + ' reçue' + (r.nbBrut > 1 ? 's' : '') + ', toutes refusées' : 'Détail : aucune action reçue'); s.appendChild(sp);   /* v321 : on voit tout de suite ce que l'IA a renvoyé */
@@ -9029,9 +9038,9 @@ async function pcEnvoyer(t, label, auto){
     if(r.propo && r.propo.length && !r.actions.length && PC_ROUTEUR_ACTIF) pcQuestionMatiere(r.propo, t, true);   /* v352 : cartes manquantes : boutons de matière */
     if(r.actions.length) pcActionsCarte(r.actions, (matCartes && matCartes.length === 1) ? matCartes[0] : '', r.suite);
     try{ pcJournalVerifie(r, t, matCartes ? matCartes.join(' + ') : null, essaisFaits, !r.actions.length || !!(pcActsAttente && pcActsAttente.box && pcActsAttente.box.isConnected)); }catch(e){}   /* v316 : journal de la réponse brute quand quelque chose cloche */
-    pcRenderSugg(); pcBas();
+    pcRenderSugg(); if(bas) pcBas();
   }catch(err){
-    ty.remove();
+    ty.remove(); flux.reset();
     /* erreur : on retire la bulle envoyée et on rend le texte (et la photo) à l'utilisateur */
     bu.remove(); if(rep && !pcRep){ pcRep = rep; pcRepMaj(true); } pcConv = pcConv.slice(0, pcConv.length - 1); if(noteRempl) pcConv = pcConv.filter(x => x !== noteRempl); pcSauve();   /* v310 : l'ancienne carte reste à l'écran, sa note est retirée */ pcUtilises.delete(label || t); pcMode = modeAvant;
     const inp = pcEl('pc-input'); if(inp && !inp.value) inp.value = PC_DEFAUTS.includes(t) && photo ? '' : t;
@@ -10329,7 +10338,7 @@ function pcSideMaj(){
   br.innerHTML = '';
   br.appendChild(row('<path d="M7 3.5h10v17l-5-3.6-5 3.6z"/>', 'Mémoire', nb + '/' + CARNET_MAX, () => { pcUndoHide(); pcCarnetOuvrir(); }));
   br.appendChild(row('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.2 3.8 8.5s-1.2 6.1-3.8 8.5c-2.6-2.4-3.8-5.2-3.8-8.5s1.2-6.1 3.8-8.5z"/>',
-    pcLangue ? 'Arrêter la langue (' + pcLangue + ')' : 'Pratiquer une langue', '', () => pcMenuAction(pcLangue ? 'stop' : 'langue')));
+    pcLangue ? 'Arrêter la discussion en ' + pcLangue : 'Discuter en langue étrangère', '', () => pcMenuAction(pcLangue ? 'stop' : 'langue')));
 }
 function pcChoisir(i){
   if(PC_ROUTEUR_ACTIF){   /* v352 : la pastille n'est plus un sélecteur : elle montre ce que Prof a compris ; un appui CORRIGE pour le message suivant seulement, sans changer pcMat ni couper la conversation (règle v214) */
@@ -16273,7 +16282,7 @@ function ppSheetClose(){
 let ppToastT;
 /* v146 : Aide → « Signaler un bug » / « Me contacter » : ouvre la messagerie avec un mail prérempli (version, appareil, langue, apparence). */
 const PP_CONTACT_MAIL = 'loiccompas@ikmail.com';
-const PP_APP_VERSION = 'v525';
+const PP_APP_VERSION = 'v528';
 /* v183 : le bouton « Journal de diagnostic » (Réglages > Aide) est masqué. Le journal continue d'être écrit ; pour réafficher le bouton : true. */
 const PP_JOURNAL_VISIBLE = false;
 function ppAideMail(type){
@@ -17073,15 +17082,100 @@ function gmErrAnnule(err){ return !!(err && err.codeGemini === 'annule'); }
 const GM_SVG_STOP = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></svg>';
 function gmAttente(ms, signal){ return new Promise(res => { const t = setTimeout(res, ms); if(signal) signal.addEventListener('abort', () => { clearTimeout(t); res(); }, { once: true }); }); }
 
+/* v527 : réponse de Prof en direct. Le flux est reconstitué en une réponse generateContent ordinaire : la validation en aval ne change pas. */
+async function gmLireFlux(r, flux, vivant){
+  const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '', texte = '', fin = '', retour;
+  const ligne = l => {
+    if(!l.startsWith('data:')) return;
+    const d = JSON.parse(l.slice(5)); if(d.error) throw new Error('flux');
+    if(d.promptFeedback) retour = d.promptFeedback;
+    const c = d.candidates && d.candidates[0]; if(!c) return;
+    for(const p of (c.content && c.content.parts) || []) if(!p.thought) texte += p.text || '';
+    if(c.finishReason) fin = c.finishReason;
+  };
+  for(;;){
+    const { done, value } = await rd.read();
+    buf += dec.decode(value, { stream: !done });
+    const ls = buf.split('\n'); buf = done ? '' : ls.pop();
+    ls.forEach(l => ligne(l.trim())); flux.texte(texte); if(vivant) vivant();
+    if(done) break;
+  }
+  if(!fin && !(retour && retour.blockReason)) return null;   /* flux coupé */
+  return new Response(JSON.stringify({ candidates: [{ content: { parts: texte ? [{ text: texte }] : [] }, finishReason: fin }], promptFeedback: retour }), { status: 200 });
+}
+/* « reponse » lue dans un JSON incomplet, seulement si « actions » est déjà là et VIDE (et pas de lot) : sinon rien avant la validation. */
+function pcFluxExtraire(s){
+  let prof = 0, cle = null, dernier = '', vide = false;
+  for(let i = 0; i < s.length; i++){
+    const c = s[i];
+    if(c === '"'){
+      let f = i + 1; while(f < s.length && s[f] !== '"') f += s[f] === '\\' ? 2 : 1;
+      const fini = f < s.length;
+      if(prof === 1 && cle === 'reponse'){
+        if(!vide) return null;
+        let brut = s.slice(i + 1, fini ? f : s.length);
+        if(!fini) brut = brut.replace(/(\\+)(u[0-9a-fA-F]{0,3})?$/, (m, b) => b.length % 2 ? b.slice(1) : m);
+        try{ return { t: JSON.parse('"' + brut + '"').replace(/[\uD800-\uDBFF]$/, ''), fini }; }catch(e){ return null; }
+      }
+      if(!fini) return null;
+      if(prof === 1 && cle === null) dernier = s.slice(i + 1, f);
+      i = f;
+    }else if(c === ':' && prof === 1) cle = dernier;
+    else if(c === ',' && prof === 1) cle = null;
+    else if(c === '{' || c === '['){
+      if(prof === 1 && cle === 'actions'){ vide = /^\[\s*\]/.test(s.slice(i)); if(!vide) return null; }
+      prof++;
+    }else if(c === '}' || c === ']') prof--;
+    else if(c === 't' && prof === 1 && cle === 'suite') return null;
+  }
+  return null;
+}
+function pcFluxVisible(t, fini){
+  const m = /appuie|appuyez|appliqu|clique|\bapply\b|\blot \d+|c['’]est fait|j['’]ai (?:créé|ajouté|supprimé|modifié)|je vais (?:créer|ajouter|supprimer|modifier)/i.exec(t);
+  if(m) t = t.slice(0, m.index).replace(/[^.!?\n]*$/, '');
+  else if(!fini) t = t.replace(/[A-Za-zÀ-ÿ]+$/, '');
+  return t.trim();
+}
+/* v528 : « ## Titre » devient une ligne en gras dans les bulles de Prof (jamais dans un bloc ``` ; le texte copié reste l'original). */
+function pcTitres(t){ return String(t).split('```').map((m, i) => i % 2 ? m : m.replace(/^#{2,6}[ \t]+(.+?)[ \t#]*$/gm, (x, titre) => '**' + titre.replace(/\*\*/g, '') + '**')).join('```'); }
+function pcFlux(ty){
+  let el = null, vu = '';
+  const f = () => pcEl('pc-feed'), enBas = () => { const x = f(); return x.scrollHeight - x.scrollTop - x.clientHeight < 24; };
+  return {
+    reset(){ if(el) el.remove(); el = null; vu = ''; },
+    voir(){ return !!el; },
+    texte(brut){
+      const e = pcFluxExtraire(brut); if(!e) return;
+      const v = pcFluxVisible(e.t, e.fini); if(!v || v === vu) return;
+      const bas = enBas(); vu = v;
+      if(!el){ el = document.createElement('div'); el.className = 'pc-b a pc-flux'; el.style.pointerEvents = 'none'; f().appendChild(el); f().appendChild(ty); }
+      el.innerHTML = ppRichHtml(pcTitres(ppRepareTexteIA(v)));
+      if(bas) f().scrollTop = f().scrollHeight;
+    },
+    finir(bulle){ const bas = enBas(), haut = f().scrollTop; bulle.style.animation = 'none'; el.replaceWith(bulle); el = null; f().scrollTop = bas ? f().scrollHeight : haut; return bas; }
+  };
+}
 async function fetchGeminiTimeout(url, optionsBrutes){
-  const { annul, timeoutMs, ...options } = optionsBrutes || {};   /* v381 : timeoutMs = délai propre à cet appel (échelle de modèles) */
+  const { annul, timeoutMs, flux, ...options } = optionsBrutes || {};   /* v381 : timeoutMs = délai propre à cet appel (échelle de modèles) */
   const errAnnule = () => { const e = new Error('annule'); e.codeGemini = 'annule'; return e; };
   if(annul && annul.aborted) throw errAnnule();
   const ctrl = new AbortController();
   const surAnnul = () => ctrl.abort();
   if(annul) annul.addEventListener('abort', surAnnul, { once: true });
-  const minuteur = setTimeout(() => ctrl.abort(), timeoutMs || GEMINI_TIMEOUT_MS);
+  let minuteur = setTimeout(() => ctrl.abort(), timeoutMs || GEMINI_TIMEOUT_MS);
+  /* texte déjà visible et le flux avance : le délai devient un délai de silence (une longue réponse n'est pas relancée à 60 s) */
+  const vivant = () => { if(flux.voir()){ clearTimeout(minuteur); minuteur = setTimeout(() => ctrl.abort(), timeoutMs || GEMINI_TIMEOUT_MS); } };
   try{
+    if(flux){
+      flux.reset();
+      try{
+        const rf = await fetch(url.replace(':generateContent', ':streamGenerateContent?alt=sse'), { ...options, signal: ctrl.signal });
+        if(!rf.ok) return new Response(await rf.text(), { status: rf.status, statusText: rf.statusText, headers: rf.headers });
+        const rep = await gmLireFlux(rf, flux, vivant);
+        if(rep) return rep;
+        if(flux.voir()) throw new Error('flux coupé');
+      }catch(err){ if(ctrl.signal.aborted || flux.voir()) throw err; }   /* rien d'affiché : repli invisible sur l'appel ordinaire */
+    }
     const r = await fetch(url, { ...options, signal: ctrl.signal });
     const corps = await r.text(); // lu ici pour que le délai couvre aussi la réception du corps
     return new Response(corps, { status: r.status, statusText: r.statusText, headers: r.headers });
@@ -23657,6 +23751,9 @@ function ppChoisirApparence(c){
 /* v354 : « Mises à jour » (Réglages → Aide). À CHAQUE VERSION : ajouter UNE entrée EN TÊTE de PP_NOUVEAUTES (la 1re est mise en avant,
    les autres sont repliées) et changer PP_APP_VERSION. Textes pour l'utilisateur : courts, doux, sans jargon. Format : [français, anglais]. */
 const PP_NOUVEAUTES = [
+  { v:'v528', t:["Réponses de Prof plus lisibles","Easier-to-read Prof answers"], p:[["Les listes, les paragraphes et les titres de Prof ne sont plus collés en un seul bloc.","Prof’s lists, paragraphs and headings are no longer squashed into one block."]] },
+  { v:'v527', t:["Prof répond en direct","Prof answers live"], p:[["La réponse de Prof s’affiche pendant qu’il l’écrit. Quand il prépare des actions, elle arrive d’un bloc, une fois vérifiée.","Prof’s answer now appears while it is being written. When it prepares actions, it still arrives all at once, after checking."]] },
+  { v:'v526', t:["Petites améliorations","Small improvements"], p:[["Quelques retouches de confort.","A few comfort tweaks."]] },
   { v:'v525', t:["Matières plus fluides","Smoother subjects"], p:[["Dans Parcourir, la liste des cartes glisse en douceur quand tu ouvres ou fermes une matière, et l’appui sur le bloc est plus doux.","In Browse, the card list now slides smoothly when you open or close a subject, and pressing the block feels softer."]] },
   { v:'v524', t:["Bouton d’écoute à gauche","Listen button on the left"], p:[["Le bouton pour écouter une carte est maintenant à gauche.","The button to listen to a card is now on the left."],["La recherche d’une langue s’ouvre au même endroit, sans sauter en haut de l’écran.","The language search now opens in place instead of jumping to the top of the screen."]] },
   { v:'v523', t:["Accueil ajusté à chaque écran","A home screen that fits any phone"], p:[["L’accueil s’adapte à la taille de ton écran : sur un petit téléphone, les blocs se resserrent pour que tout tienne sans défiler.","The home screen adapts to your screen size: on a small phone, the blocks tighten up so everything fits without scrolling."]] },
@@ -26466,7 +26563,10 @@ document.addEventListener('visibilitychange', () => { if(document.hidden){ ferme
 .col-c{position:relative;display:flex;flex-direction:column;justify-content:space-between;height:58px;padding:8px 5px 6px;border-radius:9px;border:2px solid var(--cream);background:var(--bg);box-shadow:3px 3px 0 var(--m);cursor:pointer}
 .col-c s{display:block;height:3px;border-radius:3px;background:var(--muted);opacity:.55;text-decoration:none}.col-c s+s{width:65%;margin-top:4px}
 .col-p{display:flex;justify-content:center;gap:2px}.col-p i{width:5px;height:5px;border-radius:50%;background:rgba(128,128,128,.45)}.col-p i.on{background:var(--green)}
-.col-c.or{background:linear-gradient(135deg,#fff0a8,#ffb319);border-color:#fff3bd}.col-c.or s{background:#6b4a00}.col-c.or .col-p i{background:#1b1b24}
+.col-c.or{background:linear-gradient(135deg,#fff0a8,#ffb319);border-color:#fff3bd}.col-c.or s{background:#6b4a00}.col-c.or .col-p i{background:rgba(27,27,36,.3)}.col-c.or .col-p i.on{background:var(--green);box-shadow:0 0 0 1.5px #1b1b24}
+.col-haut{position:relative;overflow:hidden}.col-haut .fx-bar span{position:relative;overflow:hidden}
+.col-gain{position:absolute;inset:0;background:#ffd93d;transform-origin:left;pointer-events:none}
+.col-etincelle{position:absolute;width:7px;height:7px;margin:-3px 0 0 -3px;border-radius:2px;background:#ffd93d;pointer-events:none}
 .col-c.neuf{outline:3px solid var(--green);outline-offset:2px;box-shadow:3px 3px 0 var(--m),0 0 16px var(--green)}
 .col-zoom{position:fixed;z-index:9500;left:50%;top:42%;width:230px;min-height:150px;margin:-75px 0 0 -115px;box-sizing:border-box;padding:18px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;text-align:center;border-radius:20px;border:2.5px solid var(--cream);background:var(--panel);color:var(--cream);box-shadow:8px 8px 0 var(--m);font:800 18px var(--font-sans);overflow-wrap:anywhere}
 .col-zoom .col-p{gap:8px}.col-zoom .col-p i{width:13px;height:13px}
@@ -26495,14 +26595,62 @@ function matieres(){
 ppRecHtml = function(b){
   if(!b || !b.e) return '';
   const e = b.e, x = Math.round((b.xp && b.xp.x) || 0), fin = xpSaisonTotal(), a = ppRecompenseEchelon(Math.max(0, fin - x)), z = ppRecompenseEchelon(fin);
-  dernier = { x, monte:a.i !== z.i || a.echelon !== z.echelon };
+  dernier = { x, a, z, monte:a.i !== z.i || a.echelon !== z.echelon };
   const taux = Math.round(100 * e.v / Math.max(1, e.n)); let evo = '';
   if(b.prev && e.n >= 5){ const d = taux - Math.round(100 * b.prev.v / b.prev.n); if(d) evo = `<em class="${d < 0 ? 'dn' : ''}">${d > 0 ? '+' : '−'}${Math.abs(d)} %</em>`; }
   const barre = PP_RECOMPENSE_SEUILS[z.i].map((s, k) => `<span><u style="transform:scaleX(${!z.echelon || k < z.echelon - 1 ? 1 : (k === z.echelon - 1 ? Math.max(.06, z.pct / 100) : 0)})"></u></span>`).join('');
   return `<div class="pp-rec col" style="${ppRangVars(z.i)}"><div class="col-haut"><div class="col-tete"><span class="col-badge">${ppBadgeRang(z.i)}</span><div><b>${ppRecNom(z)}</b>${x ? `<b class="col-xp">+<span>${xpFmt(x)}</span> XP</b>` : ''}</div></div><div class="fx-bar">${barre}</div>`
     + `<div class="col-stats"><span aria-label="Temps">${HORLOGE}<b>${ppDuree(e.ms)}</b></span><span aria-label="Réussite">${CIBLE}<b>${taux} %${evo}</b></span></div></div>${matieres()}</div>`;
 };
-function nettoyer(){ minuteurs.forEach(clearTimeout); minuteurs = []; document.querySelectorAll('.col-zoom').forEach(n => n.remove()); }
+let xpRaf = 0;
+/* La barre part de l'état d'avant la séance et se remplit (partie gagnée en jaune), dans le bloc du haut uniquement. */
+function animerXp(el){
+  const d = dernier; if(!d || !(d.x > 0)) return 0;
+  const haut = el.querySelector('.col-haut'), bar = el.querySelector('.fx-bar'), nb = el.querySelector('.col-xp span'), nom = el.querySelector('.col-tete div > b'), badge = el.querySelector('.col-badge');
+  const pct = (e, k) => !e.echelon || k < e.echelon - 1 ? 1 : (k === e.echelon - 1 ? Math.max(.06, e.pct / 100) : 0);
+  const ik = e => e.echelon ? e.echelon - 1 : 0, etapes = [], meme = d.a.i === d.z.i;
+  const ajoute = (e, k1, k2, de, a) => { for(let k = k1; k <= k2; k++) etapes.push({ e, k, de:k === k1 ? de : 0, a:k === k2 ? a : 1 }); };
+  if(meme) ajoute(d.z, ik(d.a), ik(d.z), pct(d.a, ik(d.a)), pct(d.z, ik(d.z)));
+  else { ajoute(d.a, ik(d.a), PP_RECOMPENSE_SEUILS[d.a.i].length - 1, pct(d.a, ik(d.a)), 1); ajoute(d.z, 0, ik(d.z), 0, pct(d.z, ik(d.z))); }
+  if(!etapes.length) return 0;
+  let rang = null, segs = [], gains = [];
+  const poser = (e, plein) => {   // plein : segments déjà remplis avant l'étape en cours
+    rang = e.i; el.style.cssText = ppRangVars(e.i); badge.innerHTML = ppBadgeRang(e.i);
+    bar.innerHTML = PP_RECOMPENSE_SEUILS[e.i].map((s, k) => `<span><u style="transform:scaleX(${k < plein.k ? 1 : (k === plein.k ? plein.v : 0)})"></u></span>`).join('');
+    segs = [...bar.children]; gains = [];
+  };
+  const gerbeIci = (seg, n) => { const r = seg.getBoundingClientRect(), h = haut.getBoundingClientRect();
+    for(let i = 0; i < n; i++){ const p = document.createElement('i'); p.className = 'col-etincelle'; p.style.left = (r.right - h.left) + 'px'; p.style.top = (r.top + r.height / 2 - h.top) + 'px'; haut.appendChild(p);
+      const g = Math.random() * 6.28, v = 20 + Math.random() * 36;
+      p.animate([{ transform:'none' }, { transform:`translate(${Math.cos(g) * v}px,${Math.sin(g) * v}px) rotate(200deg) scale(.2)`, opacity:0 }], { duration:600, easing:'cubic-bezier(.2,.7,.4,1)' }).onfinish = () => p.remove(); } };
+  poser(d.a, { k:ik(d.a), v:pct(d.a, ik(d.a)) }); nom.textContent = ppRecNom(d.a); nb.textContent = '0';
+  const total = etapes.reduce((t, s) => t + s.a - s.de, 0) || 1, duree = Math.min(2200, 1200 + etapes.length * 250), debut = performance.now() + 500;
+  let n = 0, fait = 0;
+  const pas = t => {
+    if(!el.isConnected) return;
+    const k = Math.max(0, Math.min(1, (t - debut) / duree)), q = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    nb.textContent = xpFmt(Math.round(d.x * q));
+    while(n < etapes.length){
+      const s = etapes[n], long = s.a - s.de, v = k === 1 ? long : Math.min(long, q * total - fait);
+      if(s.e.i !== rang){ poser(s.e, { k:s.k, v:s.de }); badge.animate([{ transform:'rotateY(0) scale(1)' }, { transform:'rotateY(360deg) scale(1.3)', offset:.6 }, { transform:'rotateY(720deg)' }], 800); }
+      const seg = segs[s.k];
+      if(!gains[s.k]){ const g = document.createElement('i'); g.className = 'col-gain'; g.style.left = (s.de * 100) + '%'; g.style.transform = 'scaleX(0)'; seg.appendChild(g); gains[s.k] = g; }
+      gains[s.k].style.width = (long * 100) + '%'; gains[s.k].style.transform = `scaleX(${long ? Math.max(0, v) / long : 1})`;
+      if(v < long - 1e-6) break;
+      seg.querySelector('u').style.transform = `scaleX(${s.a})`;
+      gains[s.k].animate([{ opacity:1 }, { opacity:0 }], { duration:700, delay:200, fill:'forwards' });
+      seg.animate([{ transform:'scale(1)' }, { transform:'scale(1.08,1.35)' }, { transform:'scale(1)' }], { duration:380, easing:'ease-out' });
+      gerbeIci(seg, s.a === 1 ? 16 : 8);
+      if(s.a === 1 || n === etapes.length - 1){ const e = etapes[n + 1]; nom.textContent = e ? ppRecNom({ i:e.e.i, echelon:e.e.echelon ? e.k + 1 : 0 }) : ppRecNom(d.z); }
+      fait += long; n++;
+    }
+    if(k < 1 || n < etapes.length) xpRaf = requestAnimationFrame(pas);
+    else { nom.textContent = ppRecNom(d.z); nb.parentElement.animate([{ transform:'scale(1)' }, { transform:'scale(1.18) rotate(-3deg)' }, { transform:'scale(1)' }], { duration:420 }); }
+  };
+  xpRaf = requestAnimationFrame(pas);
+  return 500 + duree + 500;
+}
+function nettoyer(){ cancelAnimationFrame(xpRaf); minuteurs.forEach(clearTimeout); minuteurs = []; document.querySelectorAll('.col-zoom').forEach(n => n.remove()); }
 function grande(c){
   const d = document.createElement('div'); d.className = 'col-zoom'; d.setAttribute('data-notr', ''); d.style.setProperty('--m', couleurMatiere(c.matiere));
   d.innerHTML = `<span>${ppRichHtml(String(c.question || '').slice(0, 90))}</span>${points(c)}`; document.body.appendChild(d); return d;
@@ -26517,11 +26665,12 @@ ppRecAnime = function(){
     minuteurs.push(setTimeout(() => document.addEventListener('click', () => d.remove(), { once:true, capture:true }), 0));
   });
   if(calme() || !el.animate) return;
+  const apresXp = Math.max(800, animerXp(el));
   const R = 'cubic-bezier(.34,1.56,.64,1)';
   el.querySelectorAll('.col-c').forEach((c, k) => c.animate([{ transform:'scale(0)' }, { transform:'none' }], { duration:380, delay:150 + k * 25, easing:R, fill:'backwards' }));
   if(dernier && dernier.monte) el.querySelector('.col-badge').animate([{ transform:'rotateY(0)' }, { transform:'rotateY(720deg) scale(1.3)' }, { transform:'none' }], { duration:1100, delay:300 });
   [...el.querySelectorAll('.col-c.neuf')].slice(0, 3).forEach((slot, k) => {
-    const attente = 800 + k * 1150;
+    const attente = apresXp + k * 1150;
     slot.animate([{ opacity:0 }, { opacity:0 }], { duration:attente + 1100, fill:'backwards' });
     minuteurs.push(setTimeout(() => {
       const c = carte(slot.dataset.id); if(!c || !slot.isConnected) return;
