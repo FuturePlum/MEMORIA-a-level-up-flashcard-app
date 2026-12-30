@@ -7672,6 +7672,15 @@ function pcTitreNet(t){
 
 /* ---------- affichage des messages ---------- */
 const PC_IC_HC = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.01"/></svg>';
+/* v528 : « ## Titre » devient une ligne en gras dans les bulles de Prof (jamais dans un bloc ``` ; le texte copié reste l'original). */
+function pcTitres(t){ return String(t).split('```').map((m, i) => i % 2 ? m : m.replace(/^#{2,6}[ \t]+(.+?)[ \t#]*$/gm, (x, titre) => '**' + titre.replace(/\*\*/g, '') + '**')).join('```'); }
+/* v529 : connexion vers Gemini ouverte dès qu'on arrive sur le champ de Prof (DNS + TLS déjà faits à l'envoi). Aucune requête à l'API, aucun quota. */
+function pcPreconnecte(){
+  if(!getGeminiKey()) return;
+  const l = document.createElement('link'); l.rel = 'preconnect'; l.href = 'https://generativelanguage.googleapis.com'; l.crossOrigin = 'anonymous';
+  document.head.appendChild(l); setTimeout(() => l.remove(), 10000);
+}
+document.addEventListener('focusin', e => { if(e.target && e.target.id === 'pc-input') pcPreconnecte(); });
 function pcAjoute(r, t, o){
   o = o || {};
   const d = document.createElement('div'); d.className = 'pc-b ' + r + (o.err ? ' err' : '') + (o.sans ? ' pc-sans' : '');   /* v246 : o.sans = bulle d'une conversation rechargée */
@@ -8730,34 +8739,52 @@ const PC_ECHELLE_MOYENNE = (() => {
 const PC_ETAT_MOYEN = { rates: new Set(), pauses: PC_ETAT.pauses };   /* pauses de quota partagées, crans refusés propres à « medium » */
 const PC_RE_QUESTION = /^(?:(?:peux tu|tu peux|pourrais tu|pouvez vous|s il te plait|stp|please|can you|could you) )*(?:c est quoi|qu est ce (?:que|qu)|quel|quelle|quels|quelles|quoi|comment|pourquoi|explique|expliques|expliquer|expliquez|difference|definition|que signifie|ca veut dire|qui est|qui etait|quand|combien|parle moi de|what|why|how|explain|define|who|when|where|which|meaning|tell me about)\b/;
 const PC_RE_COURTE = /^(?:c est quoi|qu est ce que c est|what is|what s|definition de|define)\b/;
+/* v530 : niveau selon le TYPE et la DIFFICULTÉ, le même que la matière ait été reconnue ou non.
+   high : raisonnement, correction, plusieurs modifications, pièce jointe, nouvel essai, long message. medium : explication, UNE modification.
+   low : définition, interrogation. minimal : salut, merci. Le routeur peut seulement MONTER le niveau (opts.difficile). */
+const PC_RE_DUR = /\b(?:demontr\w*|demonstration|prouv\w*|prove|proof|resou\w*|solve|calcule\w*|corrig\w*|correct|redige\w*|dissertation|exercice|exercise|analys\w*|commente\w*|integrale|derivee|equation|theoreme|theorem|raisonnement|probleme)\b/;
+const PC_RE_MERCI = /^(?:ok |super |parfait )?(?:merci|thanks|thank you)(?: beaucoup| prof)?$/;
+const PC_RE_MODIF = /\b(?:retire|retirer|enleve|enlever|range|ranger|transfere|transferer|bascule|vire)\b/;
+const PC_RE_AIDE = /\b(?:explique\w*|pas compris|comprends pas|aide moi|compare|difference|pourquoi|explain|why)\b/;
+const PC_RE_LOURD = /\b(?:et|puis|aussi|ensuite|ainsi|avec|retirant|tout|tous|toutes|plusieurs|quelques|cartes|questions|cards|and|then|also|all|cree|creer|fais|genere|fiche|planning|plan|fusionne|fusionner|doublons?|create|make|generate|merge|\d+)\b/;
 function pcNiveau(texte, photo, rappel, opts){
   try{
     const o = opts || {};
-    if(o.haut || o.forcer || o.actionsFirst || photo || rappel) return 'high';
-    if(pcReflexionLegere(texte, photo, rappel, opts)) return 'low';
-    if(!PC_MOYEN_ACTIF) return 'high';
+    if(o.haut || o.forcer || o.actionsFirst || photo || rappel || !PC_MOYEN_ACTIF) return 'high';
     const n = pcNormTxt(texte);
-    if(!n || n.length > PC_MOYEN_MAX_CAR || PC_RE_ACTION.test(n)) return 'high';
-    let lecture = false;
-    if(o.intention) lecture = (o.intention === 'lecture' && o.certitude === 'haute');
-    else if(o.source === 'pastille') lecture = PC_RE_QUESTION.test(n) || /\?\s*$/.test(String(texte || ''));
-    if(!lecture) return 'high';
-    return (n.length <= PC_COURTE_MAX_CAR && PC_RE_COURTE.test(n)) ? 'low' : 'medium';
+    if(!n || n.length > PC_MOYEN_MAX_CAR || o.difficile || PC_RE_DUR.test(n) || /[=^√∫∑]|\d\s*[+*×÷]\s*\d/.test(String(texte))) return 'high';
+    if(PC_RE_SALUT.test(n) || PC_RE_MERCI.test(n)) return 'minimal';
+    if(/\b(?:fais|cree\w*|genere\w*|create|make|generate)\b.*\b(?:cartes|cards|questions|fiches?)\b/.test(n) && !PC_RE_INTERRO.test(n) && !/^(?:comment|how)\b/.test(n)) return 'high';   /* lot de cartes à rédiger */
+    const question = PC_RE_QUESTION.test(n) || PC_RE_AIDE.test(n);
+    const verbe = PC_RE_ACTION.test(n) || PC_RE_MODIF.test(n);
+    /* « comment supprimer… » est une question ; « explique… et supprime… » reste une action */
+    const agit = verbe && !PC_RE_INTERRO.test(n) && (!question || /\b(?:et|puis|and|then)\b/.test(n));
+    if(agit || ['modification', 'suppression', 'creation'].includes(o.intention)) return (PC_RE_LOURD.test(n) || /[,;\n]/.test(String(texte).trim())) ? 'high' : 'medium';
+    if(pcCarte && /\b(?:carte|ca|cela)\b/.test(n)){ const k = CARDS.find(c => c.id === pcCarte); if(k && PC_RE_DUR.test(pcNormTxt(k.question + ' ' + k.reponse))) return 'high'; }
+    if(PC_RE_INTERRO.test(n) || (n.length <= 60 && PC_RE_COURTE.test(n))) return 'low';
+    if(pcMode === 'quiz' && !question) return 'low';
+    return 'medium';
   }catch(e){}
   return 'high';
 }
+/* v530 : salut / merci. « minimal » refusé = cran suivant sans réglage (déjà minimal par défaut sur Flash-Lite). */
+const PC_ECHELLE_MINIMALE = gmEchelle(PC_MODELES_PRINCIPAUX, 'minimal', PC_MODELE_SECOURS, 'minimal', true);
+const PC_ETAT_MINIMAL = { rates: new Set(), pauses: PC_ETAT.pauses };
 async function pcAppelGemini(key, systeme, contents, opts){
   const o = opts || {};
   const appel = (e, ms) => {
     const cfg = { responseMimeType: 'application/json', maxOutputTokens: 16384 };   /* v475 : plafond explicite, assez large pour 60 cartes ; la coupure éventuelle est détectée via finishReason */
     if(e.s) cfg.responseSchema = pcSchema(!!(o.actionsFirst || o.forcer), !!o.forcer);
     if(e.t) cfg.thinkingConfig = { thinkingLevel: e.t };
-    return fetchGeminiAvecRetry('https://generativelanguage.googleapis.com/v1beta/models/' + e.m + ':generateContent', {
+    /* v529 : modèle principal surchargé = secours tout de suite (avant : 1,5 s puis 3 s d'attente sur le même modèle). Le secours, dernier recours, garde ses reprises. */
+    const envoyer = e.m === PC_MODELE_SECOURS ? fetchGeminiAvecRetry : fetchGeminiTimeout;
+    return envoyer('https://generativelanguage.googleapis.com/v1beta/models/' + e.m + ':generateContent', {
       method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
       body: JSON.stringify({ system_instruction: { parts: [{ text: systeme }] }, contents, generationConfig: cfg }),
-      annul: o.annul, timeoutMs: ms, flux: o.flux   /* v378 ; v381 : délai par cran */
+      annul: o.annul, timeoutMs: ms   /* v378 ; v381 : délai par cran */
     });
   };
+  if(o.niveau === 'minimal') return gmAppelEchelle(PC_ECHELLE_MINIMALE, PC_ETAT_MINIMAL, PC_MODELE_SECOURS, appel);   /* v530 */
   if(o.niveau === 'medium') return gmAppelEchelle(PC_ECHELLE_MOYENNE, PC_ETAT_MOYEN, PC_MODELE_SECOURS, appel);   /* v414 */
   if(o.leger || o.niveau === 'low') return gmAppelEchelle(PC_ECHELLE_LEGERE, PC_ETAT_LEGER, PC_MODELE_SECOURS, appel);   /* v387 : échanges simples en « low » */
   return gmAppelEchelle(PC_ECHELLE, PC_ETAT, PC_MODELE_SECOURS, appel);   /* v376 : échelle partagée */
@@ -8780,7 +8807,7 @@ async function ppCoachRepondre(texte, matiere, photo, rappel, citation, opts){  
   try{
     const sysTxt = pcSysteme(matiere, cartes);
     niveau = pcNiveau(texte, photo, rappel, opts);   /* v414 : low / medium / high */
-    const leger = niveau === 'low';   /* v387 : « low » pour salutations et interrogation, « high » pour le reste */
+    const leger = niveau === 'low' || niveau === 'minimal';   /* v387 : « low » pour salutations et interrogation, « high » pour le reste */
     pcMesureNote(sysTxt, cartes, lstM, niveau);   /* v351 : tailles réelles de ce qui part à Gemini */
     response = await pcAppelGemini(key, sysTxt, contents, niveau === 'high' ? opts : Object.assign({}, opts || {}, { niveau }));   /* v320 */
   }catch(err){ if(gmErrAnnule(err)) throw { pcAnnule: true }; throw { pcMsg: messageErreurReseau(err, true) }; }   /* v378 : annulé = pas de message */
@@ -8841,8 +8868,8 @@ function pcRouteLocal(texte){
 }
 function pcRouteurSchema(){
   return { type: 'OBJECT', properties: { matieres: { type: 'ARRAY', items: { type: 'STRING' } }, certitude: { type: 'STRING', format: 'enum', enum: ['haute', 'moyenne', 'basse'] },
-    intention: { type: 'STRING', format: 'enum', enum: ['lecture', 'creation', 'modification', 'suppression', 'planning', 'autre'] }, suite_du_sujet: { type: 'BOOLEAN' }, toutes: { type: 'BOOLEAN' } },
-    required: ['matieres', 'certitude', 'intention'], propertyOrdering: ['matieres', 'certitude', 'intention', 'suite_du_sujet', 'toutes'] };
+    intention: { type: 'STRING', format: 'enum', enum: ['lecture', 'creation', 'modification', 'suppression', 'planning', 'autre'] }, suite_du_sujet: { type: 'BOOLEAN' }, toutes: { type: 'BOOLEAN' }, difficile: { type: 'BOOLEAN' } },
+    required: ['matieres', 'certitude', 'intention'], propertyOrdering: ['matieres', 'certitude', 'intention', 'suite_du_sujet', 'toutes', 'difficile'] };
 }
 async function pcRouteur(texte, opts){
   if(Date.now() < pcRouteurPause) return null;
@@ -8850,7 +8877,7 @@ async function pcRouteur(texte, opts){
   const o = opts || {}, mats = getMatieres();
   const echanges = pcConv.filter(m => m && m.r && typeof m.t === 'string').slice(-6, -1).map(m => (m.r === 'u' ? 'Utilisateur : ' : 'Prof : ') + m.t.replace(/\s+/g, ' ').slice(0, 200)).join('\n');
   let carte = ''; if(pcCarte){ const ck = CARDS.find(k => k.id === pcCarte); if(ck) carte = 'CARTE OUVERTE : matière « ' + (ck.matiere || 'Sans matière') + ' », question : ' + pcNet(ck.question || '').slice(0, 120); }
-  const sys = "Tu es un routeur : tu décides de quelle(s) matière(s) parle le DERNIER message de l'utilisateur d'une appli de flashcards. Le message actuel passe avant tout ; l'historique ne sert que si le message y renvoie (« celle-là », « la suivante », « et pour l'autre ? »). Réponds en JSON : « matieres » = noms EXACTS pris dans la liste (jamais d'autre nom), « certitude » = haute / moyenne / basse, « intention » = lecture (explication, quiz, résumé) | creation | modification | suppression | planning | autre, « suite_du_sujet » = true si le message prolonge le sujet précédent, « toutes » = true si la demande vise vraiment toutes les matières. En cas de doute pour une simple lecture, inclus une matière de trop plutôt que d'en rater une.\nMATIÈRES : " + JSON.stringify(pcFichesMatieres()) + '\nDERNIERS SUJETS : ' + (pcDernieresMats.length ? pcDernieresMats.join(', ') : 'aucun') + (carte ? '\n' + carte : '') + (echanges ? '\nDERNIERS ÉCHANGES :\n' + echanges : '') + (o.pj ? '\nUne pièce jointe accompagne le message (' + o.pj + ').' : '');
+  const sys = "Tu es un routeur : tu décides de quelle(s) matière(s) parle le DERNIER message de l'utilisateur d'une appli de flashcards. Le message actuel passe avant tout ; l'historique ne sert que si le message y renvoie (« celle-là », « la suivante », « et pour l'autre ? »). Réponds en JSON : « matieres » = noms EXACTS pris dans la liste (jamais d'autre nom), « certitude » = haute / moyenne / basse, « intention » = lecture (explication, quiz, résumé) | creation | modification | suppression | planning | autre, « suite_du_sujet » = true si le message prolonge le sujet précédent, « toutes » = true si la demande vise vraiment toutes les matières, « difficile » = true seulement pour un raisonnement à plusieurs étapes, un exercice, une correction, ou PLUSIEURS modifications demandées d'un coup. En cas de doute pour une simple lecture, inclus une matière de trop plutôt que d'en rater une.\nMATIÈRES : " + JSON.stringify(pcFichesMatieres()) + '\nDERNIERS SUJETS : ' + (pcDernieresMats.length ? pcDernieresMats.join(', ') : 'aucun') + (carte ? '\n' + carte : '') + (echanges ? '\nDERNIERS ÉCHANGES :\n' + echanges : '') + (o.pj ? '\nUne pièce jointe accompagne le message (' + o.pj + ').' : '');
   const ctrl = new AbortController(), minuteur = setTimeout(() => ctrl.abort(), PC_ROUTEUR_DELAI_MS);
   try{
     const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + PC_ROUTEUR_MODELE + ':generateContent', { method: 'POST', signal: ctrl.signal, headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
@@ -8861,7 +8888,7 @@ async function pcRouteur(texte, opts){
     const j = JSON.parse(tx);
     if(!j || !Array.isArray(j.matieres) || !['haute', 'moyenne', 'basse'].includes(j.certitude)) return null;
     const noms = [...new Set(j.matieres.map(x => nomMatiereCanonique(String(x).trim(), mats)).filter(x => mats.includes(x)))];
-    return { mats: noms, certitude: j.certitude, intention: j.intention || 'autre', suite: j.suite_du_sujet === true, toutes: j.toutes === true };
+    return { mats: noms, difficile: j.difficile === true, certitude: j.certitude, intention: j.intention || 'autre', suite: j.suite_du_sujet === true, toutes: j.toutes === true };
   }catch(e){ return null; }
   finally{ clearTimeout(minuteur); }
 }
@@ -8886,7 +8913,9 @@ function pcRouteurInutile(texte, opts){
 async function pcRoutageDecide(texte, matierePastille, opts){
   const base = { mats: matierePastille ? [matierePastille] : null, source: 'pastille' };
   if(!PC_ROUTEUR_ACTIF) return base;
+  let difficile = false;
   const fin = res => {
+    res.difficile = difficile;
     if(res.mats && res.mats.length) pcDernieresMats = [...new Set([...res.mats, ...pcDernieresMats])].slice(0, 2);
     pcDernierRoutage = (res.mats && res.mats.length) ? res.mats.slice() : null;   /* v414 */
     pcAffAuto = (res.mats && res.mats.length) ? res.mats.slice() : [PC_TOUTES];
@@ -8904,6 +8933,7 @@ async function pcRoutageDecide(texte, matierePastille, opts){
   if(saut) return fin({ mats: saut.mats === undefined ? base.mats : saut.mats, source: 'reutilise' });
   const pj = pcPhoto ? pcPjType(pcPhoto) : '';
   const rt = await pcRouteur(texte, { pj });
+  difficile = !!(rt && rt.difficile);
   const derniers = pcDernieresMats.filter(m => mats.includes(m));
   if(rt && rt.toutes) return fin({ mats: null, source: 'routeur', intention: rt.intention, certitude: rt.certitude });
   if(rt && rt.mats.length){
@@ -8977,7 +9007,6 @@ async function pcEnvoyer(t, label, auto){
   const ty = document.createElement('div'); ty.className = 'pc-b a pc-typing'; ty.innerHTML = '<i></i><i></i><i></i>';
   setTimeout(() => { if(pcEl('pc-feed') && ty.isConnected === false && pcAttente){ pcEl('pc-feed').appendChild(ty); pcBas(); } }, 350);
   pcAttente = true; pcReflechit(true); /* v206 : étoiles en rotation continue tant que l'IA n'a pas répondu */
-  const flux = pcFlux(ty);
   const ctlProf = gmAnnulNouveau('prof'); pcBoutonStop(true);   /* v378 : le bouton d'envoi devient « stop » */
   try{
     const noteLot = auto ? "[Info de l'application : l'utilisateur a appliqué le lot précédent. Prépare MAINTENANT le lot suivant." + ((photo && !photoSaisie) ? " Le document de départ de l'utilisateur est de nouveau joint à ce message : sers-t'en pour trouver les éléments du lot." : '') + " Renvoie, comme pour le lot précédent, les actions COMPLÈTES dans « actions » (l'action « matiere » du groupe, puis UNE action « creer » par carte, avec de vraies questions et réponses), jamais seulement une phrase.]" : '';   /* v320 */
@@ -8985,8 +9014,7 @@ async function pcEnvoyer(t, label, auto){
     if(routage.demander) throw { pcDemande: routage.choix };   /* v352 : action ambiguë ou lourde : on demande la matière, le gros modèle n'est PAS appelé */
     if(!auto) pcRoutageLot = routage;
     const matCartes = routage.mats;
-    let r = await ppCoachRepondre(t, matCartes, photo, noteLot, rep, { actionsFirst: !!auto, annul: ctlProf.signal, intention: routage.intention, certitude: routage.certitude, source: routage.source, flux: auto ? undefined : flux }), essaisFaits = 0;
-    if(r.illisible || r.sansBouton || r.actions.length) flux.reset();
+    let r = await ppCoachRepondre(t, matCartes, photo, noteLot, rep, { actionsFirst: !!auto, annul: ctlProf.signal, intention: routage.intention, certitude: routage.certitude, source: routage.source, difficile: routage.difficile }), essaisFaits = 0;
     if(r && r.illisible && r.niveau && r.niveau !== 'high'){   /* v414 : réponse illisible en « low » / « medium » : UNE nouvelle tentative en « high » */
       try{ const rh = await ppCoachRepondre(t, matCartes, photo, noteLot, rep, { actionsFirst: !!auto, annul: ctlProf.signal, haut: true }); if(rh) r = rh; }catch(e){ if(e && e.pcAnnule) throw e; }
     }
@@ -9004,7 +9032,7 @@ async function pcEnvoyer(t, label, auto){
       try{
         essaisFaits++;
         const note = "[Info de l'application : ta réponse précédente a été PARTIELLEMENT acceptée. Actions déjà proposées (ne les répète pas) : " + pcDecritListe(r.actions) + ". Actions refusées : " + JSON.stringify(pcRejetsGraves(r)) + ". Plan annoncé : " + JSON.stringify(r.plan || []) + ". Renvoie UNIQUEMENT les actions manquantes pour terminer la demande d'origine, avec des ids et des noms de matières exacts (une matière créée ou renommée dans la partie déjà acceptée peut être utilisée). Si la partie manquante est impossible ou ambiguë, renvoie actions:[] et explique en une phrase ce qui bloque.]" + (noteLot ? ' ' + noteLot : '');
-        const r2 = await ppCoachRepondre(t, matCartes, photo, note, rep, { forcer: false, annul: ctlProf.signal });
+        const r2 = await ppCoachRepondre(t, matCartes, photo, note, rep, { forcer: false, haut: true, annul: ctlProf.signal });
         if(r2 && r2.actionsBrutes && r2.actionsBrutes.length) r = pcFusionnerReponses(r, r2, (matCartes && matCartes.length === 1) ? matCartes[0] : null);
       }catch(e){ if(e && e.pcAnnule) throw e; }
     }
@@ -9022,10 +9050,8 @@ async function pcEnvoyer(t, label, auto){
     { const prem1 = pcConv.find(x => x && x.r === 'u'); if(prem1 && !prem1.ti && r.titre) prem1.ti = r.titre; }   /* v277 : titre de la conversation */
     pcSauve();
     try{ pcInstantane(true); }catch(e){}   /* v219 : copie locale + index après chaque réponse (aucun envoi réseau) */
-    const suivi = flux.voir(); let bas = true;
-    const bulleA = pcAjoute('a', r.texte, { hors: r.hors, carte: r.ajoutable === true && !r.actions.length && pcMode !== 'quiz', sans: suivi });
-    if(suivi){ bas = flux.finir(bulleA); bulleA.classList.remove('pc-sans'); }
-    if(r.image) pcImageChat(bulleA, r.image, !bas);   /* v230 : le bouton seulement pour une notion nouvelle (pas pendant une série, pas quand des cartes sont déjà proposées) */
+    const bulleA = pcAjoute('a', r.texte, { hors: r.hors, carte: r.ajoutable === true && !r.actions.length && pcMode !== 'quiz' });
+    if(r.image) pcImageChat(bulleA, r.image);   /* v230 : le bouton seulement pour une notion nouvelle (pas pendant une série, pas quand des cartes sont déjà proposées) */
     if(r.info){ const s = document.createElement('div'); s.className = 'pc-sep pc-info-n'; s.textContent = r.info; pcEl('pc-feed').appendChild(s); }
     if(r.sansBouton){ const s = document.createElement('div'); s.className = 'pc-sep pc-info-n'; s.textContent = "Tu peux copier le diagnostic et me l'envoyer dans Réglages → Aide → Signaler un bug.";   /* v403 */
       const sp = document.createElement('small'); sp.style.cssText = 'display:block;opacity:.7;font-weight:500;margin-top:4px'; sp.textContent = r.illisible ? 'Détail : réponse illisible' : (r.nbBrut ? 'Détail : ' + r.nbBrut + ' action' + (r.nbBrut > 1 ? 's' : '') + ' reçue' + (r.nbBrut > 1 ? 's' : '') + ', toutes refusées' : 'Détail : aucune action reçue'); s.appendChild(sp);   /* v321 : on voit tout de suite ce que l'IA a renvoyé */
@@ -9038,9 +9064,9 @@ async function pcEnvoyer(t, label, auto){
     if(r.propo && r.propo.length && !r.actions.length && PC_ROUTEUR_ACTIF) pcQuestionMatiere(r.propo, t, true);   /* v352 : cartes manquantes : boutons de matière */
     if(r.actions.length) pcActionsCarte(r.actions, (matCartes && matCartes.length === 1) ? matCartes[0] : '', r.suite);
     try{ pcJournalVerifie(r, t, matCartes ? matCartes.join(' + ') : null, essaisFaits, !r.actions.length || !!(pcActsAttente && pcActsAttente.box && pcActsAttente.box.isConnected)); }catch(e){}   /* v316 : journal de la réponse brute quand quelque chose cloche */
-    pcRenderSugg(); if(bas) pcBas();
+    pcRenderSugg(); pcBas();
   }catch(err){
-    ty.remove(); flux.reset();
+    ty.remove();
     /* erreur : on retire la bulle envoyée et on rend le texte (et la photo) à l'utilisateur */
     bu.remove(); if(rep && !pcRep){ pcRep = rep; pcRepMaj(true); } pcConv = pcConv.slice(0, pcConv.length - 1); if(noteRempl) pcConv = pcConv.filter(x => x !== noteRempl); pcSauve();   /* v310 : l'ancienne carte reste à l'écran, sa note est retirée */ pcUtilises.delete(label || t); pcMode = modeAvant;
     const inp = pcEl('pc-input'); if(inp && !inp.value) inp.value = PC_DEFAUTS.includes(t) && photo ? '' : t;
@@ -10655,7 +10681,7 @@ function pcReflechit(on){ pcPense = on; document.querySelectorAll('.pp-coach,.pc
 function pcRebond(){ document.querySelectorAll('#pp-coach-btn').forEach(b => { b.classList.remove('bounce'); void b.offsetWidth; b.classList.add('bounce'); }); }
 function ppCoachOuvrir(ctx){
   ctx = (ctx && typeof ctx === 'object' && typeof ctx.preventDefault !== 'function') ? ctx : null;
-  pcEnsure(); if(pcOuvert) return; pcOuvert = true;
+  pcEnsure(); if(pcOuvert) return; pcOuvert = true; pcPreconnecte();
   clearTimeout(pcFermT); pcScrollY = window.scrollY; pcLastH = pcLastT = -1;
   pcViewportKb(true); pcBase = Math.max(window.innerHeight, (window.visualViewport ? window.visualViewport.height : 0)); pcUndoRestaure();
   const l = pcEl('pc-layer'), mats = getMatieres();
@@ -16282,7 +16308,7 @@ function ppSheetClose(){
 let ppToastT;
 /* v146 : Aide → « Signaler un bug » / « Me contacter » : ouvre la messagerie avec un mail prérempli (version, appareil, langue, apparence). */
 const PP_CONTACT_MAIL = 'loiccompas@ikmail.com';
-const PP_APP_VERSION = 'v528';
+const PP_APP_VERSION = 'v530';
 /* v183 : le bouton « Journal de diagnostic » (Réglages > Aide) est masqué. Le journal continue d'être écrit ; pour réafficher le bouton : true. */
 const PP_JOURNAL_VISIBLE = false;
 function ppAideMail(type){
@@ -17082,100 +17108,15 @@ function gmErrAnnule(err){ return !!(err && err.codeGemini === 'annule'); }
 const GM_SVG_STOP = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="currentColor"/></svg>';
 function gmAttente(ms, signal){ return new Promise(res => { const t = setTimeout(res, ms); if(signal) signal.addEventListener('abort', () => { clearTimeout(t); res(); }, { once: true }); }); }
 
-/* v527 : réponse de Prof en direct. Le flux est reconstitué en une réponse generateContent ordinaire : la validation en aval ne change pas. */
-async function gmLireFlux(r, flux, vivant){
-  const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '', texte = '', fin = '', retour;
-  const ligne = l => {
-    if(!l.startsWith('data:')) return;
-    const d = JSON.parse(l.slice(5)); if(d.error) throw new Error('flux');
-    if(d.promptFeedback) retour = d.promptFeedback;
-    const c = d.candidates && d.candidates[0]; if(!c) return;
-    for(const p of (c.content && c.content.parts) || []) if(!p.thought) texte += p.text || '';
-    if(c.finishReason) fin = c.finishReason;
-  };
-  for(;;){
-    const { done, value } = await rd.read();
-    buf += dec.decode(value, { stream: !done });
-    const ls = buf.split('\n'); buf = done ? '' : ls.pop();
-    ls.forEach(l => ligne(l.trim())); flux.texte(texte); if(vivant) vivant();
-    if(done) break;
-  }
-  if(!fin && !(retour && retour.blockReason)) return null;   /* flux coupé */
-  return new Response(JSON.stringify({ candidates: [{ content: { parts: texte ? [{ text: texte }] : [] }, finishReason: fin }], promptFeedback: retour }), { status: 200 });
-}
-/* « reponse » lue dans un JSON incomplet, seulement si « actions » est déjà là et VIDE (et pas de lot) : sinon rien avant la validation. */
-function pcFluxExtraire(s){
-  let prof = 0, cle = null, dernier = '', vide = false;
-  for(let i = 0; i < s.length; i++){
-    const c = s[i];
-    if(c === '"'){
-      let f = i + 1; while(f < s.length && s[f] !== '"') f += s[f] === '\\' ? 2 : 1;
-      const fini = f < s.length;
-      if(prof === 1 && cle === 'reponse'){
-        if(!vide) return null;
-        let brut = s.slice(i + 1, fini ? f : s.length);
-        if(!fini) brut = brut.replace(/(\\+)(u[0-9a-fA-F]{0,3})?$/, (m, b) => b.length % 2 ? b.slice(1) : m);
-        try{ return { t: JSON.parse('"' + brut + '"').replace(/[\uD800-\uDBFF]$/, ''), fini }; }catch(e){ return null; }
-      }
-      if(!fini) return null;
-      if(prof === 1 && cle === null) dernier = s.slice(i + 1, f);
-      i = f;
-    }else if(c === ':' && prof === 1) cle = dernier;
-    else if(c === ',' && prof === 1) cle = null;
-    else if(c === '{' || c === '['){
-      if(prof === 1 && cle === 'actions'){ vide = /^\[\s*\]/.test(s.slice(i)); if(!vide) return null; }
-      prof++;
-    }else if(c === '}' || c === ']') prof--;
-    else if(c === 't' && prof === 1 && cle === 'suite') return null;
-  }
-  return null;
-}
-function pcFluxVisible(t, fini){
-  const m = /appuie|appuyez|appliqu|clique|\bapply\b|\blot \d+|c['’]est fait|j['’]ai (?:créé|ajouté|supprimé|modifié)|je vais (?:créer|ajouter|supprimer|modifier)/i.exec(t);
-  if(m) t = t.slice(0, m.index).replace(/[^.!?\n]*$/, '');
-  else if(!fini) t = t.replace(/[A-Za-zÀ-ÿ]+$/, '');
-  return t.trim();
-}
-/* v528 : « ## Titre » devient une ligne en gras dans les bulles de Prof (jamais dans un bloc ``` ; le texte copié reste l'original). */
-function pcTitres(t){ return String(t).split('```').map((m, i) => i % 2 ? m : m.replace(/^#{2,6}[ \t]+(.+?)[ \t#]*$/gm, (x, titre) => '**' + titre.replace(/\*\*/g, '') + '**')).join('```'); }
-function pcFlux(ty){
-  let el = null, vu = '';
-  const f = () => pcEl('pc-feed'), enBas = () => { const x = f(); return x.scrollHeight - x.scrollTop - x.clientHeight < 24; };
-  return {
-    reset(){ if(el) el.remove(); el = null; vu = ''; },
-    voir(){ return !!el; },
-    texte(brut){
-      const e = pcFluxExtraire(brut); if(!e) return;
-      const v = pcFluxVisible(e.t, e.fini); if(!v || v === vu) return;
-      const bas = enBas(); vu = v;
-      if(!el){ el = document.createElement('div'); el.className = 'pc-b a pc-flux'; el.style.pointerEvents = 'none'; f().appendChild(el); f().appendChild(ty); }
-      el.innerHTML = ppRichHtml(pcTitres(ppRepareTexteIA(v)));
-      if(bas) f().scrollTop = f().scrollHeight;
-    },
-    finir(bulle){ const bas = enBas(), haut = f().scrollTop; bulle.style.animation = 'none'; el.replaceWith(bulle); el = null; f().scrollTop = bas ? f().scrollHeight : haut; return bas; }
-  };
-}
 async function fetchGeminiTimeout(url, optionsBrutes){
-  const { annul, timeoutMs, flux, ...options } = optionsBrutes || {};   /* v381 : timeoutMs = délai propre à cet appel (échelle de modèles) */
+  const { annul, timeoutMs, ...options } = optionsBrutes || {};   /* v381 : timeoutMs = délai propre à cet appel (échelle de modèles) */
   const errAnnule = () => { const e = new Error('annule'); e.codeGemini = 'annule'; return e; };
   if(annul && annul.aborted) throw errAnnule();
   const ctrl = new AbortController();
   const surAnnul = () => ctrl.abort();
   if(annul) annul.addEventListener('abort', surAnnul, { once: true });
-  let minuteur = setTimeout(() => ctrl.abort(), timeoutMs || GEMINI_TIMEOUT_MS);
-  /* texte déjà visible et le flux avance : le délai devient un délai de silence (une longue réponse n'est pas relancée à 60 s) */
-  const vivant = () => { if(flux.voir()){ clearTimeout(minuteur); minuteur = setTimeout(() => ctrl.abort(), timeoutMs || GEMINI_TIMEOUT_MS); } };
+  const minuteur = setTimeout(() => ctrl.abort(), timeoutMs || GEMINI_TIMEOUT_MS);
   try{
-    if(flux){
-      flux.reset();
-      try{
-        const rf = await fetch(url.replace(':generateContent', ':streamGenerateContent?alt=sse'), { ...options, signal: ctrl.signal });
-        if(!rf.ok) return new Response(await rf.text(), { status: rf.status, statusText: rf.statusText, headers: rf.headers });
-        const rep = await gmLireFlux(rf, flux, vivant);
-        if(rep) return rep;
-        if(flux.voir()) throw new Error('flux coupé');
-      }catch(err){ if(ctrl.signal.aborted || flux.voir()) throw err; }   /* rien d'affiché : repli invisible sur l'appel ordinaire */
-    }
     const r = await fetch(url, { ...options, signal: ctrl.signal });
     const corps = await r.text(); // lu ici pour que le délai couvre aussi la réception du corps
     return new Response(corps, { status: r.status, statusText: r.statusText, headers: r.headers });
@@ -23751,8 +23692,10 @@ function ppChoisirApparence(c){
 /* v354 : « Mises à jour » (Réglages → Aide). À CHAQUE VERSION : ajouter UNE entrée EN TÊTE de PP_NOUVEAUTES (la 1re est mise en avant,
    les autres sont repliées) et changer PP_APP_VERSION. Textes pour l'utilisateur : courts, doux, sans jargon. Format : [français, anglais]. */
 const PP_NOUVEAUTES = [
+  { v:'v530', t:["Prof plus rapide sur les demandes simples","Prof is faster on simple requests"], p:[["Prof réfléchit selon la difficulté : peu pour les petites demandes, à fond pour les exercices et les grosses modifications.","Prof now thinks according to difficulty: little for small requests, fully for exercises and large changes."]] },
+  { v:'v529', t:["Prof : réponse d’un bloc","Prof: whole answers"], p:[["La réponse de Prof s’affiche de nouveau d’un bloc, avec son animation. Quand le modèle principal est surchargé, le secours prend le relais sans attendre.","Prof’s answer appears all at once again, with its animation. When the main model is overloaded, the backup takes over without waiting."]] },
   { v:'v528', t:["Réponses de Prof plus lisibles","Easier-to-read Prof answers"], p:[["Les listes, les paragraphes et les titres de Prof ne sont plus collés en un seul bloc.","Prof’s lists, paragraphs and headings are no longer squashed into one block."]] },
-  { v:'v527', t:["Prof répond en direct","Prof answers live"], p:[["La réponse de Prof s’affiche pendant qu’il l’écrit. Quand il prépare des actions, elle arrive d’un bloc, une fois vérifiée.","Prof’s answer now appears while it is being written. When it prepares actions, it still arrives all at once, after checking."]] },
+  { v:'v527', t:["Prof répond en direct","Prof answers live"], p:[["La réponse de Prof s’affiche pendant qu’il l’écrit (retiré en v529).","Prof’s answer appears while it is being written (removed in v529)."]] },
   { v:'v526', t:["Petites améliorations","Small improvements"], p:[["Quelques retouches de confort.","A few comfort tweaks."]] },
   { v:'v525', t:["Matières plus fluides","Smoother subjects"], p:[["Dans Parcourir, la liste des cartes glisse en douceur quand tu ouvres ou fermes une matière, et l’appui sur le bloc est plus doux.","In Browse, the card list now slides smoothly when you open or close a subject, and pressing the block feels softer."]] },
   { v:'v524', t:["Bouton d’écoute à gauche","Listen button on the left"], p:[["Le bouton pour écouter une carte est maintenant à gauche.","The button to listen to a card is now on the left."],["La recherche d’une langue s’ouvre au même endroit, sans sauter en haut de l’écran.","The language search now opens in place instead of jumping to the top of the screen."]] },
